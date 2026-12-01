@@ -1786,7 +1786,7 @@ function objDist(o, m, p) {
 // ===================== Grafik =====================
 const CH = {lvMode: 'auto', modeT: 0, voff: 0, free: !!S.cs.free, vs: 1, spacing: 5, scroll: 0, cross: false, cp: null, cs: null, ruler: false, draw: null, first: null, ptrs: new Map(), pinch: null, drag: null, tfMode: false};
 const cv = $('cv'), cw = $('cwrap');
-const COL = {ma1: '#f2a33a', ma2: '#b07cff', bb: '#4fb6d6', grid: '#38383b', axis: '#c7c7cc'};
+const COL = {ma1: '#f2a33a', ma2: '#b07cff', bb: '#4fb6d6', grid: '#373c4c', axis: '#c7c7cc'};
 function renderChartNav() {
   if (CH.tfMode) {
     $('nav').innerHTML = `<div class="tfrow">${TFS.map(t => `<button data-tf="${t}" class="${t === S.tf ? 'on' : ''}">${t}</button>`).join('')}<button id="tfX" aria-label="Tutup">⋯</button></div>`;
@@ -1876,9 +1876,9 @@ function drawChart() {
   // kisi
   // kisi gaya asli: garis harga tiap ~38px (nilai tidak dibulatkan), garis waktu tiap ~45px, label tiap 2 garis
   c.font = '12.5px -apple-system,system-ui'; c.letterSpacing = '0.9px';
-  for (let y = 24; y < L.mh - 6; y += 37.8) { const p = m.hi - y / L.mh * (m.hi - m.lo); line(0, y, L.cw, y, COL.grid, 1, [3, 3]); txt(fp(p), L.cw + 5, y, '#d8d8dc'); }
+  for (let y0 = 24; y0 < L.mh - 6; y0 += 37.8) { const y = Math.round(y0 * dpr) / dpr + .5 / dpr, p = m.hi - y / L.mh * (m.hi - m.lo); line(0, y, L.cw, y, COL.grid, 1 / dpr, [3, 3]); txt(fp(p), L.cw + 5, y, '#d8d8dc'); }
   const ge = Math.max(1, Math.round(45 / L.sp));
-  for (let i = r0; i <= r1; i++) if (i % ge === 0) { const x = L.x(i); line(x, 0, x, totalH, COL.grid, 1, [3, 3]); if (i % (2 * ge) === 0 && x > -2 && x < L.cw - 60) txt(tlabel(a[i].t), x + 3, totalH + L.timeH / 2 + 1, '#d8d8dc', 'left'); }
+  for (let i = r0; i <= r1; i++) if (i % ge === 0) { const x = L.x(i); line(Math.round(x * dpr) / dpr + .5 / dpr, 0, Math.round(x * dpr) / dpr + .5 / dpr, totalH, COL.grid, 1 / dpr, [3, 3]); if (i % (2 * ge) === 0 && x > -2 && x < L.cw - 60) txt(tlabel(a[i].t), x + 3, totalH + L.timeH / 2 + 1, '#d8d8dc', 'left'); }
   c.letterSpacing = '0px'; c.font = '11.5px -apple-system,system-ui';
   // candle
   c.save(); c.beginPath(); c.rect(0, 0, L.cw, L.mh); c.clip();
