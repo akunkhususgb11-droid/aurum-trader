@@ -65,6 +65,15 @@ main.chart{overflow:hidden;padding-bottom:0}
 .cmn h3{margin:0 0 18px;text-align:center;font-size:19px;font-weight:400}
 .cmn button{display:block;width:100%;height:50px;border-radius:25px;background:#2c2c2e;margin-top:8px;font-size:19px}
 .cmn button.t{color:#ff453a}
+#v-trade .prow[data-p]{overflow:hidden;touch-action:pan-y;padding-left:calc(19px - var(--sw,0px));padding-right:calc(19px + var(--sw,0px))}
+#v-trade .prow[data-p] .a .prof{right:calc(19px + var(--sw,0px))!important}
+#v-trade .prow.anim{transition:padding .22s}#v-trade .prow.anim .prof{transition:right .22s}
+.swa{position:absolute;right:10px;top:27.5px;transform:translateY(-50%);display:flex;gap:7px;justify-content:flex-end;width:calc(var(--sw,0px) - 12px);overflow:hidden}
+.swa button{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}.swa button svg{width:19px;height:19px}
+.swa .m{background:#aeaeb2;font-size:17px;letter-spacing:1px;line-height:1}.swa .e{background:#4f57d6}.swa .c{background:#f5a524}
+.swa.full button.m,.swa.full button.e{display:none}.swa.full .c{width:100%;border-radius:18px;transition:width .15s}
+.pam{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.25);animation:fd .15s}.pam .bx{position:absolute;left:22px;width:72%;max-width:300px;background:rgba(36,36,38,.94);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:26px;padding:14px 14px 12px;animation:pop .16s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.pam h4{margin:0 2px 10px;font-size:15px;font-weight:500;line-height:1.3}.pam h4 small{display:block;color:#8e8e93;font-size:13px;font-weight:400;margin-top:2px}.pam button{display:block;width:100%;height:40px;border-radius:20px;background:#3a3a3c;margin-top:7px;font-size:15.5px;color:#fff}.pam button.r{color:#ff453a}
 @keyframes fd{from{opacity:0}}
 .pop{position:fixed;z-index:30;min-width:230px;background:rgba(44,44,46,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:16px;padding:6px 0;box-shadow:0 12px 40px rgba(0,0,0,.6);transform-origin:top left;animation:pop .16s ease-out}
 @keyframes pop{from{opacity:0;transform:scale(.92)}}
@@ -635,7 +644,7 @@ function closePos(id, vol, reason = '', price) {
   if (partial) p.vol = round2(p.vol - v); else S.positions.splice(i, 1);
   save(); buzz(); return null;
 }
-function closeAll(f) { for (const p of [...S.positions]) { const pl = profit(p); if (f === 'all' || (f === 'profit' && pl > 0) || (f === 'loss' && pl < 0)) closePos(p.id); } }
+function closeAll(f) { for (const p of [...S.positions]) { const pl = profit(p); if (f === 'all' || (f === 'profit' && pl > 0) || (f === 'loss' && pl < 0) || f === p.side) closePos(p.id); } }
 
 // Cek order dan SL/TP terhadap high/low candle yang baru tampil (seperti di market asli).
 function candleTrading(c) {
@@ -872,6 +881,41 @@ function setQ(m) { qMode = m; localStorage.setItem('aurum.qmode', m); render(); 
 
 // ===================== Trade =====================
 const opened = new Set();
+// Geser baris posisi ke kiri: setengah = tombol ···, ubah, tutup; penuh = langsung buka layar tutup posisi
+let swOpen = null; const SWW = 138;
+function swClose() { if (swOpen == null) return; const el = document.querySelector(`#v-trade [data-p="${swOpen}"]`); swOpen = null; if (el) { el.classList.add('anim'); el.style.setProperty('--sw', '0px'); setTimeout(() => el.classList.remove('anim'), 250); } }
+function swipeRow(el, id) {
+  let sx = null, sy = 0, base = 0, sw = 0, on = false; const act = el.querySelector('.swa');
+  el.addEventListener('pointerdown', e => { if (e.target.closest('.swa')) return; sx = e.clientX; sy = e.clientY; base = swOpen === id ? SWW : 0; sw = base; on = false; if (swOpen != null && swOpen !== id) swClose(); el.classList.remove('anim'); });
+  el.addEventListener('pointermove', e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!on) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) { on = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} } else return; }
+    touchHold = Date.now(); sw = Math.max(0, Math.min(el.clientWidth - 20, base - dx)); el.style.setProperty('--sw', sw + 'px');
+    const full = sw > el.clientWidth * .62; if (full !== act.classList.contains('full')) { act.classList.toggle('full', full); buzz(); } });
+  const end = () => { if (sx == null) return; sx = null; if (!on) return; touchHold = Date.now(); el._sw = Date.now(); el.classList.add('anim'); setTimeout(() => el.classList.remove('anim'), 250);
+    if (act.classList.contains('full')) { act.classList.remove('full'); el.style.setProperty('--sw', '0px'); swOpen = null; posSheet(id); }
+    else if (sw > 55) { el.style.setProperty('--sw', SWW + 'px'); swOpen = id; }
+    else { el.style.setProperty('--sw', '0px'); if (swOpen === id) swOpen = null; } };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+// Menu aksi posisi (tekan lama atau tombol ···)
+function posMenu(el, id) {
+  const p = S.positions.find(x => x.id === id); if (!p) return;
+  const d = document.createElement('div'); d.className = 'pam';
+  d.innerHTML = `<div class="bx"><h4>Posisi: #${p.id} ${SYM.name}<br>${p.side} ${fv(p.vol)}</h4><button class="r" data-a="c">Tutup Posisi</button><button data-a="e">Ubah posisi</button><button data-a="t">Trade</button><button data-a="d">Kedalaman Pasar</button><button data-a="g">Grafik</button><button data-a="m">Operasi massal...</button><button data-a="x">Batal</button></div>`;
+  document.body.appendChild(d);
+  const bx = d.querySelector('.bx'), r = el.getBoundingClientRect(); bx.style.top = Math.max(50, Math.min(r.top, innerHeight - bx.offsetHeight - 20)) + 'px';
+  d.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a && e.target.closest('.bx')) return; d.remove(); if (!a) return; buzz();
+    if (a === 'c' || a === 'e') posSheet(id); else if (a === 't') orderSheet(); else if (a === 'g') go('chart'); else if (a === 'm') massMenuPos(el, id); else if (a === 'd') toast('Kedalaman Pasar tidak tersedia di simulasi'); };
+}
+function massMenuPos(el, id) {
+  const p = S.positions.find(x => x.id === id); if (!p) return;
+  const win = S.positions.some(q => profit(q) > 0), los = S.positions.some(q => profit(q) < 0), S2 = p.side === 'buy' ? 'Buy' : 'Sell';
+  const d = document.createElement('div'); d.className = 'pam';
+  d.innerHTML = `<div class="bx"><h4>Operasi massal<small>#${p.id} ${p.side} ${fv(p.vol)} ${SYM.name} ${fp(p.open)}</small></h4><button class="r" data-m="all">Tutup Semua Posisi</button>${win ? '<button class="r" data-m="profit">Tutup Posisi Menguntungkan</button>' : ''}${los ? '<button class="r" data-m="loss">Tutup Posisi Rugi</button>' : ''}<button class="r" data-m="${p.side}">Tutup Posisi ${S2}</button><button class="r" data-m="all">Tutup Posisi ${SYM.name}</button><button class="r" data-m="${p.side}">Tutup Posisi ${SYM.name} ${S2}</button></div>`;
+  document.body.appendChild(d);
+  const bx = d.querySelector('.bx'), r = el.getBoundingClientRect(); bx.style.top = Math.max(50, Math.min(r.top, innerHeight - bx.offsetHeight - 20)) + 'px';
+  d.onclick = e => { const m = e.target.closest('[data-m]')?.dataset.m; if (!m && e.target.closest('.bx')) return; d.remove(); if (m) { buzz(); closeAll(m); render(); } };
+}
 function renderTrade() {
   const fl = floating(), has = S.positions.length > 0;
   nav($('nav'), '', has ? `<span class="cond num ${pcls(fl)}" style="font-size:22px;font-weight:700">${money(fl)} ${CUR()}</span>` : `<span class="cond" style="font-size:22px;font-weight:700">${CUR()}</span>`, rb('nTp', 'plus', 'Order baru'));
@@ -881,6 +925,7 @@ function renderTrade() {
     const pl = profit(p), o = opened.has(p.id);
     return `<div class="prow" data-p="${p.id}"><div class="a"><span><b class="cond" style="font-size:18px">${SYM.name}</b> <span class="${p.side === 'buy' ? 'up' : 'dn'}">${p.side} ${fv(p.vol)}</span></span><span class="prof num ${pcls(pl)}">${money(pl)}</span></div>
       <div class="b num"><span>${fp(p.open)} → ${fp(p.side === 'buy' ? M.bid : M.ask)}</span></div>
+      <div class="swa"><button class="m" data-sa="m">···</button><button class="e" data-sa="e">${IC.pencil}</button><button class="c" data-sa="c">${IC.check}</button></div>
       ${o ? `<div class="x num"><span>S/L:</span><span>${fp(p.sl)}</span><span>Swap:</span><span>0.00</span><span>T/P:</span><span>${fp(p.tp)}</span><span>ID:</span><span>#${p.id}</span><span>Margin:</span><span>${money(posMargin(p))}</span><span>Waktu:</span><span>${fdate(p.t)}</span></div>` : ''}</div>`;
   }).join('');
   if (S.orders.length) h += `<div class="sect" style="padding-left:16px">Order</div>` + S.orders.slice().reverse().map(o => `
@@ -892,12 +937,10 @@ function renderTrade() {
   if ($('tMass')) $('tMass').onclick = () => massMenu($('tMass'));
   $('v-trade').querySelectorAll('[data-p]').forEach(el => {
     const id = +el.dataset.p;
-    longPress(el, () => popMenu(el, [
-      {label: 'Tutup Posisi', fn: () => { const e = closePos(id); toast(e || `Posisi #${id} ditutup`); render(); }},
-      {label: 'Ubah Posisi', fn: () => posSheet(id)}, {label: 'Trade', fn: () => orderSheet()}, {label: 'Grafik', fn: () => go('chart')}, '-',
-      {label: 'Tutup semua posisi', red: true, fn: () => { closeAll('all'); render(); }},
-      {label: 'Tutup posisi untung', fn: () => { closeAll('profit'); render(); }}, {label: 'Tutup posisi rugi', fn: () => { closeAll('loss'); render(); }}]),
-      () => { opened.has(id) ? opened.delete(id) : opened.add(id); render(); });
+    if (swOpen === id) el.style.setProperty('--sw', SWW + 'px');
+    longPress(el, () => { swClose(); posMenu(el, id); }, () => { if (Date.now() - (el._sw || 0) < 450) return; if (swOpen != null) { swClose(); return; } opened.has(id) ? opened.delete(id) : opened.add(id); render(); });
+    swipeRow(el, id);
+    el.querySelector('.swa').onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-sa]')?.dataset.sa; if (!a) return; swClose(); if (a === 'm') posMenu(el, id); else posSheet(id); };
   });
   $('v-trade').querySelectorAll('[data-o]').forEach(el => {
     const id = +el.dataset.o;
