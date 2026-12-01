@@ -1857,7 +1857,7 @@ function drawChart() {
   let lab = `<span class="s">${SYM.name} ▾</span> ${S.tf}`;
   const cpC = CH.cp && m ? m.a[Math.round(m.L.idx(Math.min(CH.cp.x, m.L.cw)))] : null;
   const selLv = barState && barState.type !== 'done';
-  if (CH.cross && cpC) lab += `, ${fp(cpC.o)} ${fp(cpC.h)} ${fp(cpC.l)} ${fp(cpC.c)}<br>${CH.ruler ? 'Penggaris: geser ujungnya untuk mengubah ukuran' : 'Pindahkan penunjuk silang atau ketuk grafik untuk beralih ke penggaris'}`;
+  if (CH.cross && cpC) lab += `, ${fp(cpC.o)} ${fp(cpC.h)} ${fp(cpC.l)} ${fp(cpC.c)}${CH.tmpX ? '' : '<br>' + (CH.ruler ? 'Penggaris: geser ujungnya untuk mengubah ukuran' : 'Pindahkan penunjuk silang atau ketuk grafik untuk beralih ke penggaris')}`;
   else { if (S.cs.ohlc && last) lab += ` <span class="num">${fp(last.o)} ${fp(last.h)} ${fp(last.l)} ${fp(last.c)}</span>`; lab += `<br>${selLv && Date.now() - CH.modeT < 2500 ? MODES[CH.lvMode][0] : SYM.desc}`; }
   if (S.cs.dw && CH.cross && cpC) lab += `<br><span class="num" style="color:#d1d1d6">${tlabel(cpC.t)} · O ${fp(cpC.o)} · H ${fp(cpC.h)} · L ${fp(cpC.l)} · C ${fp(cpC.c)} · V ${XV(cpC)}</span>`;
   const inds = (m ? m.inds : []).filter(q => q.d.win === 'main').map(q => `<span style="color:${q.r.lines[0]?.col || '#fff'}">${iLabel(q.x)}</span>`);
@@ -1995,7 +1995,14 @@ const ptOf = e => { const r = cw.getBoundingClientRect(); return {x: e.clientX -
 let pressT = 0;
 cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch (_) {} const p = ptOf(e); CH.ptrs.set(e.pointerId, p);
-  if (CH.ptrs.size === 2) { const [a, b] = [...CH.ptrs.values()]; CH.pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), sp: CH.spacing}; CH.drag = null; clearTimeout(pressT); return; }
+  if (CH.ptrs.size === 2) { const ids = [...CH.ptrs.keys()], [a, b] = [...CH.ptrs.values()]; clearTimeout(pressT);
+    // jari kedua saat penunjuk silang (tekan lama) aktif: langsung jadi penggaris antar dua jari
+    if (CH.tmpX) { CH.ruler = true; CH.tmpIds = ids; CH.cp = a; CH.cs = b; CH.drag = null; buzz(); drawChart(); return; }
+    CH.pinch = {d: Math.hypot(a.x - b.x, a.y - b.y), sp: CH.spacing, a0: a, b0: b}; CH.drag = null;
+    // dua jari ditahan diam: penggaris
+    pressT = setTimeout(() => { if (CH.ptrs.size !== 2 || !CH.pinch) return; const [a2, b2] = [...CH.ptrs.values()]; if (Math.hypot(a2.x - CH.pinch.a0.x, a2.y - CH.pinch.a0.y) + Math.hypot(b2.x - CH.pinch.b0.x, b2.y - CH.pinch.b0.y) > 24) return;
+      CH.pinch = null; CH.tmpX = true; CH.cross = true; CH.ruler = true; CH.tmpIds = [...CH.ptrs.keys()]; CH.cp = a2; CH.cs = b2; buzz(); drawChart(); }, 420);
+    return; }
   CH.drag = {x: p.x, y: p.y, scroll: CH.scroll, voff: CH.voff, moved: false, pendDrag: false};
   const m = lastModel;
   if (m && p.x > m.L.cw && p.y < m.L.mh && !CH.draw) { CH.drag.axis = CH.vs; clearTimeout(pressT); return; }
@@ -2005,13 +2012,19 @@ cv.addEventListener('pointerdown', e => {
   if (CH.cross) { const nr = q => q && Math.hypot(p.x - q.x, p.y - q.y) < 30;
     if (CH.ruler && nr(CH.cs)) CH.drag.rs = true; else if (CH.ruler && CH.cs && nr(CH.cp)) {} else { if (CH.ruler) CH.cs = p; CH.cp = p; } drawChart(); }
   clearTimeout(pressT);
-  if (!CH.cross && !CH.draw && !CH.drag.pendDrag) pressT = setTimeout(() => { if (CH.drag && !CH.drag.moved) { CH.drag.lp = true; objectMenu(p); } }, 550);
+  // tekan lama: di atas objek = menu objek, selain itu = penunjuk silang sementara (hilang saat jari diangkat)
+  if (!CH.cross && !CH.draw && !CH.drag.pendDrag) pressT = setTimeout(() => { if (!CH.drag || CH.drag.moved) return; CH.drag.lp = true;
+    const mm = lastModel, onObj = mm && !objHidden && S.objects.some(o => objDist(o, mm, p) < 22);
+    if (onObj || !mm || p.x > mm.L.cw) return objectMenu(p);
+    CH.tmpX = true; CH.cross = true; CH.ruler = false; CH.cs = null; CH.cp = CH.drag.cur || p; buzz(); drawChart(); }, 450);
 });
 cv.addEventListener('pointermove', e => {
   if (!CH.ptrs.has(e.pointerId)) return; const p = ptOf(e); CH.ptrs.set(e.pointerId, p);
+  if (CH.tmpX && CH.tmpIds && CH.ruler) { if (e.pointerId === CH.tmpIds[0]) CH.cp = p; else if (e.pointerId === CH.tmpIds[1]) CH.cs = p; drawChart(); return; }
+  if (CH.drag) CH.drag.cur = p;
   if (CH.pinch && CH.ptrs.size === 2) { const [a, b] = [...CH.ptrs.values()]; CH.spacing = Math.min(40, Math.max(1.5, CH.pinch.sp * Math.hypot(a.x - b.x, a.y - b.y) / CH.pinch.d)); drawChart(); return; }
   if (!CH.drag) return;
-  if (Math.hypot(p.x - CH.drag.x, p.y - CH.drag.y) > 6) { CH.drag.moved = true; clearTimeout(pressT); }
+  if (!CH.tmpX && Math.hypot(p.x - CH.drag.x, p.y - CH.drag.y) > 6) { CH.drag.moved = true; clearTimeout(pressT); }
   if (CH.drag.axis) { CH.vs = Math.min(8, Math.max(0.15, CH.drag.axis * Math.exp((p.y - CH.drag.y) / 160))); drawChart(); return; }
   if (CH.drag.pendDrag && lastModel) { const v = round2(lastModel.py(p.y)), k = CH.drag.pendDrag;
     if (k.startsWith('it:')) CH.drag.it[k.slice(3)] = v;
@@ -2030,6 +2043,10 @@ const ptrUp = e => {
   clearTimeout(pressT);
   const p = CH.ptrs.get(e.pointerId); CH.ptrs.delete(e.pointerId);
   if (CH.ptrs.size < 2) CH.pinch = null;
+  if (CH.tmpX) { // penunjuk sementara: angkat satu jari = penggaris hilang, angkat semua = selesai
+    if (CH.ptrs.size === 1) { const [id, q] = [...CH.ptrs.entries()][0]; CH.ruler = false; CH.cs = null; CH.cp = q; CH.tmpIds = null; CH.drag = {x: q.x, y: q.y, scroll: CH.scroll, voff: CH.voff, moved: true, pendDrag: false, lp: true}; }
+    else if (!CH.ptrs.size) { CH.tmpX = false; CH.cross = false; CH.ruler = false; CH.cp = CH.cs = null; CH.tmpIds = null; CH.drag = null; }
+    drawChart(); return; }
   const d = CH.drag; CH.drag = null;
   if (!d || !p) return;
   if (d.axis) { if (!d.moved) { CH.vs = 1; CH.voff = 0; drawChart(); } return; }
