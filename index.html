@@ -1003,7 +1003,7 @@ function renderHistory() {
     <div class="prow"><div class="a"><span>${B} ${sd(d.type)}${d.type}, ${d.entry}</span></span><span class="prof num ${pcls(d.profit)}">${d.entry === 'out' ? money(d.profit) : ''}</span></div><div class="b num"><span>${fv(d.vol)} at ${fp(d.price)} ${esc(d.comment || '')}</span><span>${fdate(d.t)}</span></div></div>`}));
   if (!foot) foot = `<div class="hsum">${kv('Deposito', money(dep))}${wd ? kv('Penarikan', money(wd)) : ''}${kv('keuntungan', money(prof))}${kv('Swap', '0.00')}${kv('Komisi', '0.00')}${kv('Saldo', money(S.balance))}</div>`;
   $('v-history').innerHTML = sortRows(rows).map(r => r.html).join('') + foot;
-  $('nav').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { hMode = b.dataset.m; render(); });
+  $('nav').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { hMode = b.dataset.m; render(); $('main').scrollTop = $('main').scrollHeight; });
   $('nHp').onclick = periodPage;
   $('v-history').querySelectorAll('[data-h]').forEach(el => longPress(el, () => histPreview(el, +el.dataset.h), () => {}));
   $('nHs').onclick = () => popMenu($('nHs'), [{label: 'Urutkan berdasarkan', fn: () => {}, head: true}, ...SORTS.map(([k, l]) => ({label: l, checked: hSort === k, fn: () => { hSort = k; render(); }}))]);
@@ -2116,7 +2116,7 @@ function go(t) {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   $('main').classList.toggle('chart', t === 'chart'); $('main').classList.toggle('q', t === 'quotes'); $('nav').classList.toggle('ov', t === 'quotes'); $('main').scrollTop = 0;
-  render();
+  render(); if (t === 'history') $('main').scrollTop = $('main').scrollHeight;
 }
 $('tabbar').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.t); };
 function render() {
