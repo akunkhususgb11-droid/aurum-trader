@@ -173,6 +173,7 @@ main.chart{overflow:hidden;padding-bottom:0}
 .obar.on{display:block}.obar .grab{width:40px;height:5px;border-radius:3px;background:#48484a;margin:3px auto 9px}
 .obar .row{display:flex;align-items:center;gap:10px}
 .obar .pill{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;gap:10px;height:46px;padding:0 14px 0 5px;border-radius:23px;background:#3d82f0;color:#fff;font-size:17px;min-width:210px}
+.obar .pill.ind{background:#4f57d6}.obar .pill.dis{background:#5a5a5e;color:#d1d1d6}.obar .pill.dis i{background:rgba(255,255,255,.18)!important}.obar .exp.dis{color:#636366!important;border-color:#636366!important}
 .obar .pill.red{background:#e0453a}.obar .pill.grn{background:#34c759}.obar .pill.org{background:#f5a524}
 .obar .pill i{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-style:normal}
 .obar .pill .l{flex:1;text-align:center;white-space:nowrap}.obar .sp{flex:1}
@@ -639,8 +640,10 @@ function closeAll(f) { for (const p of [...S.positions]) { const pl = profit(p);
 function candleTrading(c) {
   const sp = S.spread;
   for (const o of [...S.orders]) {
-    const hit = {buyLimit: c.l + sp <= o.price, buyStop: c.h + sp >= o.price, sellLimit: c.h >= o.price, sellStop: c.l <= o.price, buyStopLimit: c.h + sp >= o.price, sellStopLimit: c.l <= o.price}[o.kind];
+    const op = lv(o).price ?? o.price;
+    const hit = {buyLimit: c.l + sp <= op, buyStop: c.h + sp >= op, sellLimit: c.h >= op, sellStop: c.l <= op, buyStopLimit: c.h + sp >= op, sellStopLimit: c.l <= op}[o.kind];
     if (!hit) continue;
+    unstage(o);
     if (stopLimitFire(o)) continue;
     S.orders = S.orders.filter(x => x.id !== o.id);
     if (freeMargin() - reqMargin(o.vol, o.price) < 0) { finishOrder(o.id, 'canceled'); toast(`Order #${o.id} dibatalkan: dana tidak cukup`); save(); continue; }
@@ -648,11 +651,12 @@ function candleTrading(c) {
     toast(`Order #${o.id} ${KSHORT[o.kind]} terisi di ${fp(o.price)}`);
   }
   for (const p of [...S.positions]) {
-    const lo = p.side === 'buy' ? c.l : c.l + sp, hi = p.side === 'buy' ? c.h : c.h + sp;
-    const slHit = p.sl != null && (p.side === 'buy' ? lo <= p.sl : hi >= p.sl);
-    const tpHit = p.tp != null && (p.side === 'buy' ? hi >= p.tp : lo <= p.tp);
-    if (slHit) { closePos(p.id, null, 'sl', p.sl); toast(`#${p.id} ditutup oleh Stop Loss di ${fp(p.sl)}`); }
-    else if (tpHit) { closePos(p.id, null, 'tp', p.tp); toast(`#${p.id} ditutup oleh Take Profit di ${fp(p.tp)}`); }
+    const q = lv(p), lo = p.side === 'buy' ? c.l : c.l + sp, hi = p.side === 'buy' ? c.h : c.h + sp;
+    const slHit = q.sl != null && (p.side === 'buy' ? lo <= q.sl : hi >= q.sl);
+    const tpHit = q.tp != null && (p.side === 'buy' ? hi >= q.tp : lo <= q.tp);
+    if (slHit || tpHit) unstage(p);
+    if (slHit) { closePos(p.id, null, 'sl', q.sl); toast(`#${p.id} ditutup oleh Stop Loss di ${fp(q.sl)}`); }
+    else if (tpHit) { closePos(p.id, null, 'tp', q.tp); toast(`#${p.id} ditutup oleh Take Profit di ${fp(q.tp)}`); }
   }
 }
 function stopLimitFire(o) {
@@ -662,13 +666,18 @@ function stopLimitFire(o) {
   const h = S.orderHist.find(x => x.id === o.id); if (h) { h.kind = k; h.price = o.price; }
   toast(`Order #${o.id} jadi ${KSHORT[k]} di ${fp(o.price)}`); save(); return true;
 }
+// SL/TP yang sedang digeser di grafik belum berlaku: mesin memakai nilai asli sampai "Ubah Posisi" ditekan
+const lv = x => (typeof stagedLv === 'function' && stagedLv(x)) || x;
+const unstage = x => { if (typeof dropStage === 'function') dropStage(x); };
 function processTrading() {
   if (!(M.bid > 0) || !marketOpen(M.t)) return;
   const today = new Date().toDateString();
   for (const o of [...S.orders]) if (o.exp === 'today' && new Date(o.t).toDateString() !== today) { S.orders = S.orders.filter(x => x.id !== o.id); finishOrder(o.id, 'expired'); save(); }
   for (const o of [...S.orders]) {
-    const hit = {buyLimit: M.ask <= o.price, buyStop: M.ask >= o.price, sellLimit: M.bid >= o.price, sellStop: M.bid <= o.price, buyStopLimit: M.ask >= o.price, sellStopLimit: M.bid <= o.price}[o.kind];
+    const op = lv(o).price ?? o.price;
+    const hit = {buyLimit: M.ask <= op, buyStop: M.ask >= op, sellLimit: M.bid >= op, sellStop: M.bid <= op, buyStopLimit: M.ask >= op, sellStopLimit: M.bid <= op}[o.kind];
     if (!hit) continue;
+    unstage(o);
     if (stopLimitFire(o)) continue;
     S.orders = S.orders.filter(x => x.id !== o.id);
     if (freeMargin() - reqMargin(o.vol, o.price) < 0) { finishOrder(o.id, 'canceled'); toast(`Order #${o.id} dibatalkan: dana tidak cukup`); save(); continue; }
@@ -676,9 +685,10 @@ function processTrading() {
     toast(`Order #${o.id} ${KSHORT[o.kind]} terisi di ${fp(o.price)}`);
   }
   for (const p of [...S.positions]) {
-    const px = p.side === 'buy' ? M.bid : M.ask;
-    const slHit = p.sl != null && (p.side === 'buy' ? px <= p.sl : px >= p.sl);
-    const tpHit = p.tp != null && (p.side === 'buy' ? px >= p.tp : px <= p.tp);
+    const q = lv(p), px = p.side === 'buy' ? M.bid : M.ask;
+    const slHit = q.sl != null && (p.side === 'buy' ? px <= q.sl : px >= q.sl);
+    const tpHit = q.tp != null && (p.side === 'buy' ? px >= q.tp : px <= q.tp);
+    if (slHit || tpHit) { unstage(p); p.sl = q.sl; p.tp = q.tp; }
     if (slHit) { closePos(p.id, null, 'sl'); toast(`#${p.id} ditutup oleh Stop Loss`); }
     else if (tpHit) { closePos(p.id, null, 'tp'); toast(`#${p.id} ditutup oleh Take Profit`); }
   }
@@ -1238,7 +1248,7 @@ function pillSwipe(btn) {
   const fn = btn.onclick; btn.onclick = null; if (!fn) return;
   const knob = btn.querySelector('i'), lab = btn.querySelector('.l'), num = btn.querySelector('.num'); let sx = null, dx = 0, max = 0;
   knob.style.transition = 'transform .2s';
-  btn.addEventListener('pointerdown', e => { sx = e.clientX; dx = 0; max = btn.clientWidth - knob.offsetWidth - 10; knob.style.transition = 'none'; try { btn.setPointerCapture(e.pointerId); } catch (_) {} });
+  btn.addEventListener('pointerdown', e => { if (btn.classList.contains('dis')) return; sx = e.clientX; dx = 0; max = btn.clientWidth - knob.offsetWidth - 10; knob.style.transition = 'none'; try { btn.setPointerCapture(e.pointerId); } catch (_) {} });
   btn.addEventListener('pointermove', e => { if (sx == null) return; dx = Math.max(0, Math.min(max, e.clientX - sx)); knob.style.transform = `translateX(${dx}px)`; const o = 1 - dx / max; if (lab) lab.style.opacity = o; if (num) num.style.opacity = o; });
   const end = () => { if (sx == null) return; sx = null; knob.style.transition = 'transform .2s';
     if (dx >= max - 4) { buzz(); fn(); } else { knob.style.transform = dx < 4 ? 'translateX(14px)' : ''; if (lab) lab.style.opacity = 1; if (num) num.style.opacity = 1; if (dx < 4) setTimeout(() => knob.style.transform = '', 200); } };
@@ -1251,8 +1261,8 @@ function showBar(st) {
   const up = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg>';
   let cls = '', label = '', vol = null, it = null;
   if (st.type === 'draft') { const mk = draft.kind === 'market', sd = mk ? draftSide() : kindSide(draft.kind); cls = sd === 'sell' ? 'red' : ''; label = mk ? `${sd === 'sell' ? 'Sell' : 'Buy'} ${SYM.name}` : KIND[draft.kind]; vol = draft.vol; it = draft; }
-  else if (st.type === 'ord') { it = S.orders.find(x => x.id === st.id); if (!it) return hideBar(); cls = st.orig ? '' : 'red'; label = st.orig ? 'Ubah Order' : 'Hapus order'; }
-  else { it = S.positions.find(x => x.id === st.id); if (!it) return hideBar(); cls = st.orig ? '' : 'org'; label = st.orig ? 'Ubah Posisi' : `Tutup ${it.side}`; vol = st.orig ? null : it.vol; }
+  else if (st.type === 'ord') { it = S.orders.find(x => x.id === st.id); if (!it) return hideBar(); cls = st.orig ? 'ind' : 'red'; label = st.orig ? 'Ubah Order' : 'Hapus order'; }
+  else { it = S.positions.find(x => x.id === st.id); if (!it) return hideBar(); cls = st.orig ? 'ind' : 'org'; label = st.orig ? 'Ubah Posisi' : `Tutup ${it.side}`; vol = st.orig ? null : it.vol; }
   b.innerHTML = `<div class="grab" id="obG"></div><div class="row"><button class="pill ${cls}" id="obGo">${arrow}<span class="l">${label}</span>${vol != null ? `<span class="num">${fv(vol)}</span>` : ''}</button><span class="sp"></span><button class="cir ${it.sl != null ? 'on' : ''}" id="obSl">SL</button><button class="cir tp ${it.tp != null ? 'on' : ''}" id="obTp">TP</button><button class="exp" id="obX" aria-label="Buka">${up}</button></div>`;
   b.classList.add('on'); document.body.classList.add('barmode');
   $('obG').onclick = () => { if (barState !== st) return; if (st.type === 'draft') { draft = null; sheetTick = null; } hideBar(); drawChart(); };
@@ -1260,7 +1270,7 @@ function showBar(st) {
   const defLv = (k, side, ref) => { const o = lvOff(); return round2((k === 'sl') === (side === 'buy') ? ref - o : ref + o); };
   // perubahan SL/TP/harga ditahan dulu; tombol biru "Ubah ..." untuk menyimpan
   const stage = it => { if (!st.orig) st.orig = {price: it.price, sl: it.sl, tp: it.tp}; };
-  const apply = () => { const isO = st.type === 'ord', it = (isO ? S.orders : S.positions).find(x => x.id === st.id); if (!it) return hideBar();
+  const apply = () => { if (!barValid()) return; const isO = st.type === 'ord', it = (isO ? S.orders : S.positions).find(x => x.id === st.id); if (!it) return hideBar();
     const e = isO ? modifyOrder(it.id, it.price, it.sl, it.tp) : modifyPos(it.id, it.sl, it.tp); if (e) { toast(e); return; }
     st.orig = null; save(); barDone(); drawChart(); };
   if (st.type === 'draft') {
@@ -1286,8 +1296,22 @@ function showBar(st) {
     const tog = k => { const p = S.positions.find(x => x.id === st.id); if (!p) return; stage(p); p[k] = p[k] == null ? defLv(k, p.side, p.side === 'buy' ? M.bid : M.ask) : null; showBar(st); drawChart(); };
     $('obSl').onclick = () => tog('sl'); $('obTp').onclick = () => tog('tp');
   }
-  pillSwipe($('obGo'));
+  pillSwipe($('obGo')); barValidUI();
 }
+// SL/TP boleh digeser ke mana saja, tapi kalau di sisi yang salah tombol "Ubah" jadi abu-abu dan tidak bisa dipakai
+function stagedLv(x) {
+  if (barState && barState.orig && barState.id === x.id && (barState.type === 'pos') === S.positions.includes(x)) return barState.orig;
+  if (CH.drag && CH.drag.it === x && CH.drag.orig) return CH.drag.orig;
+  return null;
+}
+function dropStage(x) { const o = stagedLv(x); if (o) { x.sl = o.sl; x.tp = o.tp; if (o.price != null) x.price = o.price; } if (barState && barState.id === x.id) { barState.orig = null; hideBar(); } if (CH.drag && CH.drag.it === x) CH.drag = null; }
+function barValid() {
+  const st = barState; if (!st || !st.orig || (st.type !== 'pos' && st.type !== 'ord')) return true;
+  const isO = st.type === 'ord', it = (isO ? S.orders : S.positions).find(x => x.id === st.id); if (!it) return true;
+  const side = isO ? kindSide(it.kind) : it.side, ref = isO ? (it.lim ?? it.price) : (side === 'buy' ? M.bid : M.ask);
+  return validStops(side, ref, it.sl, it.tp);
+}
+function barValidUI() { const g = $('obGo'); if (!g || !barState || !barState.orig) return; const ok = barValid(); g.classList.toggle('dis', !ok); g.classList.toggle('ind', ok); $('obX')?.classList.toggle('dis', !ok); }
 function addLevel(k) {
   const d = draft; if (!d) return; d['show' + k] = true; const pend = d.kind !== 'market', ref = pend ? (/StopLimit/.test(d.kind) ? d.lim : d.price) : M.ask;
   const sell = pend && kindSide(d.kind) === 'sell';
@@ -1782,8 +1806,8 @@ function drawChart() {
   const dpr = window.devicePixelRatio || 1, W = cw.clientWidth, H = cw.clientHeight;
   if (!W || !H) return;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  const m = model(); lastModel = m;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.letterSpacing = '0px'; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  const m = model(); lastModel = m; barValidUI();
   const I = S.ind, last = (M.candles[S.tf] || []).slice(-1)[0];
   let lab = `<span class="s">${SYM.name} ▾</span> ${S.tf}`;
   const cpC = CH.cp && m ? m.a[Math.round(m.L.idx(Math.min(CH.cp.x, m.L.cw)))] : null;
@@ -1838,13 +1862,13 @@ function drawChart() {
   }
   // objek
   if (!objHidden) { c.save(); c.beginPath(); c.rect(0, 0, L.cw, L.mh); c.clip(); drawObjects(c, m, L, line, txt); c.restore(); }
-  c.font = '11.5px -apple-system,system-ui';
+  c.font = '12px -apple-system,system-ui'; c.letterSpacing = '0.7px';
   const hl = (p, col, label, dash = [6, 4], lw = 1) => { const y = m.y(p); if (y < 0 || y > L.mh) return; line(0, y, L.cw, y, col, lw, dash); if (label) txt(label, 4, y - 8, col); };
   const dot = (p, col) => { const y = m.y(p); if (y >= 0 && y <= L.mh) { c.fillStyle = col; c.beginPath(); c.arc(L.cw * .5, y, 4.5, 0, 7); c.fill(); } };
   const lvTxt = (k, lv, ref, side, vol) => { const pts = Math.round((side === 'buy' ? lv - ref : ref - lv) / SYM.point), usd = pts * SYM.point * vol * SYM.contract; return `${k}, ${money(usd)} ${CUR()}, ${pts} points`; };
   const lvLines = (it, ref, side, selected) => { if (!S.cs.sltp) return;
     for (const [k, col] of [['sl', '#ff453a'], ['tp', '#34c759']]) { const v = it[k]; if (v == null) continue;
-      if (selected) { hl(v, col, lvTxt(k.toUpperCase(), v, ref, side, it.vol), [5, 4], 1.2); dot(v, col); otag(fp(v), m.y(v), col); }
+      if (selected) { hl(v, col, lvTxt(k.toUpperCase(), v, ref, side, it.vol), [], 1.2); dot(v, col); otag(fp(v), m.y(v), col); }
       else { hl(v, col, k.toUpperCase(), [5, 4]); otag(fp(v), m.y(v), col); } } };
   if (S.showLevels) {
     const arrow = (t, p, side) => { const i = m.idxOf(t); if (i < r0 - 1 || i > r1 + 1) return; const x = L.x(i), y = m.y(p); if (y < -10 || y > L.mh + 10) return;
@@ -1867,7 +1891,7 @@ function drawChart() {
     if (draft.tp != null) { hl(draft.tp, '#34c759', lvTxt('TP', draft.tp, dref, dside, draft.vol || 0), [], 1.2); handle(draft.tp, '#34c759'); }
   }
   if (M.bid > 0) { hl(M.bid, '#2bb39e', '', [1, 2]); if (S.showAsk) hl(M.ask, '#ff4d4d', '', [1, 2]); }
-  c.restore(); for (const q of tagQ) otagNow(...q);
+  c.restore(); c.font = '12.5px -apple-system,system-ui'; c.letterSpacing = '0.6px'; for (const q of tagQ) otagNow(...q);
   if (M.bid > 0) { const yb = m.y(M.bid), ya = m.y(M.ask); if (S.showAsk && ya >= 0 && ya <= L.mh && Math.abs(ya - yb) > 16) tag(fp(M.ask), ya, '#ff4d4d'); if (yb >= 0 && yb <= L.mh) tag(fp(M.bid), yb, '#2bb39e'); }
   if (drOn() && draft.kind !== 'market' && draft.price != null) { const y = m.y(draft.price); if (y >= 0 && y <= L.mh) tag(fp(draft.price), y, '#3a8bff', '#fff'); }
   if (S.cs.cd && last && M.bid > 0) { const yb = m.y(M.bid), left = Math.max(0, Math.round((last.t + TF[S.tf] * 1000 - M.t) / 1000)); if (yb >= 0 && yb <= L.mh - 20) { const hh = Math.floor(left / 3600), mm = Math.floor(left % 3600 / 60), ss = left % 60; txt(hh ? `${hh}:${pad2(mm)}:${pad2(ss)}` : `${pad2(mm)}:${pad2(ss)}`, L.cw + 6, yb + 17, '#8e8e93'); } }
