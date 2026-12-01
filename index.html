@@ -37,9 +37,9 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:none;border
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;padding-bottom:110px}
 main.chart{overflow:hidden;padding-bottom:0}
 .view{display:none}.view.on{display:block}
-#v-chart.on{display:flex;flex-direction:column;position:absolute;inset:0 0 calc(env(safe-area-inset-bottom) + 84px) 0}
+#v-chart.on{display:flex;flex-direction:column;position:absolute;inset:0 0 calc(max(6px, calc(env(safe-area-inset-bottom) - 15px)) + 62px) 0}
 /* tab bar melayang */
-.tabbar{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 6px);height:64px;border-radius:32px;background:rgba(36,36,38,.78);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:.5px solid rgba(255,255,255,.08);display:grid;grid-template-columns:repeat(5,1fr);padding:4px;z-index:10;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.tabbar{position:fixed;left:20px;right:20px;bottom:max(6px, calc(env(safe-area-inset-bottom) - 15px));height:58px;border-radius:32px;background:rgba(36,36,38,.78);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:.5px solid rgba(255,255,255,.08);display:grid;grid-template-columns:repeat(5,1fr);padding:4px;z-index:10;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:500;color:#fff;border-radius:28px}
 .tabbar button.on{background:rgba(255,255,255,.12);color:var(--blue)}
 .tabbar svg{width:24px;height:24px}
@@ -105,6 +105,8 @@ main.chart{overflow:hidden;padding-bottom:0}
 .pendbar{position:absolute;left:14px;right:14px;bottom:10px;z-index:4;display:flex;align-items:center;gap:10px}
 /* daftar & teks */
 :is(#v-trade,#v-history) .prow{padding:7px 19px 7px;border-top:0}
+#v-trade .prow{position:relative;padding:8px 19px 8px;min-height:55px}#v-trade .prow .a,#v-history .prow .a{font-size:19px!important}#v-trade .prow .a b.cond,#v-history .prow .a b.cond{font-size:19px!important}#v-trade .prow .b{font-size:16.5px!important;color:#a8a8ad!important;margin-top:2px}#v-trade .prow .a .prof{position:absolute;right:19px;top:27.5px;transform:translateY(-50%);font-size:25px!important}#v-history .prow .a .prof{font-size:19px!important}#v-history .prow .b{font-size:15px!important;color:#a8a8ad!important;margin-top:2px}
+#v-trade .sect{background:#1c1c1e;font-family:"Avenir Next Condensed","AvenirNextCondensed-Bold","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:17.5px;color:#fff;padding-top:2px!important;padding-bottom:2px!important;padding-left:19px!important;height:24px;text-transform:none;letter-spacing:0;margin-top:6px}
 :is(#v-trade,#v-history) .prow .a{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-weight:600;font-size:16px;align-items:baseline}
 :is(#v-trade,#v-history) .prow .a b.cond{font-size:16px!important;font-weight:600}
 :is(#v-trade,#v-history) .prow .a .prof{font-family:inherit;font-size:16px;font-weight:600;font-variant-numeric:normal}
@@ -181,7 +183,7 @@ main.chart{overflow:hidden;padding-bottom:0}
 .acc{display:flex;gap:12px;align-items:center;margin:4px 16px 18px;background:#1c1c1e;border-radius:16px;padding:12px 14px}.acc b{color:#0a84ff;font-weight:500;font-size:16px}.acc small{display:block;color:#d1d1d6;font-size:13px}
 .obar .exp{width:30px;height:30px;border-radius:50%;border:1.8px solid var(--blue);color:var(--blue);display:flex;align-items:center;justify-content:center}
 body.barmode .tabbar{display:none}
-.donebox{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:45;background:#1c1c1e;border-radius:28px;padding:34px 18px 34px;text-align:center;animation:pop .18s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.donebox{position:fixed;left:12px;right:12px;bottom:calc(max(6px, calc(env(safe-area-inset-bottom) - 15px)) + 70px);z-index:45;background:#1c1c1e;border-radius:28px;padding:34px 18px 34px;text-align:center;animation:pop .18s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .donebox .ok{display:inline-flex;align-items:center;gap:7px;background:#1f3324;color:#4cd964;border-radius:14px;padding:5px 12px;font-size:16px;margin-bottom:14px}
 .donebox .tx{font-size:20px;line-height:1.35;color:#e5e5ea}.donebox .tx b{color:#fff;font-weight:600}
 .donebox .x{position:absolute;right:14px;top:12px;width:28px;height:28px;border-radius:50%;background:#3a3a3c;color:#c7c7cc;font-size:16px}
@@ -1709,7 +1711,7 @@ function objDist(o, m, p) {
 // ===================== Grafik =====================
 const CH = {lvMode: 'auto', modeT: 0, voff: 0, free: !!S.cs.free, vs: 1, spacing: 5, scroll: 0, cross: false, cp: null, cs: null, ruler: false, draw: null, first: null, ptrs: new Map(), pinch: null, drag: null, tfMode: false};
 const cv = $('cv'), cw = $('cwrap');
-const COL = {ma1: '#f2a33a', ma2: '#b07cff', bb: '#4fb6d6', grid: '#2a2a2c', axis: '#c7c7cc'};
+const COL = {ma1: '#f2a33a', ma2: '#b07cff', bb: '#4fb6d6', grid: '#38383b', axis: '#c7c7cc'};
 function renderChartNav() {
   if (CH.tfMode) {
     $('nav').innerHTML = `<div class="tfrow">${TFS.map(t => `<button data-tf="${t}" class="${t === S.tf ? 'on' : ''}">${t}</button>`).join('')}<button id="tfX" aria-label="Tutup">⋯</button></div>`;
@@ -1797,10 +1799,12 @@ function drawChart() {
   const tagQ = [], otag = (...q) => tagQ.push(q), otagNow = (s, y, col) => { if (y < 0 || y > L.mh) return; c.fillStyle = '#000'; c.fillRect(L.cw + 1, y - 9, L.axisW - 2, 18); c.strokeStyle = col; c.lineWidth = 1; c.setLineDash([]); c.strokeRect(L.cw + 1.5, y - 8.5, L.axisW - 3, 17); txt(s, L.cw + 4, y + .5, col); };
   const tag = (s, y, bg, fg = '#000') => { c.fillStyle = bg; c.fillRect(L.cw + 1, y - 8.5, L.axisW - 1, 17); txt(s, L.cw + 4, y + .5, fg); };
   // kisi
-  const step = niceStep(m.hi - m.lo, Math.max(4, L.mh / 40));
-  for (let p = Math.ceil(m.lo / step) * step; p < m.hi; p += step) { const y = m.y(p); line(0, y, L.cw, y, COL.grid, 1, [1, 3]); txt(fp(p), L.cw + 6, y); }
-  const every = Math.max(1, Math.ceil(L.cw / 3.6 / L.sp));
-  for (let i = r0; i <= r1; i++) if (i % every === 0) { const x = L.x(i); line(x, 0, x, totalH, COL.grid, 1, [1, 3]); if (x > -2 && x < L.cw - 25) txt(tlabel(a[i].t), x + 2, totalH + L.timeH / 2, COL.axis, 'left'); }
+  // kisi gaya asli: garis harga tiap ~38px (nilai tidak dibulatkan), garis waktu tiap ~45px, label tiap 2 garis
+  c.font = '12.5px -apple-system,system-ui'; c.letterSpacing = '0.9px';
+  for (let y = 24; y < L.mh - 6; y += 37.8) { const p = m.hi - y / L.mh * (m.hi - m.lo); line(0, y, L.cw, y, COL.grid, 1, [3, 3]); txt(fp(p), L.cw + 5, y, '#d8d8dc'); }
+  const ge = Math.max(1, Math.round(45 / L.sp));
+  for (let i = r0; i <= r1; i++) if (i % ge === 0) { const x = L.x(i); line(x, 0, x, totalH, COL.grid, 1, [3, 3]); if (i % (2 * ge) === 0 && x > -2 && x < L.cw - 60) txt(tlabel(a[i].t), x + 3, totalH + L.timeH / 2 + 1, '#d8d8dc', 'left'); }
+  c.letterSpacing = '0px'; c.font = '11.5px -apple-system,system-ui';
   // candle
   c.save(); c.beginPath(); c.rect(0, 0, L.cw, L.mh); c.clip();
   const w = Math.max(1, L.sp * 0.72), CU = S.cs.up || '#26a69a', CD = S.cs.dn || '#ef5350';
