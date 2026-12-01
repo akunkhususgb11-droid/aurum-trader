@@ -28,8 +28,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 input,select{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;outline:none}
 .num{font-variant-numeric:tabular-nums}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;background:#000}
-.nav{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 16px 6px;min-height:62px;background:#000;z-index:5}
-.nav .ttl{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;white-space:nowrap;top:calc(env(safe-area-inset-top) + 31px)}
+.nav{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(6px, calc(env(safe-area-inset-top) - 2px)) 16px 6px;min-height:54px;background:#000;z-index:5}
+.nav.ov{background:linear-gradient(#000 55%,rgba(0,0,0,0))}main.q{margin-top:-20px}
+.nav .ttl{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;white-space:nowrap;top:max(31px, calc(env(safe-area-inset-top) + 23px))}
 .nav .ng{display:flex;gap:12px;align-items:center}
 .rb{flex:none;padding:0;box-sizing:border-box;width:44px;height:44px;border-radius:50%;background:#1c1c1e;display:flex;align-items:center;justify-content:center;color:#fff}
 .rb svg{width:22px;height:22px}
@@ -49,9 +50,9 @@ main.chart{overflow:hidden;padding-bottom:0}
 .coin{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a6,#e0b54a 45%,#9c7316);display:flex;align-items:center;justify-content:center;font:700 13px/1 Georgia,serif;color:#5a3f00;box-shadow:inset 0 -2px 3px rgba(0,0,0,.25)}
 .qr .ch{font-size:13px;white-space:nowrap}.qr .sym{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-size:19px;font-weight:700;letter-spacing:0}.qr .tm{font-size:13px;color:#d1d1d6;white-space:nowrap}
 .qr .px{text-align:right;min-width:100px}.qr .px .price b{font-size:34px}.price sup{font-size:18px;font-weight:700;vertical-align:top;line-height:1;position:relative;top:-1px;margin-left:1px}
-.fx{position:relative;width:32px;height:32px}.fx i{position:absolute;width:21px;height:21px;border-radius:50%;overflow:hidden;display:block}.fx i svg{width:100%;height:100%;display:block}.fx i:first-child{left:0;top:0}.fx i+i{left:11px;top:11px;box-shadow:0 0 0 1.5px #000}
-.goldi{width:32px;height:32px;border-radius:50%;background:#f5b335;display:flex;align-items:center;justify-content:center}.goldi svg{width:22px;height:22px}
-.qr+.qr{margin-top:0}#v-quotes .qr{padding:6px 12px 6px 10px;gap:0 6px}.qr .px small{display:block;font-size:13px;color:#d1d1d6;margin-top:1px}
+.fx{position:relative;width:30px;height:30px}.fx i{position:absolute;width:19.5px;height:19.5px;border-radius:50%;overflow:hidden;display:block}.fx i svg{width:100%;height:100%;display:block}.fx i:first-child{left:0;top:0}.fx i+i{left:10px;top:10.5px;box-shadow:0 0 0 1px #000}
+.goldi{width:30px;height:30px;border-radius:50%;background:#f3c04a;box-shadow:inset 0 0 0 2.5px #f7cf68;display:flex;align-items:center;justify-content:center}.goldi svg{width:22px;height:22px}
+.qr+.qr{margin-top:0}#v-quotes .qr{padding:6px 11px 6px 12px;gap:0 4px;grid-template-columns:41px 1fr auto auto;min-height:64px}#v-quotes .qr.nologo{grid-template-columns:1fr auto auto}#v-quotes .qr .sym{font-size:17.5px;font-weight:600;line-height:1.15}#v-quotes .qr .ch{font-size:13.5px}#v-quotes .qr .tm{font-size:14px;color:#c7c7cc}#v-quotes .qr .px{min-width:104px}#v-quotes .price{font-size:18px}#v-quotes .qr .px .price b{font-size:29px;font-weight:600}#v-quotes .price sup{font-size:14px;font-weight:600;top:0}#v-quotes .qr .px small{font-size:13.5px}.spi{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin:0 3px 0 4px}.qr .px small{display:block;font-size:13px;color:#d1d1d6;margin-top:1px}
 .cond{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif}.price{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-size:22px;font-weight:600;white-space:nowrap;letter-spacing:0}.price b{font-size:34px;font-weight:700;letter-spacing:0;line-height:1}
 .bl{color:#2f7bf6}.up{color:var(--pup)}.dn{color:var(--pdn)}.mut{color:var(--sub)}.wh{color:#fff}
 .qtable{width:100%;border-collapse:collapse;font-size:15px}
@@ -297,8 +298,12 @@ const CUR = () => (typeof S !== 'undefined' && S.cur === 'IDR') ? 'IDR' : 'USD';
 const RATE = () => CUR() === 'IDR' ? (S.rate || 16500) : 1;
 const money = x => { x = x * RATE(); const n = Math.abs(x).toFixed(2).split('.'); n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (x < 0 ? '-' : '') + n.join('.'); };
 const pad2 = n => String(n).padStart(2, '0');
-const fdate = t => { const d = new Date(t); return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
-const ftime = t => { const d = new Date(t); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
+// Jam server broker: UTC+2, UTC+3 saat daylight saving AS (Maret-November)
+const nthSun = (y, m, n) => { const d = new Date(Date.UTC(y, m, 1)); return Date.UTC(y, m, 1 + (7 - d.getUTCDay()) % 7 + (n - 1) * 7); };
+const srvOff = t => { const y = new Date(t).getUTCFullYear(); return t >= nthSun(y, 2, 2) + 7 * 3600e3 && t < nthSun(y, 10, 1) + 6 * 3600e3 ? 3 : 2; };
+const SD = t => new Date(t + srvOff(t) * 3600e3);
+const fdate = t => { const d = SD(t); return `${d.getUTCFullYear()}.${pad2(d.getUTCMonth() + 1)}.${pad2(d.getUTCDate())} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`; };
+const ftime = t => { const d = SD(t); return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`; };
 const pcls = x => x > 0 ? 'up' : x < 0 ? 'dn' : 'mut';
 const priceHTML = p => { if (!(p > 0)) return '-'; const s = fp(p); return `${s.slice(0, -2)}<b>${s.slice(-2)}</b>`; };
 const parseNum = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
@@ -778,24 +783,25 @@ const FLAG = {
   SEK: '<rect width="30" height="30" fill="#006aa7"/><path d="M11 0v30M0 15h30" stroke="#fecc00" stroke-width="4.5"/>',
   HKD: '<rect width="30" height="30" fill="#de2910"/><g fill="#fff"><circle cx="15" cy="10" r="3"/><circle cx="20" cy="14" r="3"/><circle cx="18" cy="20" r="3"/><circle cx="12" cy="20" r="3"/><circle cx="10" cy="14" r="3"/></g><circle cx="15" cy="15.5" r="1.6" fill="#de2910"/>',
   JPY: '<rect width="30" height="30" fill="#fff"/><circle cx="15" cy="15" r="7" fill="#bc002d"/>',
+  HUF: '<rect width="30" height="10" fill="#ce2939"/><rect y="10" width="30" height="10" fill="#fff"/><rect y="20" width="30" height="10" fill="#477050"/>',
   PLN: '<rect width="30" height="30" fill="#fff"/><rect y="15" width="30" height="15" fill="#dc143c"/>',
   IDR: '<rect width="30" height="30" fill="#fff"/><rect width="30" height="15" fill="#ce1126"/>',
   USD: '<rect width="30" height="30" fill="#fff"/><path d="M0 2h30M0 8h30M0 14h30M0 20h30M0 26h30" stroke="#b22234" stroke-width="3"/><rect width="15" height="16" fill="#3c3b6e"/>',
   EUR: '<rect width="30" height="30" fill="#039"/>' + Array.from({length: 12}, (_, i) => `<circle cx="${(15 + 8 * Math.cos(i * Math.PI / 6)).toFixed(1)}" cy="${(15 + 8 * Math.sin(i * Math.PI / 6)).toFixed(1)}" r="1.3" fill="#fc0"/>`).join(''),
   GBP: '<rect width="30" height="30" fill="#012169"/><path d="M0 0l30 30M30 0L0 30" stroke="#fff" stroke-width="5"/><path d="M0 0l30 30M30 0L0 30" stroke="#c8102e" stroke-width="2"/><path d="M15 0v30M0 15h30" stroke="#fff" stroke-width="8"/><path d="M15 0v30M0 15h30" stroke="#c8102e" stroke-width="4.5"/>',
 };
+const SPI = '<svg class="spi" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1 1.5h10M2.5 1.5v9.5M9.5 1.5v9.5M2.5 6h7"/></svg>';
 const flagIco = n => `<div class="fx"><i><svg viewBox="0 0 30 30">${FLAG[n.slice(0, 3)] || ''}</svg></i><i><svg viewBox="0 0 30 30">${FLAG[n.slice(3, 6)] || ''}</svg></i></div>`;
 const goldIco = '<div class="goldi"><svg viewBox="0 0 24 24"><path d="M5 17l2.5-8h9L19 17z" fill="#d9831a"/><path d="M8.3 10.2h7.4l1.9 5.8H6.4z" fill="#f3a531"/><path d="M8.3 10.2h7.4" stroke="#ffd27a" stroke-width="1"/></svg></div>';
 // [nama, bid, ask, L, H, digit, persen perubahan, statis]
 const FX = [
   ['AUDCAD', 0.94724, 0.94731, 0.94192, 0.94985, 5, 0.33], ['AUDCHF', 0.56111, 0.56115, 0.55551, 0.56138, 5, 0.87],
-  ['AUDDKK', 4.55566, 4.56318, 4.53104, 4.55731, 5, 0.38], ['AUDHKD', 5.35442, 5.35479, 5.34586, 5.37915, 5, -0.31, 1],
-  ['AUDJPY', 106.226, 106.231, 105.296, 106.456, 3, 0.62], ['AUDNOK', 6.45056, 6.45253, 6.45056, 6.45056, 5, null, 1],
+  ['AUDDKK', 4.55566, 4.56318, 4.53104, 4.55731, 5, 0.38], ['AUDHKD', 5.35442, 5.35479, 5.34586, 5.37915, 5, -0.31, '14:48:39'],
+  ['AUDHUF', 8965.94312, 8965.94312, 0.00008, 8965.94312, 5, 3961.62, '11:57:01'],
+  ['AUDJPY', 106.226, 106.231, 105.296, 106.456, 3, 0.62], ['AUDNOK', 6.45056, 6.45253, 6.45056, 6.45056, 5, null, '17:25:49'],
   ['AUDNZD', 1.22128, 1.22134, 1.21657, 1.22362, 5, 0.26], ['AUDPLN', 2.70644, 2.71496, 2.69828, 2.71692, 5, -0.01],
-  ['AUDSEK', 6.82813, 6.83136, 6.79320, 6.83119, 5, 0.29], ['AUDUSD', 0.65812, 0.65818, 0.65420, 0.65950, 5, 0.41],
-  ['EURUSD', 1.16182, 1.16188, 1.15840, 1.16320, 5, 0.12], ['GBPUSD', 1.33754, 1.33762, 1.33310, 1.34020, 5, -0.08],
-  ['USDJPY', 155.832, 155.840, 155.120, 156.240, 3, 0.21],
-].map(([n, b, a, L, H, d, pc, st]) => ({n, b, a, L, H, d, pt: Math.pow(10, -d), b0: b, dO: pc == null ? null : b / (1 + pc / 100), st: !!st, t: Date.now() - (st ? 7e6 * Math.random() + 3e6 : 0), cb: Math.random() < .5 ? 'up' : 'dn', ca: Math.random() < .5 ? 'up' : 'dn'}));
+  ['AUDSEK', 6.82813, 6.83136, 6.79320, 6.83119, 5, 0.29],
+].map(([n, b, a, L, H, d, pc, st]) => ({n, b, a, L, H, d, pt: Math.pow(10, -d), b0: b, dO: pc == null ? null : b / (1 + pc / 100), st: !!st, ts: st || '', t: Date.now(), cb: Math.random() < .5 ? 'up' : 'dn', ca: Math.random() < .5 ? 'up' : 'dn'}));
 FX.forEach(f => { if (f.st) f.cb = f.ca = 'wh'; });
 function fxStep() {
   const now = Date.now();
@@ -813,10 +819,10 @@ setInterval(fxStep, 500);
 const fxP = (v, d) => { const s = v.toFixed(d); return d % 2 ? `${s.slice(0, -3)}<b>${s.slice(-3, -1)}</b><sup>${s.slice(-1)}</sup>` : `${s.slice(0, -2)}<b>${s.slice(-2)}</b>`; };
 function fxRow(f) {
   const ch = f.dO ? f.b - f.dO : 0, pc = f.dO ? ch / f.dO * 100 : 0, sp = Math.round((f.a - f.b) / f.pt);
-  const tm = ftime(f.st ? f.t : f.t - S.delay * 60000);
+  const tm = f.st ? f.ts : ftime(f.t - S.delay * 60000);
   return `<button class="qr ${qLogo ? '' : 'nologo'}" data-fx="${f.n}">
     ${qLogo ? flagIco(f.n) : ''}
-    <div><div class="ch num">${f.dO ? `<span class="${pcls(ch)}">${pc.toFixed(2)}%</span> ${ch >= 0 ? '+' : ''}${Math.round(ch / f.pt)}` : '&nbsp;'}</div><div class="sym">${f.n}</div><div class="tm num">${tm} <span style="font-size:11px">⧖</span> ${sp}</div></div>
+    <div><div class="ch num">${f.dO ? `<span class="${pcls(ch)}">${pc.toFixed(2)}%</span> ${ch >= 0 ? '+' : ''}${Math.round(ch / f.pt)}` : '&nbsp;'}</div><div class="sym">${f.n}</div><div class="tm num">${tm}${SPI}${sp}</div></div>
     <div class="px"><span class="price num ${f.cb}">${fxP(f.b, f.d)}</span><small class="num">L: ${f.L.toFixed(f.d)}</small></div>
     <div class="px"><span class="price num ${f.ca}">${fxP(f.a, f.d)}</span><small class="num">H: ${f.H.toFixed(f.d)}</small></div>
   </button>`;
@@ -833,7 +839,7 @@ function renderQuotes() {
   } else {
     h = FX.map(fxRow).join('') + `<button class="qr ${qLogo ? '' : 'nologo'}" id="qRow">
       ${qLogo ? goldIco : ''}
-      <div><div class="ch num"><span class="${pcls(ch)}">${pct.toFixed(2)}%</span> ${ch >= 0 ? '+' : ''}${Math.round(ch / SYM.point)}</div><div class="sym">${SYM.name}</div><div class="tm num">${ftime(M.t)} <span style="font-size:11px">⧖</span> ${sprd}</div></div>
+      <div><div class="ch num"><span class="${pcls(ch)}">${pct.toFixed(2)}%</span> ${ch >= 0 ? '+' : ''}${Math.round(ch / SYM.point)}</div><div class="sym">${SYM.name}</div><div class="tm num">${ftime(M.t)}${SPI}${sprd}</div></div>
       <div class="px"><span class="price num ${cls}">${priceHTML(M.bid)}</span><small class="num">L: ${fp(M.dL)}</small></div>
       <div class="px"><span class="price num ${cls}">${priceHTML(M.ask)}</span><small class="num">H: ${fp(M.dH)}</small></div>
     </button>`;
@@ -1765,7 +1771,7 @@ function model() {
   return m;
 }
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function tlabel(t) { const d = new Date(t); if (S.tf === 'MN') return `${MON[d.getMonth()]} ${d.getFullYear()}`; if (S.tf === 'D1' || S.tf === 'W1') return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; return `${d.getDate()} ${MON[d.getMonth()]} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+function tlabel(t) { const d = SD(t); if (S.tf === 'MN') return `${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; if (S.tf === 'D1' || S.tf === 'W1') return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`; }
 function niceStep(range, n) { const r = range / n, mag = 10 ** Math.floor(Math.log10(r)); for (const s of [1, 2, 2.5, 5, 10]) if (r <= s * mag) return s * mag; return 10 * mag; }
 
 let lastModel = null;
@@ -2041,7 +2047,7 @@ function go(t) {
   tab = t; closePop();
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  $('main').classList.toggle('chart', t === 'chart'); $('main').scrollTop = 0;
+  $('main').classList.toggle('chart', t === 'chart'); $('main').classList.toggle('q', t === 'quotes'); $('nav').classList.toggle('ov', t === 'quotes'); $('main').scrollTop = 0;
   render();
 }
 $('tabbar').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.t); };
