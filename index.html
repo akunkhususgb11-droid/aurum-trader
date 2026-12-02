@@ -470,7 +470,7 @@ async function reload() {
 function simCandle() {
   const tb = bucket('M1', Date.now() - S.delay * 60000);
   if (feed.has(tb) || tb <= lastShown) return;
-  const p = M.bid || 2650, v = 0.0006, o = p, c = p * (1 + (Math.random() * 2 - 1) * v);
+  const p = M.bid || 2650, v = 0.0011, o = p, c = p * (1 + (Math.random() * 2 - 1) * v);
   feed.set(tb, {t: tb, o, h: Math.max(o, c) * (1 + Math.random() * v / 2), l: Math.min(o, c) * (1 - Math.random() * v / 2), c});
 }
 
@@ -500,12 +500,12 @@ function makePath(k) {
     const walk = [0]; for (let i = 1; i <= n; i++) walk.push(walk[i - 1] + (rnd() - 0.5));
     for (let i = w ? 1 : 0; i <= n; i++) {
       const lin = pa + (pb - pa) * i / n, br = walk[i] - walk[n] * i / n;
-      out.push(Math.min(k.h, Math.max(k.l, lin + br * rg * 0.22)));
+      out.push(Math.min(k.h, Math.max(k.l, lin + br * rg * 0.42)));
     }
   }
   while (out.length > STEPS + 1) out.splice(1 + Math.floor(rnd() * (out.length - 2)), 1);
   while (out.length < STEPS + 1) out.push(k.c);
-  for (let i = 1; i < STEPS; i++) if (rnd() < 0.3 && out[i - 1] !== k.h && out[i - 1] !== k.l && out[i] !== k.h && out[i] !== k.l) out[i] = out[i - 1];
+  for (let i = 1; i < STEPS; i++) if (rnd() < 0.08 && out[i - 1] !== k.h && out[i - 1] !== k.l && out[i] !== k.h && out[i] !== k.l) out[i] = out[i - 1];
   out[0] = k.o; out[STEPS] = k.c;
   return out;
 }
@@ -521,7 +521,7 @@ function nowCandle(target) {
   const k = liveNow.k, r = x => +(Math.round(x / SYM.point) * SYM.point).toFixed(2);
   const from = M.bid > 0 && Math.abs(M.bid - k.c) < 20 ? (lastLiveP || M.bid) : k.c, f = Math.min(1, (Date.now() - liveNow.at) / 1500);
   let p = from + (k.c - from) * f;
-  if (f >= 1 && Math.random() < .35) p += (Math.random() < .5 ? -1 : 1) * SYM.point * (1 + Math.floor(Math.random() * 3));
+  if (f >= 1 && Math.random() < .75) p += (Math.random() < .5 ? -1 : 1) * SYM.point * (3 + Math.floor(Math.random() * 14));
   lastLiveP = p;
   putLive({t: k.t, o: r(k.o), h: r(Math.max(k.h, p)), l: r(Math.min(k.l, p)), c: r(p)}, target);
 }
@@ -827,9 +827,9 @@ FX.forEach(f => { if (f.st) f.cb = f.ca = 'wh'; });
 function fxStep() {
   const now = Date.now();
   FX.forEach(f => {
-    if (f.st || Math.random() > .4) return;
+    if (f.st || Math.random() > .7) return;
     const sp = Math.max(1, Math.round((f.a - f.b) / f.pt) + (Math.random() < .3 ? (Math.random() < .5 ? -1 : 1) : 0));
-    let mv = Math.round((Math.random() - .5 + (f.b0 - f.b) / (f.b0 * .004)) * 6) * f.pt;
+    let mv = Math.round((Math.random() - .5 + (f.b0 - f.b) / (f.b0 * .004)) * 10) * f.pt;
     if (!mv) mv = (Math.random() < .5 ? -1 : 1) * f.pt;
     const nb = +(f.b + mv).toFixed(f.d), na = +(nb + sp * f.pt).toFixed(f.d);
     f.cb = nb > f.b ? 'up' : 'dn'; f.ca = na > f.a ? 'up' : na < f.a ? 'dn' : f.ca;
