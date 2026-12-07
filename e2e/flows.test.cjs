@@ -1,0 +1,264 @@
+// Run: node --test e2e/
+// Case IDs match replica/test-plan.md.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { launch, openApp, tab, state, toast, CLOSED_TIME } = require('./helpers.cjs');
+
+let browser;
+before(async () => { browser = await launch(); });
+after(async () => { await browser.close(); });
+
+// Opens the app, runs fn, always closes the context, and fails on page errors.
+async function withApp(opts, fn) {
+  if (typeof opts === 'function') { fn = opts; opts = {}; }
+  const app = await openApp(browser, opts);
+  try {
+    await fn(app);
+    assert.deepEqual(app.problems, [], 'console or page errors');
+  } finally { await app.ctx.close(); }
+}
+
+// ---------- N: navigation ----------
+test('N1 app boots on Quotes with five tabs and no errors', () => withApp(async ({ page }) => {
+  for (const name of ['Quotes', 'Grafik', 'Trade', 'Riwayat', 'Pengaturan'])
+    await page.getByRole('navigation').getByRole('button', { name, exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => document.querySelector('#tabbar button.on').dataset.t), 'quotes');
+}));
+
+test('N2 each tab shows its own screen', () => withApp(async ({ page }) => {
+  await tab(page, 'Trade');
+  await page.getByText('Saldo:').waitFor();
+  await tab(page, 'Riwayat');
+  await page.getByText('Deposit awal').waitFor();
+  await tab(page, 'Pengaturan');
+  await page.getByRole('button', { name: /^Akun Baru/ }).waitFor();
+  await tab(page, 'Grafik');
+  await page.getByRole('button', { name: /^BUY/ }).waitFor();
+}));
+
+// ---------- F02: one-click trading from the chart ----------
+test('F02-H1 one-click BUY opens one buy position at the default volume', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik');
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  const s = await state(page);
+  assert.equal(s.positions.length, 1);
+  assert.equal(s.positions[0].side, 'buy');
+  assert.equal(s.positions[0].vol, 0.01);
+  assert.equal(s.balance, 10000);
+}));
+
+test('F02-H2 one-click SELL opens one sell position', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik');
+  await page.getByRole('button', { name: /^SELL/ }).click();
+  const s = await state(page);
+  assert.equal(s.positions.length, 1);
+  assert.equal(s.positions[0].side, 'sell');
+}));
+
+test('F02-E1 volume below the minimum is clamped to 0.01', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik');
+  const vol = page.getByRole('textbox', { name: 'Volume' });
+  await vol.fill('0');
+  await vol.press('Enter');
+  assert.equal((await state(page)).vol, 0.01);
+}));
+
+test('F02-E2 volume above the maximum is clamped, and BUY says funds are short', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik');
+  const vol = page.getByRole('textbox', { name: 'Volume' });
+  await vol.fill('500');
+  await vol.press('Enter');
+  assert.equal((await state(page)).vol, 100);
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  assert.equal((await state(page)).positions.length, 0);
+  assert.match(await toast(page), /Dana tidak cukup/);
+}));
+
+test('F02-E3 BUY while the market is closed opens nothing', () => withApp({ time: CLOSED_TIME, waitPrice: false }, async ({ page }) => {
+  await tab(page, 'Grafik');
+  await page.waitForTimeout(1500);
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  assert.equal((await state(page)).positions.length, 0);
+  assert.match(await toast(page), /Market tutup|Belum ada harga/);
+}));
+
+test('F02-E4 a volume typed in the box is used when BUY is tapped right after', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik');
+  await page.getByRole('textbox', { name: 'Volume' }).fill('0.5');
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  const s = await state(page);
+  assert.equal(s.positions.length, 1);
+  assert.equal(s.positions[0].vol, 0.5);
+}));
+
+// ---------- F01: order sheet ----------
+async function openSheet(page) {
+  await tab(page, 'Trade');
+  await page.getByRole('button', { name: 'Order baru' }).click();
+  await page.locator('#sheet.on').waitFor();
+}
+
+// Long press on the first position row opens its action menu.
+async function longPressRow(page) {
+  const box = await page.locator('#v-trade [data-p]').first().boundingBox();
+  await page.mouse.move(box.x + 60, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+}
+
+test('F01-H1 order sheet Buy opens one position and closes the sheet', () => withApp(async ({ page }) => {
+  await openSheet(page);
+  await page.getByRole('button', { name: 'Buy', exact: true }).click();
+  assert.equal((await state(page)).positions.length, 1);
+  await page.locator('#sheet.on').waitFor({ state: 'detached' }).catch(() => {});
+  assert.equal(await page.locator('#sheet.on').count(), 0);
+}));
+
+test('F01-E1 double tap on Buy in the order sheet opens only one position', () => withApp(async ({ page }) => {
+  await openSheet(page);
+  await page.getByRole('button', { name: 'Buy', exact: true }).click({ clickCount: 2, delay: 60 });
+  await page.waitForTimeout(500);
+  assert.equal((await state(page)).positions.length, 1);
+}));
+
+test('F01-E2 volume 100 lots: order sheet says funds are short', () => withApp(async ({ page }) => {
+  await openSheet(page);
+  await page.locator('#oV').fill('100');
+  await page.getByRole('button', { name: 'Buy', exact: true }).click();
+  await page.locator('#oErr').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#oErr').textContent(), /Dana tidak cukup/);
+  assert.equal((await state(page)).positions.length, 0);
+}));
+
+test('F01-E3 stop loss on the wrong side of a buy is rejected', () => withApp(async ({ page }) => {
+  await openSheet(page);
+  await page.getByRole('button', { name: 'Tambahkan Level Stop Loss' }).click();
+  await page.getByRole('button', { name: 'Harga', exact: true }).click();
+  const ask = await page.evaluate(() => AT.M.ask);
+  await page.locator('#oSlV').fill(String(ask + 10));
+  await page.getByRole('button', { name: 'Buy', exact: true }).click();
+  await page.locator('#oErr').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#oErr').textContent(), /Stop tidak valid/);
+  assert.equal((await state(page)).positions.length, 0);
+}));
+
+test('F01-N1 pending orders: wrong side rejected, right side stored', () => withApp(async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const bad = AT.pendingOrder('buyLimit', 0.01, AT.M.ask + 10, null, null, 'gtc');
+    const ok = AT.pendingOrder('buyLimit', 0.01, AT.M.ask - 10, null, null, 'gtc');
+    return { bad, ok, orders: AT.S.orders.length };
+  });
+  assert.match(r.bad, /Harga order tidak valid/);
+  assert.equal(r.ok, null);
+  assert.equal(r.orders, 1);
+}));
+
+// ---------- F03: close a position, then history ----------
+test('F03-H1 close from the Trade tab menu: position gone, balance = old balance + profit, history has the deal', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik');
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  await tab(page, 'Trade');
+  await page.getByText('XAUUSD buy 0.01').waitFor();
+  await longPressRow(page);
+  await page.getByRole('button', { name: 'Tutup Posisi' }).click();
+  await page.locator('#pCl').waitFor();
+  await page.locator('#pCl').click();
+  const s = await state(page);
+  assert.equal(s.positions.length, 0);
+  assert.equal(s.closed.length, 1);
+  assert.equal(Math.round((s.balance - 10000) * 100) / 100, s.closed[0].profit);
+  await tab(page, 'Riwayat');
+  assert.equal(s.deals.filter(d => d.entry === 'out').length, 1);
+}));
+
+test('F03-E1 closing a position twice is refused', () => withApp(async ({ page }) => {
+  const r = await page.evaluate(() => {
+    AT.marketOrder('buy', 0.01, null, null);
+    const id = AT.S.positions[0].id;
+    return { id };
+  });
+  await tab(page, 'Trade');
+  await page.getByText('XAUUSD buy 0.01').waitFor();
+  await longPressRow(page);
+  await page.getByRole('button', { name: 'Tutup Posisi' }).click();
+  await page.locator('#pCl').waitFor();
+  await page.locator('#pCl').click({ clickCount: 2, delay: 60 });
+  await page.waitForTimeout(400);
+  const s = await state(page);
+  assert.equal(s.closed.length, 1, 'one close deal for ' + r.id);
+}));
+
+// ---------- F04: SL / TP and pending fills (engine, next tick) ----------
+async function waitClosed(page, n = 1) {
+  await page.waitForFunction(n => AT.S.closed.length >= n, n, { timeout: 8000 });
+  return state(page);
+}
+
+test('F04-H1 a stop loss that is hit closes the position with reason sl', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { AT.marketOrder('buy', 0.01, null, null); AT.S.positions[0].sl = AT.M.bid + 5; });
+  const s = await waitClosed(page);
+  assert.equal(s.positions.length, 0);
+  assert.equal(s.closed[0].reason, 'sl');
+}));
+
+test('F04-H2 a take profit that is hit closes the position with reason tp', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { AT.marketOrder('buy', 0.01, null, null); AT.S.positions[0].tp = AT.M.bid - 5; });
+  const s = await waitClosed(page);
+  assert.equal(s.positions.length, 0);
+  assert.equal(s.closed[0].reason, 'tp');
+}));
+
+test('F04-H3 a pending buy limit fills when the price reaches it', () => withApp(async ({ page }) => {
+  const price = await page.evaluate(() => {
+    AT.pendingOrder('buyLimit', 0.01, AT.M.ask - 10, null, null, 'gtc');
+    AT.S.orders[0].price = AT.M.ask + 5; // the market has moved down through the order
+    return AT.S.orders[0].price;
+  });
+  await page.waitForFunction(() => AT.S.positions.length === 1, null, { timeout: 8000 });
+  const s = await state(page);
+  assert.equal(s.orders.length, 0);
+  assert.equal(s.positions[0].open, price);
+  assert.equal(s.orderHist.find(o => o.id === s.positions[0].id).state, 'filled');
+}));
+
+test('F04-E1 margin level below stop-out closes the worst position', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { AT.S.leverage = 1; AT.S.balance = 3000; AT.marketOrder('buy', 0.01, null, null); AT.S.balance = 12; });
+  const s = await waitClosed(page);
+  assert.equal(s.positions.length, 0);
+  assert.equal(s.closed[0].reason, 'so');
+}));
+
+// ---------- P: persistence ----------
+test('P1 an open position survives a reload', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik');
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.waitForFunction(() => window.AT && AT.S);
+  assert.equal((await state(page)).positions.length, 1);
+}));
+
+test('P2 a position opened just before the page goes away is not lost', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik');
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  await page.reload();
+  await page.waitForFunction(() => window.AT && AT.S);
+  assert.equal((await state(page)).positions.length, 1);
+}));
+
+// ---------- A: accessibility (roles and names) ----------
+// todo: bug B-002 (position row action buttons have no accessible name). Remove `todo` once fixed.
+test('A1 every visible button on every tab has an accessible name', { todo: 'B-002' }, () => withApp(async ({ page }) => {
+  await page.evaluate(() => AT.marketOrder('buy', 0.01, null, null)); // so the Trade tab has a position row
+  const missing = [];
+  for (const [t, label] of [['Quotes', 'quotes'], ['Grafik', 'chart'], ['Trade', 'trade'], ['Riwayat', 'history'], ['Pengaturan', 'settings']]) {
+    await tab(page, t);
+    await page.waitForTimeout(300);
+    const n = await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent !== null && !(b.getAttribute('aria-label') || b.textContent || '').trim()).length);
+    if (n) missing.push(label + ': ' + n);
+  }
+  assert.deepEqual(missing, [], 'buttons without a name');
+}));
