@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L11 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L15 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -175,4 +175,154 @@ test('L11 trade empty state: icon art is 122 x 115 and centred at x 207, y 448',
   const k = 165 / 160, p = await rect(page, '#v-trade .empty svg path');
   near(p.w + 13 * k, 122.7, 1.5, 'art width'); near(p.h + 13 * k, 114.7, 1.5, 'art height');
   near(p.x + p.w / 2, 206.7, 1.5, 'art centre x'); near(p.y + p.h / 2, 448, 1.5, 'art centre y');
+}));
+
+// ---------- order sheet, measured from a screen recording of the reference app ----------
+async function openMarketSheet(page) {
+  await tab(page, 'Trade');
+  await page.getByRole('button', { name: 'Order baru' }).click();
+  await page.locator('#sheet.on').waitFor();
+  await page.waitForTimeout(450); // slide-up finished
+}
+
+test('L12 order sheet, market: glass panel from y 508.6, field y 612.5, Add-SL 42 high, Sell / Buy 43 high at y 803, tick strip to the bottom edge', () => withApp(async ({ page }) => {
+  await openMarketSheet(page);
+  const sh = await rect(page, '#sheet');
+  near(sh.y, 508.6, 1.5, 'sheet top'); near(sh.w, 414, 0.5, 'sheet width'); near(sh.b, 896, 0.5, 'sheet bottom');
+  assert.equal(await css(page, '#sheet', 'borderTopLeftRadius'), '20px');
+  assert.equal(await css(page, '#sheet', 'backgroundColor'), 'rgba(18, 18, 18, 0.9)');
+  assert.match(await css(page, '#sheet', 'backdropFilter'), /blur\(26px\)/);
+  assert.match(await css(page, '#sheet', 'boxShadow'), /rgba\(255, 255, 255, 0\.15\) 0px 0px 0px 1px inset/);
+  const g = await rect(page, '.sheet .grab');
+  near(g.w, 32, 0.5, 'grabber width'); near(g.h, 4, 0.5, 'grabber height'); near(g.y, 515.2, 1.5, 'grabber top'); near(g.x + g.w / 2, 207, 0.6, 'grabber centre');
+  assert.equal(await css(page, '.sheet .grab', 'backgroundColor'), 'rgb(150, 150, 152)');
+  // header: blue 18 px title, 14 px grey subtitle, prices flush right at x 398
+  assert.equal(await css(page, '.ohead .s', 'color'), 'rgb(10, 132, 255)');
+  assert.equal(await css(page, '.ohead .s', 'fontSize'), '18px');
+  assert.equal(await css(page, '.ohead .d', 'fontSize'), '14px');
+  assert.equal(await css(page, '.ohead .d', 'color'), 'rgb(142, 142, 147)');
+  near((await rect(page, '.ohead .p')).r, 398, 0.6, 'price right edge');
+  // tabs: 17 px, 12.6 px apart, active one white in the market state
+  const t0 = await rect(page, '#oTabs button', 0), t1 = await rect(page, '#oTabs button', 1);
+  near(t1.x - t0.r, 12.6, 0.6, 'tab gap'); near(t0.y + t0.h / 2, 590.5, 1.5, 'tab row centre');
+  assert.equal(await css(page, '#oTabs button', 'fontSize', 0), '17px');
+  assert.equal(await css(page, '#oTabs button', 'color', 0), 'rgb(255, 255, 255)');
+  assert.equal(await css(page, '#oTabs button', 'color', 1), 'rgb(142, 142, 147)');
+  // volume field: flat, 4 px corners, hairline rim, slider line on its bottom edge
+  const v = await rect(page, '#oVBox');
+  near(v.x, 16, 0.5, 'field x'); near(v.w, 382, 0.5, 'field width'); near(v.h, 38, 0.5, 'field height'); near(v.y, 612.5, 1.5, 'field top');
+  assert.equal(await css(page, '#oVBox', 'borderTopLeftRadius'), '4px');
+  const sl = await rect(page, '#oVs');
+  near(sl.y + sl.h / 2, v.b, 1, 'slider line sits on the field bottom edge'); near(sl.w, 382, 0.5, 'slider spans the field');
+  // margin line, then the Add-SL block
+  const m = await rect(page, '.mline'); near(m.y + m.h / 2, 669.9, 1.5, 'margin line centre');
+  const a = await rect(page, '.addlvl');
+  near(a.y, 687, 1.5, 'Add-SL top'); near(a.h, 42, 0.5, 'Add-SL height'); near(a.w, 382, 0.5, 'Add-SL width');
+  assert.equal(await css(page, '.addlvl', 'backgroundColor'), 'rgba(10, 132, 255, 0.14)');
+  assert.equal(await css(page, '.addlvl', 'borderTopLeftRadius'), '4px');
+  // policy row centre, then the two market buttons 1 px apart
+  const o = await rect(page, '.orow'); near(o.y + o.h / 2, 761.8, 1.8, 'policy row centre');
+  const s = await rect(page, '#oSell'), b = await rect(page, '#oBuy');
+  near(s.y, 803, 1, 'Sell top'); near(s.h, 43, 0.5, 'Sell height'); near(s.x, 16, 0.5, 'Sell left'); near(s.r, 206.5, 0.6, 'Sell right');
+  near(b.x, 207.5, 0.6, 'Buy left'); near(b.r, 398, 0.5, 'Buy right'); near(b.y, s.y, 0.1, 'Buy top');
+  assert.equal(await css(page, '#oSell', 'backgroundColor'), 'rgb(215, 51, 39)');
+  assert.equal(await css(page, '#oBuy', 'backgroundColor'), 'rgb(7, 93, 199)');
+  assert.equal(await css(page, '#oSell', 'borderTopLeftRadius'), '4px');
+  assert.equal(await css(page, '#oSell', 'fontWeight'), '600');
+  // the tick chart only peeks out: 50 px strip between the buttons and the bottom edge
+  const tk = await rect(page, '#oTick'); near(tk.y, 846, 1, 'tick strip top'); near(tk.b, 896, 0.5, 'tick strip bottom');
+}));
+
+test('L13 order sheet, Buy Limit with T/P and S/L: Harga field, 32 px capsule control, 37 px T/P row, info line, 43 px blue button', () => withApp(async ({ page }) => {
+  await openMarketSheet(page);
+  await page.locator('#oTabs button', { hasText: 'Buy Limit' }).first().click();
+  await page.waitForTimeout(250);
+  assert.equal(await css(page, '#oTabs button.on', 'color'), 'rgb(10, 132, 255)', 'buy kinds are blue');
+  await page.getByRole('button', { name: 'Tambahkan Level Stop Loss' }).click();
+  await page.locator('.lvc .lk', { hasText: 'T/P' }).click();
+  await page.waitForTimeout(250);
+  const sh = await rect(page, '#sheet'); near(sh.y, 420.7, 1.5, 'sheet top with the extra rows');
+  const pr = await rect(page, '.obox:has(#oP)');
+  near(pr.y, 598.9, 1.5, 'Harga field top'); near(pr.h, 37, 0.5, 'Harga field height'); near(pr.w, 382, 0.5, 'Harga field width');
+  const seg = await rect(page, '.lvseg');
+  near(seg.y, 648, 1.5, 'capsule control top'); near(seg.h, 32, 0.5, 'capsule control height');
+  assert.equal(await css(page, '.lvseg', 'borderTopLeftRadius'), '16px');
+  assert.equal(await css(page, '.lvseg', 'backgroundColor'), 'rgba(118, 118, 128, 0.2)');
+  assert.equal(await css(page, '.lvseg button.on', 'backgroundColor'), 'rgb(89, 87, 93)');
+  const on = await rect(page, '.lvseg button.on'); near(on.h, 28, 0.5, 'selected capsule height');
+  const tp = await rect(page, '.lvbox');
+  near(tp.y, 688.8, 1.5, 'T/P row top'); near(tp.h, 37, 0.5, 'T/P row height'); near(tp.w, 382, 0.5, 'T/P row width');
+  const c1 = await rect(page, '.lvc', 0), c2 = await rect(page, '.lvc', 1);
+  near(c1.r, 191, 0.8, 'first divider x'); near(c2.r, 366, 0.8, 'second divider x');
+  const k1 = await rect(page, '.lvc .lk i', 0), k2 = await rect(page, '.lvc .lk i', 1);
+  near(k1.w, 20, 0.5, 'T/P box'); near(k1.x, 24.2, 0.8, 'T/P box x'); near(k2.x, 199.2, 0.8, 'S/L box x');
+  assert.equal(await css(page, '.lvc .lk i', 'backgroundColor', 0), 'rgb(14, 38, 19)');
+  assert.equal(await css(page, '.lvc .lk i', 'backgroundColor', 1), 'rgb(45, 20, 21)');
+  const lk = await rect(page, '.lkb svg'); near(lk.w, 13, 0.5, 'padlock width'); near(lk.h, 17, 0.5, 'padlock height'); near(lk.x + lk.w / 2, 382, 1, 'padlock centre x');
+  const inf = await rect(page, '.lvinf'); near(inf.y + inf.h / 2, 742, 1.8, 'info line centre');
+  assert.equal(await css(page, '.lvinf .up', 'color'), 'rgb(55, 175, 81)');
+  assert.equal(await css(page, '.lvinf .dn', 'color'), 'rgb(215, 51, 39)');
+  const o = await rect(page, '.orow'); near(o.y + o.h / 2, 770.4, 1.8, 'GRT row centre');
+  const go = await rect(page, '#oGo');
+  near(go.y, 803, 1, 'button top'); near(go.h, 43, 0.5, 'button height'); near(go.x, 16, 0.5, 'button left'); near(go.w, 382, 0.5, 'button width');
+  assert.equal(await css(page, '#oGo', 'backgroundColor'), 'rgb(8, 118, 252)');
+  assert.equal(await css(page, '#oGo', 'borderTopLeftRadius'), '4px');
+  // sell kinds: red tab, red button
+  await page.locator('#oTabs button', { hasText: 'Sell Limit' }).first().click();
+  await page.waitForTimeout(250);
+  assert.equal(await css(page, '#oTabs button.on', 'color'), 'rgb(226, 70, 58)', 'sell kinds are red');
+  assert.equal(await css(page, '#oGo', 'backgroundColor'), 'rgb(215, 51, 39)');
+}));
+
+// ---------- collapsed draft bar and the sheet <-> bar morph, measured from the same recording ----------
+async function openDraftBar(page) {
+  await page.click('#tabbar button[data-t="chart"]');
+  await page.waitForTimeout(600);
+  await page.evaluate(() => orderSheet('buyLimit'));
+  await page.locator('#sheet.on').waitFor();
+  await page.waitForTimeout(450);
+  await page.evaluate(() => document.getElementById('scrim').click()); // collapse
+  await page.waitForTimeout(650);
+}
+
+test('L14 collapsed draft bar: glass panel from y 811.5, 36 px pill at x 16, 35.5 px SL / TP circles, 21 px expand circle', () => withApp(async ({ page }) => {
+  await openDraftBar(page);
+  const b = await rect(page, '#obar');
+  near(b.y, 811.5, 1, 'bar top'); near(b.b, 896, 0.5, 'bar bottom'); near(b.w, 414, 0.5, 'bar width');
+  assert.equal(await css(page, '#obar', 'borderTopLeftRadius'), '20px');
+  assert.equal(await css(page, '#obar', 'backgroundColor'), 'rgba(18, 18, 18, 0.9)');
+  assert.match(await css(page, '#obar', 'boxShadow'), /rgba\(255, 255, 255, 0\.15\) 0px 0px 0px 1px inset/);
+  const g = await rect(page, '#obar .grab'); near(g.w, 32, 0.5, 'grabber width'); near(g.h, 4, 0.5, 'grabber height'); near(g.y, 818, 1, 'grabber top');
+  const p = await rect(page, '#obGo');
+  near(p.x, 16, 0.5, 'pill left'); near(p.y, 828.2, 1, 'pill top'); near(p.w, 185.4, 0.6, 'pill width'); near(p.h, 36, 0.5, 'pill height');
+  assert.equal(await css(page, '#obGo', 'backgroundColor'), 'rgb(9, 118, 252)');
+  assert.equal(await css(page, '#obGo', 'fontSize'), '15px');
+  const i = await rect(page, '#obGo i'); near(i.w, 32, 0.5, 'arrow circle'); near(i.x, p.x + 1.6, 0.6, 'arrow circle inset');
+  const sl = await rect(page, '#obSl'), tp = await rect(page, '#obTp'), ex = await rect(page, '#obX');
+  near(sl.x, 276.9, 1, 'SL left'); near(sl.w, 35.5, 0.6, 'SL diameter'); near(tp.x - sl.r, 8, 0.8, 'SL / TP gap'); near(tp.r, 355.7, 1, 'TP right');
+  near(ex.x, 370.2, 1, 'expand left'); near(ex.w, 21, 0.5, 'expand diameter'); near(ex.r, 391.1, 0.8, 'expand right');
+  for (const r of [p, sl, tp, ex]) near(r.y + r.h / 2, 846, 1, 'row centre');
+  const bw = parseFloat(await css(page, '#obSl', 'borderTopWidth')); assert.ok(bw >= 1 && bw <= 1.5, `hairline ring, snapped to device pixels: ${bw}`);
+  assert.equal(await css(page, '#obSl', 'color'), 'rgb(215, 51, 39)');
+  assert.equal(await css(page, '#obTp', 'color'), 'rgb(55, 175, 81)');
+  assert.equal(await css(page, '#obX', 'color'), 'rgb(10, 132, 255)');
+}));
+
+test('L15 bar and sheet morph: the sheet grows out of the bar over 400 ms ease-in-out, the pill row fades out, and collapsing reverses it', () => withApp(async ({ page }) => {
+  await openDraftBar(page);
+  await page.click('#obX');
+  const mid = await page.evaluate(() => { const sh = document.getElementById('sheet'), cs = getComputedStyle(sh); return { top: sh.getBoundingClientRect().top, cls: sh.className, dur: cs.transitionDuration, fn: cs.transitionTimingFunction, ghost: sh.querySelectorAll('.gh').length, bar: document.getElementById('obar').classList.contains('on') }; });
+  assert.ok(mid.top > 700 && mid.top <= 812, `the sheet starts at the bar's top edge, not off screen or already open: ${mid.top}`);
+  assert.match(mid.cls, /morph/); assert.equal(mid.dur, '0.4s'); assert.equal(mid.fn, 'cubic-bezier(0.42, 0, 0.58, 1)');
+  assert.equal(mid.ghost, 1, 'a copy of the pill row rides up with the sheet'); assert.equal(mid.bar, false, 'the real bar is gone at once');
+  await page.waitForTimeout(650);
+  const end = await page.evaluate(() => { const sh = document.getElementById('sheet'); return { top: sh.getBoundingClientRect().top, cls: sh.className, ghost: sh.querySelectorAll('.gh').length }; });
+  near(end.top, 480.6, 1.5, 'open sheet top'); assert.doesNotMatch(end.cls, /morph/); assert.equal(end.ghost, 0);
+  // collapse again by tapping the dimmed area: the sheet sinks to the bar, the bar fades in on top
+  await page.evaluate(() => document.getElementById('scrim').click());
+  const c = await page.evaluate(() => { const b = document.getElementById('obar'); return { bar: b.classList.contains('on'), fade: b.classList.contains('fadein'), sheet: document.getElementById('sheet').className }; });
+  assert.ok(c.bar && c.fade, 'bar is shown straight away and fades in'); assert.match(c.sheet, /morph/);
+  await page.waitForTimeout(650);
+  const done = await page.evaluate(() => ({ sheet: document.getElementById('sheet').className, fade: document.getElementById('obar').classList.contains('fadein'), top: document.getElementById('obar').getBoundingClientRect().top }));
+  assert.doesNotMatch(done.sheet, /\bon\b/); assert.equal(done.fade, false); near(done.top, 811.5, 1, 'bar top after collapsing');
 }));
