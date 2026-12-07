@@ -49,7 +49,9 @@ test('L2 tab bar pill: 21 px side margins, 62 px high, 21 px above the bottom, f
   near(r.x, 21, 0.5, 'left'); near(414 - r.r, 21, 0.5, 'right'); near(r.h, 62, 0.5, 'height'); near(896 - r.b, 21, 0.5, 'bottom gap');
   assert.equal(await css(page, '#tabbar', 'backgroundColor'), 'rgb(24, 24, 24)');
   assert.equal(await css(page, '#tabbar button.on', 'color'), 'rgb(82, 171, 248)');
-  assert.equal(await css(page, '#tabbar button.on', 'backgroundColor'), 'rgb(58, 58, 58)');
+  assert.equal(await css(page, '#tabbar .cap', 'backgroundColor'), 'rgb(58, 58, 58)');
+  const cap = await rect(page, '#tabbar .cap'), on = await rect(page, '#tabbar button.on');
+  for (const k of ['x', 'y', 'w', 'h']) near(cap[k], on[k], 0.6, 'capsule ' + k + ' matches the active tab');
   assert.equal(await css(page, '#tabbar button:not(.on)', 'color'), 'rgb(243, 243, 243)');
 }));
 
