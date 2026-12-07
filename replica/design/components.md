@@ -9,8 +9,8 @@ Sizes are css px (native / 3). Tokens are in `tokens.json`. States not seen in t
 - a11y: real `<button>` with `aria-label`.
 
 ## Tab bar (floating pill)
-- Pill: 28 from each side, 61 high, 21 above the bottom edge, fill `pill`, full radius. Content scrolls under it with blur.
-- Five items, icon over label (label 10 px, 500). Inactive icon and label `icon` (#f3f3f3). Active: icon and label `tab-active` (#52abf8) on a `pill-active` (#393939) capsule inset about 5 from the pill.
+- Pill: 21 from each side, 62 high with a 1 px rim (`#313131`), 21 above the bottom edge, flat fill `pill` (no blur, no shadow), full radius.
+- Five items, icon over label (label 10 px, 500). Inactive icon and label `icon` (#f3f3f3). Active: icon and label `tab-active` (#52abf8) on a `pill-active` (#3a3a3a) capsule inset about 4 from the pill edge.
 - States: active, inactive. Pressed: not seen.
 - a11y: `<nav>` with buttons, `aria-current` on the active one.
 

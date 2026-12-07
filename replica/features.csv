@@ -1,37 +1,37 @@
 feature,area,priority,original,clone,notes
-Tab bar 5 item (Quotes Chart Trade History Settings),navigation,must,yes,yes,id tabbar dan 5 view ada di index.html
-Daftar quotes dengan bid/ask live,quotes,must,yes,yes,view v-quotes ada. Detail visual belum diaudit
-Harga dengan digit besar dan superscript,quotes,must,yes,no,belum diaudit. Pola 1.12 kecil + 29 besar + 0 superscript
-Warna harga biru naik merah turun per tick,quotes,must,yes,no,belum diaudit
-Baris menampilkan waktu tick dan spread,quotes,should,yes,no,belum diaudit
-Low dan High harian di bawah harga,quotes,should,yes,no,belum diaudit
+Tab bar 5 item (Quotes Chart Trade History Settings),navigation,must,yes,yes,"pil 21 px dari tepi, tinggi 62, 21 dari bawah, kapsul aktif #3a3a3a, warna aktif #52abf8 (L2)"
+Daftar quotes dengan bid/ask live,quotes,must,yes,yes,"kolom bid berakhir di 287 dan ask di 401, jarak baris 68 (L3)"
+Harga dengan digit besar dan superscript,quotes,must,yes,yes,"ukuran 19 / 30 / 19 px, digit naik rata atas dengan digit besar (L3, dibanding ref-01). Bentuk huruf belum dicek di iPhone"
+Warna harga biru naik merah turun per tick,quotes,must,yes,yes,"biru #3b82f6 naik, merah #dd533f turun (L3)"
+Baris menampilkan waktu tick dan spread,quotes,should,yes,yes,"ada, 14 px #bbbbbb (L3)"
+Low dan High harian di bawah harga,quotes,should,yes,yes,"ada, L: dan H: #bbbbbb (L3)"
 Field pencarian simbol rounded abu-abu,quotes,should,yes,no,belum diaudit
-Ikon pensil edit daftar,quotes,could,yes,no,belum diaudit
+Ikon pensil edit daftar,quotes,could,yes,yes,"tombol bulat 42 px kanan atas, inset 20, jarak 13 (L1)"
 Chart candlestick live,chart,must,yes,yes,view v-chart ada
-Top bar chart (TF crosshair indikator objek),chart,must,yes,partial,label TF condensed dan crosshair ada (git log). Ikon indikator dan objek belum diaudit
+Top bar chart (TF crosshair indikator objek),chart,must,yes,yes,"label TF 18 px di x 14, ikon dicocokkan sekitar 3 px dengan ref-02 dan ref-03 (L4)"
 Bar one-click SELL dan BUY dengan stepper volume,chart,must,yes,yes,tombol SELL BUY dan +0.01 +0.1 +0.5 ada di kode
-Warna bar SELL/BUY mengikuti arah harga,chart,should,yes,no,belum diaudit
+Warna bar SELL/BUY mengikuti arah harga,chart,should,yes,yes,"biru #3b82f6 naik, merah #dd533f turun, tinggi 41, blok 124 (L4)"
 Garis order putus-putus dengan label BUY/SELL N,chart,must,yes,no,belum diaudit
-Current price tag teal dengan garis titik-titik,chart,should,yes,no,belum diaudit
+Current price tag teal dengan garis titik-titik,chart,should,yes,yes,"#51a399, dibanding ref-03"
 Sub-window indikator MACD,chart,should,yes,no,belum diaudit
 Crosshair dengan tahan lama,chart,should,yes,yes,commit 7c39717
 Penggaris dua jari,chart,could,yes,yes,commit 7c39717
-Grid chart tipis dan terang,chart,should,yes,yes,commit 1bebf11
+Grid chart tipis dan terang,chart,should,yes,yes,"garis harga tiap 40 px, garis waktu tiap 48 px, sumbu 60 px lebar, label #d9d9d9 12 px (ref-02 dan ref-03)"
 Sembilan timeframe M1 sampai MN,chart,must,yes,partial,M1 sampai H1 ada di kode. Sisanya belum diaudit
 Tiga tipe chart (bar candle garis),chart,should,yes,no,belum diaudit
 Zoom dan geser chart,chart,must,yes,no,belum diaudit
 Judul saldo biru di Trade,trade,must,yes,yes,commit d042cf8 (DemiBold)
-Tabel Balance Equity Margin Free Margin Margin Level,trade,must,yes,no,belum diaudit
-Daftar posisi dengan harga open → sekarang dan profit,trade,must,yes,no,belum diaudit
-Format angka dengan spasi ribuan,trade,should,yes,no,belum diaudit
+Tabel Balance Equity Margin Free Margin Margin Level,trade,must,yes,yes,"baris 17 px, jarak 23.3, inset 20 (L5)"
+Daftar posisi dengan harga open → sekarang dan profit,trade,must,yes,yes,ada. Belum dibandingkan dengan ref karena screenshot Trade tidak punya posisi
+Format angka dengan spasi ribuan,trade,should,yes,yes,10 000.00 terlihat di Trade dan Riwayat
 Order ticket (Instant Execution SL TP Deviation),order,must,yes,no,belum diaudit
 Stepper volume -5 -1 +1 +5,order,should,yes,no,belum diaudit
 Banner oranye hasil atau tutup posisi,order,should,yes,no,belum diaudit
 Keypad numerik untuk input,order,could,yes,no,belum diaudit
 Pending orders,order,should,yes,no,belum diaudit
-Riwayat trading,history,must,yes,yes,view v-history ada. Detail visual belum diaudit
+Riwayat trading,history,must,yes,yes,"baris 57 px, simbol 19, profit 18, baris kedua 14 px #bbbbbb (L6)"
 Ikon gerigi Pengaturan,settings,should,yes,yes,commit 32c9bc5
-Layar Pengaturan,settings,must,yes,yes,view v-settings ada. Isi belum diaudit
+Layar Pengaturan,settings,must,yes,yes,"kartu akun dan empat baris pertama jadi satu kartu, margin 20, baris 48 dan 54 (L7). Teks baris ditulis sendiri"
 Animasi pindah tab,animation,must,yes,no,butuh screen recording asli. Referensi belum ada
 Animasi buka dan tutup sheet,animation,must,yes,partial,ada transition 0.28 s sampai 0.3 s. Easing asli belum diketahui
 Flash warna saat harga berubah,animation,should,yes,no,butuh screen recording asli
@@ -45,3 +45,4 @@ Chat dan komunitas MQL5,community,could,yes,skip,jaringan dan akun milik MetaQuo
 Login MQL5 Facebook Apple,community,could,yes,skip,butuh akun MQL5 dan layanan pihak ketiga
 Koneksi ke ratusan broker,trading,could,yes,skip,jaringan dan perjanjian broker. Aurum Trader memakai harga simulasi
 Push notification dari platform desktop,notifications,could,yes,skip,butuh server milik MetaQuotes
+Huruf condensed untuk harga simbol dan saldo,quotes,must,yes,partial,"tumpukan font menyebut Avenir Next Condensed lebih dulu. Belum dicek di iPhone, sandbox tidak punya huruf itu"

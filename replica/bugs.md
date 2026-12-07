@@ -23,3 +23,25 @@ Steps
 Expected: every button has a name, for example "Ubah posisi" and "Tutup posisi".
 Actual: two buttons (pencil and check icons in the swipe actions, `index.html` line 929 area) have none. The third, "···", is read as "···".
 Evidence: case A1 reports `trade: 2`. It is marked `todo` until fixed.
+
+## B-003 (S3, fixed in the build commit "Match MT5 layout and colours"): Settings title sits on top of the first card
+
+Steps
+1. Open the app on an iPhone with a notch (or 414x896 with safe area 44 / 34).
+2. Open the Pengaturan tab.
+
+Expected: the title "Pengaturan" is above the account card, with a gap.
+Actual: the title overlaps the first line of the account card ("Aurum Demo"). The top bar was only 54 px high on this tab because it has no buttons, while the title is drawn at y 67.
+Evidence: screenshot at 414x896 next to the reference (`replica/screens/ref-07.png`, private). Case L7 fails on the old file (`card top 58 overlaps the title, which ends at 78`) and passes after the fix.
+Fix: the top bar gets a minimum height of safe area + 49 px on every tab (93 px with the 44 px notch), 89 px on the chart tab.
+
+## B-004 (S4, fixed in the build commit "Match MT5 layout and colours"): opening the account page throws a TypeError
+
+Steps
+1. Open the app, tab Pengaturan.
+2. Tap the account card at the top.
+
+Expected: the Akun page opens and nothing is logged as an error.
+Actual: the page opens, but `accountPage()` ends with `on('aRate', ...)`. The exchange-rate field only exists when the account currency is IDR, so with USD (the default) `$('aRate')` is null and the line throws `Cannot read properties of null (reading 'addEventListener')`. All other handlers were already attached, so nothing broke for the user, but the error is logged on every visit.
+Evidence: found while rendering sub-pages for the layout check. Case N3 fails on the old file with that message and passes after the fix.
+Fix: attach the handler only when the field exists.

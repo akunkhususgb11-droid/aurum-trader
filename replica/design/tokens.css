@@ -3,7 +3,7 @@
   --bg: #000000;
   --surface: #1c1c1e;
   --pill: #181818;
-  --pill-active: #393939;
+  --pill-active: #3a3a3a;
   --border: #333333;
   --separator: #37373a;
   --grid: #373c4c;
@@ -36,8 +36,8 @@
 
   --nav-inset: 20px;
   --nav-circle: 42px;
-  --tab-margin-x: 28px;
-  --tab-height: 61px;
+  --tab-margin-x: 21px;
+  --tab-height: 62px;
   --tab-bottom-gap: 21px;
   --row-quotes: 68px;
   --row-history: 57px;

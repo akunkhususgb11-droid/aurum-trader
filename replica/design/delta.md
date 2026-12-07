@@ -2,6 +2,12 @@
 
 Reference: `replica/screens/ref-01..07.png`. Aurum: `index.html` rendered at 414x896 with safe area 44 / 34. Fonts could not be compared here (the sandbox has no Avenir Next Condensed), so font rows compare size and colour only. Ordered by how visible the difference is.
 
+**Status (2026-12-07): rows 1 to 23 are applied in `index.html`, see `replica/build-log.md`. Table below is the list as measured, "Aurum now" is the state before the build.** Corrections found while applying it:
+
+- Row 7: the tab pill margin is 21, not 28 (scan at pill mid-height: left edge 21, right edge 393). Outer height is 62 with a 1 px rim, flat fill `#181818`, active capsule `#3a3a3a`.
+- Rows 15 and 16 also needed a fix in a later CSS rule that overrode the 19 px symbol with 16 px.
+- New, not in the list: Settings top bar was 54 px high so the title sat on the first card (bug B-003); the account header and the first four rows are one card in MT5; the chart grid is 40 px (price) and 48 px (time) with a 60 px axis; the chart top bar is 89 px high so the one-click bar starts at y 89.
+
 | # | Where | Aurum now | MT5 | Fix in `index.html` |
 | --- | --- | --- | --- | --- |
 | 1 | Down colour (prices, pct, profit) | `#ff4d4d` (`--pdn`), `#ff453a` (`--red`) | `#dd533f` | `:root` line 22, `.dn` |
@@ -10,7 +16,7 @@ Reference: `replica/screens/ref-01..07.png`. Aurum: `index.html` rendered at 414
 | 4 | Price tag and current-price line | `#2bb39e` (`--tag`) | `#51a399` | `:root --tag` |
 | 5 | One-click bar fill | `#1d6fe0` (`--btn`), down `#e0533f` | `#3b82f6` up, `#dd533f` down | `.oc .sb` line 100, `.oc.dn .sb` line 101 |
 | 6 | Active tab colour | `#3a8bff` (`--blue`) | `#52abf8` | `.tabbar button.on` line 45 |
-| 7 | Tab bar size and position | margin 20, height 58, bottom gap 10 | margin 28, height 61, bottom gap 21 | `.tabbar` line 43 |
+| 7 | Tab bar size and position | margin 20, height 58, bottom gap 10 | ~~margin 28, height 61~~ margin 21, height 62 (with rim), bottom gap 21 | `.tabbar` line 43 |
 | 8 | Nav circle buttons | 44 px, side inset 16 | 42 px, side inset 20, gap 13 | `.rb` line 35, `.nav` line 31 |
 | 9 | Raised last digit of a price | 14 px | 19 px (same as leading digits) | `.price sup` line 52 and the `#v-quotes` override |
 | 10 | Big price digits | 29 px | about 30 px | `#v-quotes .qr .price b` |
