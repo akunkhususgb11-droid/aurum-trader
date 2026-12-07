@@ -101,7 +101,7 @@ test('F02-E4 a volume typed in the box is used when BUY is tapped right after', 
 // ---------- F01: order sheet ----------
 async function openSheet(page) {
   await tab(page, 'Trade');
-  await page.getByRole('button', { name: 'Order baru' }).click();
+  await page.evaluate(() => orderSheet('market'));
   await page.locator('#sheet.on').waitFor();
 }
 
@@ -169,12 +169,16 @@ test('F03-H1 close from the Trade tab menu: position gone, balance = old balance
   await page.getByText('XAUUSD buy 0.01').waitFor();
   await longPressRow(page);
   await page.getByRole('button', { name: 'Tutup Posisi' }).click();
-  await page.locator('#pCl').waitFor();
-  await page.locator('#pCl').click();
+  await page.locator('#tpClose').waitFor();
+  await page.locator('#tpClose').click();
+  await page.waitForTimeout(700);
   const s = await state(page);
   assert.equal(s.positions.length, 0);
   assert.equal(s.closed.length, 1);
   assert.equal(Math.round((s.balance - 10000) * 100) / 100, s.closed[0].profit);
+  await page.locator('.tpd').waitFor();
+  assert.match(await page.locator('.tpd').textContent(), /market sell 0\.01 XAUUSD at\s*[\d.]+selesai/);
+  await page.getByRole('button', { name: 'Selesai' }).click();
   await tab(page, 'Riwayat');
   assert.equal(s.deals.filter(d => d.entry === 'out').length, 1);
 }));
@@ -189,9 +193,9 @@ test('F03-E1 closing a position twice is refused', () => withApp(async ({ page }
   await page.getByText('XAUUSD buy 0.01').waitFor();
   await longPressRow(page);
   await page.getByRole('button', { name: 'Tutup Posisi' }).click();
-  await page.locator('#pCl').waitFor();
-  await page.locator('#pCl').click({ clickCount: 2, delay: 60 });
-  await page.waitForTimeout(400);
+  await page.locator('#tpClose').waitFor();
+  await page.locator('#tpClose').click({ clickCount: 2, delay: 60 });
+  await page.waitForTimeout(700);
   const s = await state(page);
   assert.equal(s.closed.length, 1, 'one close deal for ' + r.id);
 }));

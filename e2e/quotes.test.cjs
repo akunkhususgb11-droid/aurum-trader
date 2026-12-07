@@ -61,15 +61,16 @@ test('Q3 symbol menu: 320 x 350 panel centred in the safe area, 48 px buttons 56
   await page.waitForTimeout(300);
   const b = await rect(page, '.cmn .bx');
   near(b.x, 47, 0.5, 'left'); near(b.w, 320, 0.5, 'width'); near(b.y, 278, 0.5, 'top'); near(b.h, 350, 0.5, 'height');
-  assert.equal(await css(page, '.cmn .bx', 'borderRadius'), '28px');
+  assert.equal(await css(page, '.cmn .bx', 'borderRadius'), '34px');
   assert.equal(await page.locator('.cmn h3').innerText(), 'XAUUSD: Gold Spot');
   const ys = [];
   for (let i = 0; i < 5; i++) { const r = await rect(page, '.cmn button', i); ys.push(r.y); near(r.h, 48, 0.2, 'button height'); near(r.x, 63, 0.5, 'button left'); near(r.w, 288, 0.5, 'button width'); }
   for (let i = 1; i < 5; i++) near(ys[i] - ys[i - 1], 56, 0.2, 'button pitch');
   assert.deepEqual(await page.$$eval('.cmn button', bs => bs.map(x => x.textContent)), ['Grafik', 'Detail', 'Statistik', 'Hapus', 'Batal']);
-  assert.equal(await css(page, '.cmn button', 'color', 3), 'rgb(235, 83, 77)');
-  assert.equal(await css(page, '.cmn', 'backgroundColor'), 'rgba(0, 0, 0, 0.48)');
+  assert.equal(await css(page, '.cmn button', 'color', 3), 'rgb(245, 58, 66)');
+  assert.equal(await css(page, '.cmn', 'backgroundColor'), 'rgba(0, 0, 0, 0.49)');
   await page.click('.cmn button:has-text("Batal")');
+  await page.waitForTimeout(320); // fade-out
   assert.equal(await page.evaluate(() => document.querySelectorAll('.cmn').length), 0);
   assert.deepEqual((await shown(page)).length, 11, 'Batal removes nothing');
 }));

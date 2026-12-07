@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L15 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L19 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -180,7 +180,7 @@ test('L11 trade empty state: icon art is 122 x 115 and centred at x 207, y 448',
 // ---------- order sheet, measured from a screen recording of the reference app ----------
 async function openMarketSheet(page) {
   await tab(page, 'Trade');
-  await page.getByRole('button', { name: 'Order baru' }).click();
+  await page.evaluate(() => orderSheet('market'));
   await page.locator('#sheet.on').waitFor();
   await page.waitForTimeout(450); // slide-up finished
 }
@@ -325,4 +325,98 @@ test('L15 bar and sheet morph: the sheet grows out of the bar over 400 ms ease-i
   await page.waitForTimeout(650);
   const done = await page.evaluate(() => ({ sheet: document.getElementById('sheet').className, fade: document.getElementById('obar').classList.contains('fadein'), top: document.getElementById('obar').getBoundingClientRect().top }));
   assert.doesNotMatch(done.sheet, /\bon\b/); assert.equal(done.fade, false); near(done.top, 811.5, 1, 'bar top after collapsing');
+}));
+
+// ---------- Trade tab: position menu, full Trade page, swipe actions, bulk popover (reference recording 46 to 58 s) ----------
+const seedPos = page => page.evaluate(() => { for (const s of ['buy', 'buy', 'sell', 'sell']) AT.marketOrder(s, 0.02, null, null); });
+async function longPressRowN(page, n) {
+  const box = await page.locator('#v-trade [data-p]').nth(n).boundingBox();
+  await page.mouse.move(box.x + 100, box.y + 30); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up();
+}
+
+test('L16 position menu: 320 px glass panel centred in the safe area, radius 34, 8 pills 48 high 56 apart, grows in from 1.2x over 360 ms, fades out over 220 ms', () => withApp(async ({ page }) => {
+  await seedPos(page); await tab(page, 'Trade');
+  await longPressRowN(page, 2); await page.waitForTimeout(450);
+  const b = await rect(page, '.cmn .bx');
+  near(b.x, 47, 0.5, 'left'); near(b.w, 320, 0.5, 'width'); near(b.y + b.h / 2, 453, 1.5, 'centred in the safe area');
+  assert.equal(await css(page, '.cmn .bx', 'borderRadius'), '34px');
+  assert.equal(await css(page, '.cmn .bx', 'backgroundColor'), 'rgba(18, 18, 18, 0.9)');
+  assert.equal(await css(page, '.cmn .bx', 'animationName'), 'cmi'); assert.equal(await css(page, '.cmn .bx', 'animationDuration'), '0.36s');
+  assert.equal(await css(page, '.cmn .bx', 'animationTimingFunction'), 'cubic-bezier(0.25, 1, 0.5, 1)');
+  assert.deepEqual(await page.$$eval('.cmn button', bs => bs.map(x => x.textContent)), ['Tutup Posisi', 'Tutup Saat', 'Ubah posisi', 'Trade', 'Kedalaman Pasar', 'Grafik', 'Operasi massal...', 'Batal']);
+  const ys = [];
+  for (let i = 0; i < 8; i++) { const r = await rect(page, '.cmn button', i); ys.push(r.y); near(r.h, 48, 0.2, 'height'); near(r.x, 63, 0.5, 'left'); near(r.w, 288, 0.5, 'width'); }
+  for (let i = 1; i < 8; i++) near(ys[i] - ys[i - 1], 56, 0.2, 'pitch');
+  near(b.b - (ys[7] + 48), 16, 0.8, 'bottom padding');
+  assert.equal(await css(page, '.cmn button', 'color', 0), 'rgb(245, 58, 66)'); assert.equal(await css(page, '.cmn button', 'color', 2), 'rgb(255, 255, 255)');
+  assert.match(await page.locator('.cmn h3').innerText(), /^Posisi: #\d+ XAUUSD sell 0\.02$/);
+  assert.equal(await css(page, '.cmn h3', 'textAlign'), 'left');
+  await page.click('.cmn button:has-text("Batal")');
+  assert.equal(await page.evaluate(() => { const d = document.getElementById('cmn'); return d.className + ' ' + getComputedStyle(d).animationName + ' ' + getComputedStyle(d).animationDuration; }), 'cmn out fo 0.22s');
+  await page.waitForTimeout(320);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.cmn').length), 0);
+}));
+
+test('L17 Trade page: header 98.4 high, rows 46 / 45 / 40 / 40 / 45, buttons 41.4 high at y 375.8, close bar 41 high at y 421.9 turning orange while waiting, then the done screen', () => withApp(async ({ page }) => {
+  await seedPos(page); await tab(page, 'Trade');
+  await longPressRowN(page, 2);
+  await page.click('.cmn button:has-text("Tutup Posisi")'); await page.waitForTimeout(500);
+  const h = await rect(page, '#pnav'); near(h.h, 98.4, 0.6, 'header height');
+  assert.equal(await css(page, '#page', 'backgroundColor'), 'rgb(17, 17, 17)');
+  const back = await rect(page, '#tpBack'); near(back.x, 20, 0.5, 'back left'); near(back.w, 44, 0.5, 'back size'); near(back.y + 22, 66, 1, 'back centre y');
+  const ys = [['#tpTy', 98.4, 46.2], ['.tpr.v', 144.6, 45.4], ['.tpr.s', 190, 40.2]];
+  for (const [sel, y, hh] of ys) { const r = await rect(page, sel); near(r.y, y, 0.8, sel + ' top'); near(r.h, hh, 0.6, sel + ' height'); }
+  const tp = await rect(page, '.tpr.s', 1); near(tp.y, 230.2, 0.8, 'TP row top');
+  const fl = await rect(page, '#tpFl'); near(fl.y, 270.4, 0.8, 'fill row top'); near(fl.h, 45.2, 0.6, 'fill row height');
+  const sell = await rect(page, '#tpSell'), buy = await rect(page, '#tpBuy');
+  near(sell.y, 375.8, 1, 'sell top'); near(sell.h, 41.4, 0.6, 'sell height'); near(sell.w, 206.5, 0.6, 'sell width'); near(buy.x, 207.5, 0.6, 'buy left');
+  assert.equal(await css(page, '#tpSell', 'backgroundColor'), 'rgb(215, 51, 39)'); assert.equal(await css(page, '#tpBuy', 'backgroundColor'), 'rgb(7, 93, 199)');
+  const bar = await rect(page, '#tpClose'); near(bar.y, 421.9, 1, 'bar top'); near(bar.h, 41, 0.6, 'bar height');
+  assert.equal(await css(page, '#tpClose', 'backgroundColor'), 'rgb(99, 178, 116)');
+  assert.match(await page.locator('#tpClose').innerText(), /^Tutup #\d+ sell 0\.02 oleh Pasar dengan\s+Keuntungan -?[\d ]+\.\d\d$/);
+  assert.equal(await page.locator('#tpV').inputValue(), '0.02');
+  await page.getByRole('button', { name: '+0.1' }).click(); assert.equal(await page.locator('#tpV').inputValue(), '0.12');
+  await page.getByRole('button', { name: '-0.1' }).click(); await page.getByRole('button', { name: '-0.1' }).click(); assert.equal(await page.locator('#tpV').inputValue(), '0.01', 'volume is clamped to the minimum');
+  await page.locator('#tpV').fill('0.02');
+  await page.click('#tpClose');
+  assert.equal(await css(page, '#tpClose', 'backgroundColor'), 'rgb(211, 117, 0)', 'pressed bar is orange');
+  assert.match(await page.locator('.tpq').innerText(), /Harap tunggu\.\.\.\s+order sedang dikirim ke server/);
+  await page.locator('.tpd').waitFor({ timeout: 2000 });
+  assert.equal(await page.evaluate(() => AT.S.positions.length), 3);
+  assert.equal(await css(page, '#tpOk', 'backgroundColor'), 'rgb(0, 130, 253)');
+  await page.click('#tpOk'); await page.waitForTimeout(450);
+  assert.equal(await page.locator('#page.on').count(), 0);
+}));
+
+test('L18 swipe actions: the row slides 176 px, three round buttons 49 px (dots, pencil, check) 10.6 apart, 10 px from the edge', () => withApp(async ({ page }) => {
+  await seedPos(page); await tab(page, 'Trade');
+  const row = page.locator('#v-trade [data-p]').nth(1), box = await row.boundingBox();
+  await page.mouse.move(box.x + 300, box.y + 30); await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(box.x + 300 - i * 20, box.y + 30);
+  await page.mouse.up(); await page.waitForTimeout(500);
+  assert.equal(await row.evaluate(e => getComputedStyle(e).getPropertyValue('--sw').trim()), '176px');
+  const q = sel => row.evaluate((el, sel) => { const r = el.querySelector(sel).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right }; }, sel);
+  const m = await q('.swa .m'), e = await q('.swa .e'), c = await q('.swa .c');
+  near(m.w, 49.4, 0.3, 'dots'); near(e.w, 49.4, 0.3, 'pencil'); near(c.w, 51.5, 0.3, 'check');
+  near(e.x - m.r, 10.6, 0.8, 'gap'); near(c.r, 414 - 9.8, 1.2, 'check right edge');
+  near(m.y + m.h / 2, box.y + 28.9, 1, 'centre y');
+  const bg = sel => row.evaluate((el, sel) => getComputedStyle(el.querySelector(sel)).backgroundColor, sel);
+  assert.equal(await bg('.swa .m'), 'rgb(118, 130, 148)'); assert.equal(await bg('.swa .e'), 'rgb(53, 62, 133)'); assert.equal(await bg('.swa .c'), 'rgb(211, 117, 0)');
+  const prof = await rect(page, '#v-trade [data-p] .prof', 1); near(prof.r, 414 - 19 - 176, 1, 'profit slides with the row');
+  await row.locator('.swa .m').click(); await page.locator('.cmn').waitFor();
+  assert.match(await page.locator('.cmn h3').innerText(), /^Posisi: #/);
+}));
+
+test('L19 bulk popover from the three dots: 378.5 px glass panel 24 px under the dots, arrow to the dots, pills in red', () => withApp(async ({ page }) => {
+  await seedPos(page); await tab(page, 'Trade');
+  const d = await rect(page, '#tMass'); near(d.x + d.w / 2, 383, 1, 'dots centre x');
+  await page.click('#tMass'); await page.waitForTimeout(350);
+  const b = await rect(page, '.mpo .bx'); near(b.x, 25, 0.5, 'left'); near(b.r, 414 - 10.5, 0.5, 'right'); near(b.y - (d.y + d.h / 2), 24.2, 0.8, 'under the dots');
+  assert.equal(await css(page, '.mpo .bx', 'backgroundColor'), 'rgba(18, 18, 18, 0.9)');
+  assert.equal(await css(page, '.mpo .bx', 'borderTopRightRadius'), '12px');
+  assert.equal(await page.locator('.mpo h3').innerText(), 'Operasi massal');
+  const n = await page.locator('.mpo button').count(); assert.ok(n >= 2 && n <= 3);
+  for (let i = 0; i < n; i++) { const r = await rect(page, '.mpo button', i); near(r.h, 48, 0.2, 'pill height'); near(r.x, 41, 0.5, 'pill left'); assert.equal(await css(page, '.mpo button', 'color', i), 'rgb(245, 58, 66)'); }
+  await page.click('.mpo button:has-text("Tutup Semua Posisi")'); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => AT.S.positions.length), 0);
 }));

@@ -32,7 +32,7 @@ COLOUR and TYPE: hitam pekat, teks putih, biru naik, merah turun, candle hijau t
 LAYOUT: tombol bulat di bilah atas, tab bar melayang berbentuk pil di bawah, lembar order setengah layar.
 */
 :root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#fff;--sub:#8e8e93;--line:#2c2c2e;
---blue:#3b82f6;--tab:#52abf8;--red:#ff453a;--pup:#3b82f6;--pdn:#dd533f;--bull:#51a399;--bear:#dd5e56;--tag:#51a399;--gold:#e0b54a;--btn:#3b82f6;--muted:#bbbbbb;--tbb:max(4px, calc(env(safe-area-inset-bottom) - 13px));--tbh:62px}
+--blue:#3b82f6;--tb:#1b7af8;--tab:#52abf8;--red:#ff453a;--pup:#3b82f6;--pdn:#dd533f;--bull:#51a399;--bear:#dd5e56;--tag:#51a399;--gold:#e0b54a;--btn:#3b82f6;--muted:#bbbbbb;--tbb:max(4px, calc(env(safe-area-inset-bottom) - 13px));--tbh:62px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
@@ -96,21 +96,22 @@ main.chart{overflow:hidden;padding-bottom:0}
 .sres .tg{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.6px #6c6c70;color:#fff}.sres .tg svg{width:16px;height:16px}.sres .tg.on{background:var(--blue);box-shadow:none}
 .qfoot{padding:14px 16px;font-size:12.5px;color:var(--sub);line-height:1.45}
 /* menu pop */
-.cmn{position:fixed;inset:0;z-index:60;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:rgba(0,0,0,.48);display:flex;align-items:center;justify-content:center;animation:fd .15s}
-.cmn .bx{box-sizing:border-box;width:320px;max-width:calc(100% - 32px);background:rgba(20,20,20,.85);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:inset 0 0 0 1px #313131;border-radius:28px;padding:16px;animation:pop .18s}
-.cmn h3{margin:0 0 14px;min-height:32px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;line-height:22px;font-weight:400}
-.cmn button{display:block;width:100%;height:48px;border-radius:24px;background:#2f2f30;margin-top:8px;font-size:17px;color:#fff}
+.cmn{position:fixed;inset:0;z-index:60;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:rgba(0,0,0,.49);display:flex;align-items:center;justify-content:center;animation:fd .36s cubic-bezier(.25,1,.5,1) both}
+.cmn .bx{box-sizing:border-box;width:320px;max-width:calc(100% - 32px);background:rgba(18,18,18,.9);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);border-radius:34px;padding:16px;animation:cmi .36s cubic-bezier(.25,1,.5,1) both}
+.cmn h3{margin:0 0 14px;padding:5px 15px;text-align:center;font-size:17px;line-height:22px;font-weight:400}.cmn h3.l{text-align:left}
+.cmn button{display:block;width:100%;height:48px;border-radius:24px;background:rgba(255,255,255,.08);margin-top:8px;font-size:17px;color:#fff}
 .cmn h3+button{margin-top:0}
-.cmn button.r{color:#eb534d}
-#v-trade .prow[data-p]{overflow:hidden;touch-action:pan-y;padding-left:calc(19px - var(--sw,0px));padding-right:calc(19px + var(--sw,0px))}
+.cmn button.r{color:#f53a42}
+.cmn.out{pointer-events:none;animation:fo .22s cubic-bezier(.1,.8,.2,1) both}.cmn.out .bx{animation:none}
+@keyframes cmi{from{opacity:0;transform:scale(1.2)}}@keyframes fo{to{opacity:0}}
+#v-trade .prow[data-p]{overflow:hidden;touch-action:pan-y}#v-trade .prow[data-p] .a>span:first-child,#v-trade .prow[data-p] .b,#v-trade .prow[data-p] .x{transform:translateX(calc(0px - var(--sw,0px)))}
 #v-trade .prow[data-p] .a .prof{right:calc(19px + var(--sw,0px))!important}
-#v-trade .prow.anim{transition:padding .22s}#v-trade .prow.anim .prof{transition:right .22s}
-.swa{position:absolute;right:10px;top:27.5px;transform:translateY(-50%);display:flex;gap:7px;justify-content:flex-end;width:calc(var(--sw,0px) - 12px);overflow:hidden}
-.swa button{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}.swa button svg{width:19px;height:19px}
-.swa .m{background:#aeaeb2;font-size:17px;letter-spacing:1px;line-height:1}.swa .e{background:#4f57d6}.swa .c{background:#f5a524}
-.swa.full button.m,.swa.full button.e{display:none}.swa.full .c{width:100%;border-radius:18px;transition:width .15s}
-.pam{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.25);animation:fd .15s}.pam .bx{position:absolute;left:22px;width:72%;max-width:300px;background:rgba(36,36,38,.94);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:26px;padding:14px 14px 12px;animation:pop .16s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-.pam h4{margin:0 2px 10px;font-size:15px;font-weight:500;line-height:1.3}.pam h4 small{display:block;color:#8e8e93;font-size:13px;font-weight:400;margin-top:2px}.pam button{display:block;width:100%;height:40px;border-radius:20px;background:#3a3a3c;margin-top:7px;font-size:15.5px;color:#fff}.pam button.r{color:#ff453a}
+#v-trade .prow.anim{transition:--p .22s}#v-trade .prow.anim .a>span:first-child,#v-trade .prow.anim .b,#v-trade .prow.anim .x{transition:transform .22s}@property --p{syntax:"<number>";inherits:true;initial-value:0}#v-trade .prow.anim .prof{transition:right .22s}
+.swa{position:absolute;right:0;top:28.9px;transform:translateY(-50%);display:flex;align-items:center;gap:10.6px;justify-content:flex-end;width:var(--sw,0px);padding-right:9.8px;box-sizing:border-box;overflow:hidden}
+.swa button{flex:none;width:49.4px;height:49.4px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}.swa button svg{width:16px;height:16px}
+.swa .m{background:#768294;transform:scale(clamp(0,calc((var(--p,0) - .8) / .2),1))}.swa .e{background:#353e85;transform:scale(clamp(0,calc((var(--p,0) - .61) / .39),1))}.swa .c{background:#d37500;width:51.5px;height:51.5px;transform:scale(clamp(0,calc((var(--p,0) - .5) / .5),1.04))}
+.swa .m i{display:flex;gap:3.1px}.swa .m i b{width:3.4px;height:3.4px;border-radius:50%;background:#fff}.swa .c svg{width:20px;height:20px}
+.swa.full button.m,.swa.full button.e{display:none}.swa.full .c{width:100%;border-radius:26px;transition:width .15s}
 @keyframes fd{from{opacity:0}}
 .pop{position:fixed;z-index:61;min-width:250px;background:rgba(20,20,20,.86);backdrop-filter:blur(30px) saturate(1.3);-webkit-backdrop-filter:blur(30px) saturate(1.3);border-radius:28px;padding:10px 0 8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 12px 40px rgba(0,0,0,.55);transform-origin:0 0;animation:popin .22s ease-out}
 .pop.out{animation:popout .2s ease-in forwards;pointer-events:none}
@@ -158,8 +159,8 @@ main.chart{overflow:hidden;padding-bottom:0}
 .pendbar{position:absolute;left:14px;right:14px;bottom:10px;z-index:4;display:flex;align-items:center;gap:10px}
 /* daftar & teks */
 :is(#v-trade,#v-history) .prow{padding:6.5px 20px 6.5px;border-top:0}
-#v-trade .prow{position:relative;padding:8px 19px 8px;min-height:55px}#v-trade .prow .a,#v-history .prow .a{font-size:19px!important}#v-trade .prow .a b.cond,#v-history .prow .a b.cond{font-size:19px!important}#v-trade .prow .b{font-size:16.5px!important;color:var(--muted)!important;margin-top:2px}#v-trade .prow .a .prof{position:absolute;right:19px;top:27.5px;transform:translateY(-50%);font-size:25px!important}#v-history .prow .a .prof{font-size:18px!important}#v-history .prow .b{font-size:14px!important;color:var(--muted)!important;margin-top:2px}
-#v-trade .sect{background:#1c1c1e;font-family:"Avenir Next Condensed","AvenirNextCondensed-Bold","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:17.5px;color:#fff;padding-top:2px!important;padding-bottom:2px!important;padding-left:19px!important;height:24px;text-transform:none;letter-spacing:0;margin-top:6px}
+#v-trade .prow{position:relative;box-sizing:border-box;padding:6.2px 19px 5.8px;min-height:57.8px}#v-trade .prow .a{line-height:24px;height:24px}#v-trade .prow .b{line-height:20px;height:20px}#v-trade .prow .a,#v-history .prow .a{font-size:19px!important}#v-trade .prow .a b.cond,#v-history .prow .a b.cond{font-size:19px!important}#v-trade .prow .b{font-size:16.5px!important;color:var(--muted)!important;margin-top:1.8px}#v-trade .prow .a .prof{position:absolute;right:19px;top:28.9px;transform:translateY(-50%);font-size:25px!important}#v-history .prow .a .prof{font-size:18px!important}#v-history .prow .b{font-size:14px!important;color:var(--muted)!important;margin-top:2px}
+#v-trade .sect{background:#0a0a0a;font-family:"Avenir Next Condensed","AvenirNextCondensed-Bold","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:17.5px;color:#fff;padding-top:2px!important;padding-bottom:2px!important;padding-left:19px!important;height:25.7px;box-sizing:border-box;text-transform:none;letter-spacing:0;margin-top:1.5px}
 :is(#v-trade,#v-history) .prow .a{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-weight:600;font-size:16px;align-items:baseline}
 :is(#v-trade,#v-history) .prow .a b.cond{font-size:19px!important;font-weight:600}
 :is(#v-trade,#v-history) .prow .a .prof{font-family:inherit;font-size:16px;font-weight:600;font-variant-numeric:normal}
@@ -173,7 +174,13 @@ main.chart{overflow:hidden;padding-bottom:0}
 .hpv .bd{padding:10px 12px 12px;font-size:17px}.hpv .bd .r1{display:flex;justify-content:space-between;align-items:baseline}.hpv .bd .r1 b{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:18px}.hpv .dl{font-size:16px;margin-top:2px}.hpv .tt{font-size:14.5px;white-space:nowrap;margin:12px 0 10px;color:#e5e5ea}
 .hpv .g{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;font-size:15.5px}.hpv .g .k{color:#8e8e93}.hpv .g .v{text-align:left;padding-left:36px}.hpv .g .v2{text-align:right;min-width:60px}.hpv .km{display:flex;justify-content:space-between;font-size:15.5px;margin-top:4px}.hpv .km span:first-child{color:#8e8e93}
 .hpv .ac{position:absolute;left:12px;right:12px;border-radius:14px;overflow:hidden;background:rgba(44,44,46,.92);animation:pop .18s}.hpv .ac button{display:block;width:100%;padding:17px;text-align:center;color:#0a84ff;font-size:20px}.hpv .ac button+button{border-top:.5px solid #48484a}
-.mass{position:fixed;inset:0;z-index:40}.mass .bx{position:absolute;right:8px;width:62%;max-width:260px;background:rgba(44,44,46,.92);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:22px;padding:12px 10px 10px;animation:pop .16s;box-shadow:0 10px 40px rgba(0,0,0,.6)}.mass h4{margin:2px 0 8px;text-align:center;font-size:15px;font-weight:400}.mass button{display:block;width:100%;height:38px;border-radius:19px;background:#3a3a3c;color:#ff453a;font-size:14.5px;margin-top:6px}
+.mpo{position:fixed;inset:0;z-index:61}
+.mpo .bx{position:absolute;left:25px;right:10.5px;box-sizing:border-box;background:rgba(18,18,18,.9);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);border-radius:34px 12px 34px 34px;padding:16px;animation:popin .22s ease-out both;transform-origin:var(--ax) -12px}
+.mpo .bx::before{content:"";position:absolute;top:-12px;left:calc(var(--ax) - 14px);width:28px;height:12.2px;background:rgba(18,18,18,.9);clip-path:polygon(0 100%,46% 6%,54% 6%,100% 100%)}
+.mpo h3{margin:0 0 14px;padding:5px 15px;text-align:center;font-size:17px;line-height:22px;font-weight:400}
+.mpo button{display:block;width:100%;height:48px;border-radius:24px;background:rgba(255,255,255,.08);margin-top:8px;font-size:17px;color:#f53a42}.mpo h3+button{margin-top:0}
+.mpo.out{pointer-events:none;animation:fo .18s ease-out both}.mpo.out .bx{animation:none}
+.tdots{display:flex;gap:4px;align-items:center;justify-content:center}.tdots b{width:4px;height:4px;border-radius:50%;background:#808080}
 .kvs{padding:12px 20px 4px}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:15.5px;padding:1px 0;line-height:21px}
 .prow{padding:9px 16px;border-top:.5px solid #1c1c1e;width:100%;text-align:left;display:block}
@@ -220,6 +227,32 @@ main.chart{overflow:hidden;padding-bottom:0}
 .tools button{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--blue);border-radius:12px}
 .tools button.on{background:#1c2a40}
 .tools svg{width:26px;height:26px}
+/* halaman Trade layar penuh */
+.page.tp{background:#111}.page.tp .pb{padding:0;position:relative}
+.nav.tph{display:block;padding:0;min-height:0;flex:none;position:relative;box-sizing:border-box;height:calc(env(safe-area-inset-top) + 54.4px);background:#111;border-bottom:1px solid #1e1e1e}
+.nav.tph.fin{background:linear-gradient(#0f0f0f,#000);border-bottom-color:transparent}
+.tph .rb{position:absolute;left:20px;top:calc(env(safe-area-inset-top) - .2px);margin:0;background:#1d1d1d;box-shadow:none}
+.tph .tpt{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 3.1px);transform:translateX(-50%);text-align:center;white-space:nowrap}
+.tph .tpt b{display:block;font-size:19px;line-height:24px;font-weight:600;color:#fff}.tph .tpt b i{display:inline-block;width:12px;height:12px;margin-left:2px;vertical-align:-1px}.tph .tpt b i svg{width:12px;height:12px}
+.tph .tpt span{display:block;font-size:13px;line-height:18px;color:#c7c6c7}
+.tph .tpok{position:absolute;right:20px;top:calc(env(safe-area-inset-top) - .2px);width:44px;height:44px;border-radius:50%;background:#0082fd;color:#75ffff;display:flex;align-items:center;justify-content:center}.tph .tpok svg{width:28px;height:28px}
+.tpr{display:flex;align-items:center;position:relative;background:#000;font-size:17px;color:#fff;box-sizing:border-box}
+.tpr.k{height:46.2px;padding:0 15px 0 11px;justify-content:space-between;width:100%;text-align:left;box-shadow:inset 0 -1px 0 #1a1a1a}.tpr.k svg{width:20px;height:20px}
+.tpr.v{height:45.4px;padding:2px 9px 0 10px;display:grid;grid-template-columns:70px 70px 1fr 72px 72px;text-align:center}
+.tpr.v button{font-size:17px;font-weight:500;color:var(--tb);height:100%}.tpr.v input{width:100%;text-align:center;font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+.tpr.s{height:40.2px;padding:0 0 0 10.7px}.tpr.s label{flex:1}
+.tpr.s .mn,.tpr.s .pl{position:absolute;top:0;height:100%;width:40px;display:flex;align-items:center;justify-content:center;color:var(--tb)}.tpr.s .mn{left:182px}.tpr.s .pl{left:375.5px}
+.tpr.s .mn i{display:block;width:9px;height:2.2px;border-radius:1px;background:currentColor}
+.tpr.s input{position:absolute;left:233px;width:140px;height:100%;font-size:17px;color:#fff;font-variant-numeric:tabular-nums}.tpr.s input::placeholder{color:#474748;opacity:1}
+.tpr.f{height:45.2px;padding:0 20px 0 10.7px;justify-content:space-between;width:100%;text-align:left}.tpr.f span{color:#c1c1c1}
+.tpp{background:#111;min-height:calc(100% - 270px)}
+.tpx{display:flex;height:60.2px;padding-top:1.3px;box-sizing:border-box}.tpx>div{flex:1;display:flex;align-items:center;justify-content:center;font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-weight:600;font-size:40px;font-variant-numeric:tabular-nums;white-space:nowrap}.tpx small{font-size:28px;font-weight:600}
+.tp .pu{color:var(--tb)}.tp .pd{color:#f93b2f}
+.tpbt{display:flex;gap:1px;height:41.4px}.tpbt button{flex:1;font-size:17px;font-weight:500;color:#fff}.tpbt .sl{background:#d73327}.tpbt .bu{background:#075dc7}.tpbt .ub{background:#075dc7}
+.tpc{display:flex;align-items:center;justify-content:center;width:100%;margin-top:4.7px;height:41px;padding:0 10px;box-sizing:border-box;text-align:center;font-size:16px;line-height:18.6px;color:#fff;background:#63b274}.tpc.org{background:#d37500}
+.tpw{margin:13px 0 0;padding:0 24px;text-align:center;font-size:14.6px;line-height:16px;color:#cfcece}.tpw.err{color:#ff6a60}
+.tpq{position:absolute;left:0;right:0;top:450px;text-align:center;font-size:17px;line-height:24.3px;color:#c4c4c4}
+.tpd{background:#000;height:159px;padding:34px 26px 0;box-sizing:border-box;text-align:center;font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-size:24px;line-height:30px;font-weight:500;color:#c2c2c2}.tpd b{display:block;color:#fff;font-weight:700}.tpd .pu{color:var(--tb)}.tpd .pd{color:#fa3e31}
 /* lembar order */
 .obar{position:fixed;left:0;right:0;bottom:0;z-index:23;--ob:#0a84ff;--ogn:#37af51;--osl:#d73327;background:rgba(18,18,18,.9);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);border-radius:20px 20px 0 0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);padding:0 22.9px 31.8px 16px;display:none}
 .obar.on{display:block}.obar .grab{width:32px;height:4px;border-radius:2px;background:#969698;margin:6.5px auto 6.2px}
@@ -1028,10 +1061,12 @@ function renderQuotes() {
 }
 function setQ(m) { qMode = m; localStorage.setItem('aurum.qmode', m); render(); }
 // Menu tengah: judul, tombol pil, Batal paling bawah. Dipakai menu simbol di Quotes dan menu tekan-lama di Grafik.
-function centerMenu(title, items) {
+function closeCmn(d) { if (!d || d.classList.contains('out')) return; d.classList.add('out'); d.setAttribute('aria-hidden', 'true'); setTimeout(() => d.remove(), 240); }
+function centerMenu(title, items, opt = {}) {
+  document.getElementById('cmn')?.remove();
   const d = document.createElement('div'); d.className = 'cmn'; d.id = 'cmn';
-  d.innerHTML = `<div class="bx" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${items.map((it, i) => `<button data-i="${i}"${it.red ? ' class="r"' : ''}>${esc(it.label)}</button>`).join('')}</div>`;
-  d.onclick = e => { if (e.target === d) return d.remove(); const b = e.target.closest('[data-i]'); if (!b) return; d.remove(); buzz(); const f = items[+b.dataset.i].fn; if (f) f(); };
+  d.innerHTML = `<div class="bx" role="dialog" aria-label="${esc(title)}"><h3${opt.left ? ' class="l"' : ''}>${esc(title)}</h3>${items.map((it, i) => `<button data-i="${i}"${it.red ? ' class="r"' : ''}>${esc(it.label)}</button>`).join('')}</div>`;
+  d.onclick = e => { if (d.classList.contains('out')) return; if (e.target === d) return closeCmn(d); const b = e.target.closest('[data-i]'); if (!b) return; closeCmn(d); buzz(); const f = items[+b.dataset.i].fn; if (f) f(); };
   document.body.appendChild(d);
 }
 function symMenu(n) {
@@ -1048,50 +1083,59 @@ function colsPage() {
 // ===================== Trade =====================
 const opened = new Set();
 // Geser baris posisi ke kiri: setengah = tombol ···, ubah, tutup; penuh = langsung buka layar tutup posisi
-let swOpen = null; const SWW = 138;
-function swClose() { if (swOpen == null) return; const el = document.querySelector(`#v-trade [data-p="${swOpen}"]`); swOpen = null; if (el) { el.classList.add('anim'); el.style.setProperty('--sw', '0px'); setTimeout(() => el.classList.remove('anim'), 250); } }
+let swOpen = null; const SWW = 176;
+const setSw = (el, px) => { el.style.setProperty('--sw', px + 'px'); el.style.setProperty('--p', Math.min(1.04, px / SWW)); };
+function swClose() { if (swOpen == null) return; const el = document.querySelector(`#v-trade [data-p="${swOpen}"]`); swOpen = null; if (el) { el.classList.add('anim'); setSw(el, 0); setTimeout(() => el.classList.remove('anim'), 250); } }
 function swipeRow(el, id) {
   let sx = null, sy = 0, base = 0, sw = 0, on = false; const act = el.querySelector('.swa');
   el.addEventListener('pointerdown', e => { if (e.target.closest('.swa')) return; sx = e.clientX; sy = e.clientY; base = swOpen === id ? SWW : 0; sw = base; on = false; if (swOpen != null && swOpen !== id) swClose(); el.classList.remove('anim'); });
   el.addEventListener('pointermove', e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy;
     if (!on) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) { on = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} } else return; }
-    touchHold = Date.now(); sw = Math.max(0, Math.min(el.clientWidth - 20, base - dx)); el.style.setProperty('--sw', sw + 'px');
+    touchHold = Date.now(); sw = Math.max(0, Math.min(el.clientWidth - 20, base - dx)); setSw(el, sw);
     const full = sw > el.clientWidth * .62; if (full !== act.classList.contains('full')) { act.classList.toggle('full', full); buzz(); } });
   const end = () => { if (sx == null) return; sx = null; if (!on) return; touchHold = Date.now(); el._sw = Date.now(); el.classList.add('anim'); setTimeout(() => el.classList.remove('anim'), 250);
-    if (act.classList.contains('full')) { act.classList.remove('full'); el.style.setProperty('--sw', '0px'); swOpen = null; posSheet(id); }
-    else if (sw > 55) { el.style.setProperty('--sw', SWW + 'px'); swOpen = id; }
-    else { el.style.setProperty('--sw', '0px'); if (swOpen === id) swOpen = null; } };
+    if (act.classList.contains('full')) { act.classList.remove('full'); setSw(el, 0); swOpen = null; tradePage({pos: id}); }
+    else if (sw > 55) { setSw(el, SWW); swOpen = id; }
+    else { setSw(el, 0); if (swOpen === id) swOpen = null; } };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
-// Menu aksi posisi (tekan lama atau tombol ···)
+// Menu aksi posisi (tekan lama atau tombol ···): panel kaca di tengah layar
 function posMenu(el, id) {
   const p = S.positions.find(x => x.id === id); if (!p) return;
-  const d = document.createElement('div'); d.className = 'pam';
-  d.innerHTML = `<div class="bx"><h4>Posisi: #${p.id} ${SYM.name}<br>${p.side} ${fv(p.vol)}</h4><button class="r" data-a="c">Tutup Posisi</button><button data-a="e">Ubah posisi</button><button data-a="t">Trade</button><button data-a="d">Kedalaman Pasar</button><button data-a="g">Grafik</button><button data-a="m">Operasi massal...</button><button data-a="x">Batal</button></div>`;
-  document.body.appendChild(d);
-  const bx = d.querySelector('.bx'), r = el.getBoundingClientRect(); bx.style.top = Math.max(50, Math.min(r.top, innerHeight - bx.offsetHeight - 20)) + 'px';
-  d.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (!a && e.target.closest('.bx')) return; d.remove(); if (!a) return; buzz();
-    if (a === 'c' || a === 'e') posSheet(id); else if (a === 't') orderSheet(); else if (a === 'g') go('chart'); else if (a === 'm') massMenuPos(el, id); else if (a === 'd') toast('Kedalaman Pasar tidak tersedia di simulasi'); };
+  centerMenu(`Posisi: #${p.id} ${SYM.name} ${p.side} ${fv(p.vol)}`, [
+    {label: 'Tutup Posisi', red: true, fn: () => tradePage({pos: id})},
+    {label: 'Tutup Saat', red: true, fn: () => closeNow(id)},
+    {label: 'Ubah posisi', fn: () => modPage(id)},
+    {label: 'Trade', fn: () => tradePage({})},
+    {label: 'Kedalaman Pasar', fn: () => toast('Kedalaman Pasar tidak tersedia di simulasi')},
+    {label: 'Grafik', fn: () => go('chart')},
+    {label: 'Operasi massal...', fn: () => massMenuC()},
+    {label: 'Batal'}], {left: true});
 }
-function massMenuPos(el, id) {
-  const p = S.positions.find(x => x.id === id); if (!p) return;
-  const win = S.positions.some(q => profit(q) > 0), los = S.positions.some(q => profit(q) < 0), S2 = p.side === 'buy' ? 'Buy' : 'Sell';
-  const d = document.createElement('div'); d.className = 'pam';
-  d.innerHTML = `<div class="bx"><h4>Operasi massal<small>#${p.id} ${p.side} ${fv(p.vol)} ${SYM.name} ${fp(p.open)}</small></h4><button class="r" data-m="all">Tutup Semua Posisi</button>${win ? '<button class="r" data-m="profit">Tutup Posisi Menguntungkan</button>' : ''}${los ? '<button class="r" data-m="loss">Tutup Posisi Rugi</button>' : ''}<button class="r" data-m="${p.side}">Tutup Posisi ${S2}</button><button class="r" data-m="all">Tutup Posisi ${SYM.name}</button><button class="r" data-m="${p.side}">Tutup Posisi ${SYM.name} ${S2}</button></div>`;
-  document.body.appendChild(d);
-  const bx = d.querySelector('.bx'), r = el.getBoundingClientRect(); bx.style.top = Math.max(50, Math.min(r.top, innerHeight - bx.offsetHeight - 20)) + 'px';
-  d.onclick = e => { const m = e.target.closest('[data-m]')?.dataset.m; if (!m && e.target.closest('.bx')) return; d.remove(); if (m) { buzz(); closeAll(m); render(); } };
+function massItems() {
+  const win = S.positions.some(q => profit(q) > 0), los = S.positions.some(q => profit(q) < 0);
+  return [{label: 'Tutup Semua Posisi', red: true, fn: () => { closeAll('all'); render(); }},
+    ...(win ? [{label: 'Tutup Posisi Menguntungkan', red: true, fn: () => { closeAll('profit'); render(); }}] : []),
+    ...(los ? [{label: 'Tutup Posisi Rugi', red: true, fn: () => { closeAll('loss'); render(); }}] : [])];
+}
+const massMenuC = () => centerMenu('Operasi massal', massItems());
+// Tutup langsung di harga pasar, tanpa membuka halaman.
+function closeNow(id) {
+  const q = S.positions.find(x => x.id === id); if (!q) return;
+  const cp = q.side === 'buy' ? M.bid : M.ask, v = q.vol, e = closePos(id);
+  if (e) return toast(e);
+  doneMarket(S.deals[S.deals.length - 1].id, q.side === 'buy' ? 'sell' : 'buy', v, cp); render();
 }
 function renderTrade() {
   const fl = floating(), has = S.positions.length > 0;
   nav($('nav'), '', has ? `<span class="cond num ${pcls(fl)}" style="font-size:22px;font-weight:700">${money(fl)} ${CUR()}</span>` : `<span class="cond" style="font-size:22px;font-weight:700">${CUR()}</span>`, rb('nTp', 'plus', 'Order baru'));
   const ml = marginLevel(), kv = (k, v, c = '') => `<div class="kv"><span>${k}</span><span class="num ${c}">${v}</span></div>`;
   let h = `<div class="kvs">${kv('Saldo:', money(S.balance))}${kv('Ekuitas:', money(equity()))}${usedMargin() > 0 ? kv('Margin:', money(usedMargin())) : ''}${kv('Margin Bebas:', money(freeMargin()))}${ml !== null ? kv('Level Margin (%):', money(ml / RATE()), ml < S.marginCall ? 'dn' : '') : ''}</div>`;
-  if (has) h += `<div class="sect" style="padding-left:16px;display:flex;justify-content:space-between;align-items:center;padding-right:10px">Posisi<button id="tMass" aria-label="Operasi massal" style="width:36px;height:26px;color:#aeaeb2;font-size:18px;line-height:1">···</button></div>` + S.positions.map(p => {
+  if (has) h += `<div class="sect" style="padding-left:16px;display:flex;justify-content:space-between;align-items:center;padding-right:13px">Posisi<button id="tMass" aria-label="Operasi massal" style="width:36px;height:26px"><i class="tdots"><b></b><b></b><b></b></i></button></div>` + S.positions.map(p => {
     const pl = profit(p), o = opened.has(p.id);
     return `<div class="prow" data-p="${p.id}"><div class="a"><span><b class="cond" style="font-size:18px">${SYM.name}</b> <span class="${p.side === 'buy' ? 'up' : 'dn'}">${p.side} ${fv(p.vol)}</span></span><span class="prof num ${pcls(pl)}">${money(pl)}</span></div>
       <div class="b num"><span>${fp(p.open)} → ${fp(p.side === 'buy' ? M.bid : M.ask)}</span></div>
-      <div class="swa"><button class="m" data-sa="m" aria-label="Menu posisi">···</button><button class="e" data-sa="e" aria-label="Ubah posisi">${IC.pencil}</button><button class="c" data-sa="c" aria-label="Kelola posisi">${IC.check}</button></div>
+      <div class="swa"><button class="m" data-sa="m" aria-label="Menu posisi"><i><b></b><b></b><b></b></i></button><button class="e" data-sa="e" aria-label="Ubah posisi">${IC.pencil}</button><button class="c" data-sa="c" aria-label="Kelola posisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12.3 3 3 5.4-6"/></svg></button></div>
       ${o ? `<div class="x num"><span>S/L:</span><span>${fp(p.sl)}</span><span>Swap:</span><span>0.00</span><span>T/P:</span><span>${fp(p.tp)}</span><span>ID:</span><span>#${p.id}</span><span>Margin:</span><span>${money(posMargin(p))}</span><span>Waktu:</span><span>${fdate(p.t)}</span></div>` : ''}</div>`;
   }).join('');
   if (S.orders.length) h += `<div class="sect" style="padding-left:16px">Order</div>` + S.orders.slice().reverse().map(o => `
@@ -1099,28 +1143,28 @@ function renderTrade() {
     <div class="b num"><span>${fv(o.vol)} / 0.00 at ${fp(o.price)}</span><span>${fp(curPrice(kindSide(o.kind)))}</span></div></div>`).join('');
   if (!has && !S.orders.length) h += `<div class="empty">${IC.trend}</div>`;
   $('v-trade').innerHTML = h;
-  $('nTp').onclick = () => orderSheet();
+  $('nTp').onclick = () => tradePage({});
   if ($('tMass')) $('tMass').onclick = () => massMenu($('tMass'));
   $('v-trade').querySelectorAll('[data-p]').forEach(el => {
     const id = +el.dataset.p;
-    if (swOpen === id) el.style.setProperty('--sw', SWW + 'px');
+    if (swOpen === id) setSw(el, SWW);
     longPress(el, () => { swClose(); posMenu(el, id); }, () => { if (Date.now() - (el._sw || 0) < 450) return; if (swOpen != null) { swClose(); return; } opened.has(id) ? opened.delete(id) : opened.add(id); render(); });
     swipeRow(el, id);
-    el.querySelector('.swa').onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-sa]')?.dataset.sa; if (!a) return; swClose(); if (a === 'm') posMenu(el, id); else posSheet(id); };
+    el.querySelector('.swa').onclick = e => { e.stopPropagation(); const a = e.target.closest('[data-sa]')?.dataset.sa; if (!a) return; swClose(); if (a === 'm') posMenu(el, id); else if (a === 'e') modPage(id); else tradePage({pos: id}); };
   });
   $('v-trade').querySelectorAll('[data-o]').forEach(el => {
     const id = +el.dataset.o;
     longPress(el, () => popMenu(el, [{label: 'Ubah Order', fn: () => pendSheet(id)}, {label: 'Hapus Order', red: true, fn: () => { cancelOrder(id); toast(`Order #${id} dihapus`); render(); }}]), () => pendSheet(id));
   });
 }
-// "Operasi massal": tutup semua / yang untung / yang rugi, langsung tanpa konfirmasi.
+// "Operasi massal": popover dengan panah ke tombol titik tiga di judul "Posisi".
 function massMenu(anchor) {
-  document.querySelector('.mass')?.remove();
-  const win = S.positions.some(p => profit(p) > 0), los = S.positions.some(p => profit(p) < 0);
-  const d = document.createElement('div'); d.className = 'mass';
-  d.innerHTML = `<div class="bx"><h4>Operasi massal</h4><button data-m="all">Tutup Semua Posisi</button>${win ? '<button data-m="profit">Tutup Posisi Menguntungkan</button>' : ''}${los ? '<button data-m="loss">Tutup Posisi Rugi</button>' : ''}</div>`;
-  const r = anchor.getBoundingClientRect(); d.querySelector('.bx').style.top = (r.bottom + 4) + 'px';
-  d.onclick = e => { const m = e.target.closest('[data-m]')?.dataset.m; d.remove(); if (m) { buzz(); closeAll(m); render(); } };
+  document.getElementById('mpo')?.remove();
+  const items = massItems(), r = anchor.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const d = document.createElement('div'); d.className = 'mpo'; d.id = 'mpo';
+  d.innerHTML = `<div class="bx" role="dialog" aria-label="Operasi massal" style="top:${(cy + 24.2).toFixed(1)}px;--ax:${(cx - 25).toFixed(1)}px"><h3>Operasi massal</h3>${items.map((it, i) => `<button data-i="${i}">${esc(it.label)}</button>`).join('')}</div>`;
+  const shut = () => { d.classList.add('out'); d.setAttribute('aria-hidden', 'true'); setTimeout(() => d.remove(), 200); };
+  d.onclick = e => { if (d.classList.contains('out')) return; const b = e.target.closest('[data-i]'); shut(); if (!b) return; buzz(); items[+b.dataset.i].fn(); };
   document.body.appendChild(d);
 }
 function longPress(el, onLong, onTap) {
@@ -1286,6 +1330,7 @@ function chartMenu() {
     {label: 'Indikator', fn: indPage}, {label: 'Objek', fn: objPage}, {label: 'Pengaturan', fn: chartSetPage}, {label: 'Batal'}]);
 }
 function openPage(title, body, onBack, right = '') {
+  $('page').classList.remove('tp'); $('pnav').className = 'nav';
   nav($('pnav'), rb('pBack', 'back', 'Kembali'), title, right);
   const nb = $('pB').cloneNode(false); $('pB').replaceWith(nb); $('pB').innerHTML = body; $('pB').scrollTop = 0;
   $('page').classList.add('on');
@@ -1699,6 +1744,94 @@ function posSheet(id) {
   const err = m => { $('pErr').hidden = !m; $('pErr').textContent = m || ''; };
   $('pMod').onclick = () => { const e = modifyPos(id, val('pSl'), val('pTp')); e ? err(e) : (closeSheet(), toast(`Posisi #${id} diubah`)); };
   $('pCl').onclick = () => { const q = S.positions.find(x => x.id === id); const cp = q && (q.side === 'buy' ? M.bid : M.ask), v = val('pV'); const e = closePos(id, v); if (e) return err(e); closeSheet(); doneMarket(tk(), q.side === 'buy' ? 'sell' : 'buy', v ?? q.vol, cp); };
+}
+// ===================== Halaman Trade (layar penuh) =====================
+// Dibuka dari tab Trade: tombol +, menu posisi (Trade / Tutup Posisi), geser baris. Sama dengan halaman kelasik di aplikasi acuan.
+let tpS = null;
+const tpHdr = ok => `<button class="rb" id="tpBack" aria-label="Kembali">${IC.back}</button><div class="tpt"><b>${SYM.name}<i>${IC.dn}</i></b><span>${esc(SYM.desc)}</span></div>${ok ? '<button class="tpok" id="tpOk" aria-label="Selesai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 6.5"/></svg></button>' : ''}`;
+function openTP(hdr, body) {
+  const pg = $('page'); pg.classList.add('tp'); $('pnav').className = 'nav tph'; $('pnav').innerHTML = hdr;
+  const nb = $('pB').cloneNode(false); $('pB').replaceWith(nb); $('pB').innerHTML = body; $('pB').scrollTop = 0;
+  pg.classList.add('on'); $('tpBack').onclick = () => { closePage(); tpS = null; };
+}
+const tpPx = (v, cls) => { const t = fp(v), i = t.length - 2; return `<div class="${cls}"><span><small>${t.slice(0, i)}</small>${t.slice(i)}</span></div>`; };
+const posPl = (q, v) => round2((q.side === 'buy' ? M.bid - q.open : q.open - M.ask) * v * SYM.contract);
+const tpStops = () => `
+  <div class="tpr s"><label for="tpSl">Stop Rugi</label><button class="mn" data-sd="tpSl:-1" aria-label="Kurangi Stop Rugi"><i></i></button><input id="tpSl" inputmode="decimal" placeholder="tidak ditempatkan"><button class="pl" data-sd="tpSl:1" aria-label="Tambah Stop Rugi"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 1v14M1 8h14"/></svg></button></div>
+  <div class="tpr s"><label for="tpTp">Ambil Keuntungan</label><button class="mn" data-sd="tpTp:-1" aria-label="Kurangi Ambil Keuntungan"><i></i></button><input id="tpTp" inputmode="decimal" placeholder="tidak ditempatkan"><button class="pl" data-sd="tpTp:1" aria-label="Tambah Ambil Keuntungan"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 1v14M1 8h14"/></svg></button></div>`;
+function tpWireStops(base) {
+  $('pB').querySelectorAll('[data-sd]').forEach(b => b.onclick = () => {
+    const [id, d] = b.dataset.sd.split(':'), cur = val(id) ?? (base ? base() : M.bid);
+    $(id).value = fp(Math.max(0, Math.round((cur + (+d) * 0.1) * 100) / 100));
+  });
+}
+const tpErr = m => { const w = $('tpWarn'); if (!w) return; w.textContent = m; w.classList.add('err'); };
+// Setelah tekan: bar jadi oranye dan muncul "Harap tunggu" sebentar, lalu layar selesai.
+function tpFinish(html, close) {
+  tpS.busy = true; pageTick = null;
+  const c = $('tpClose'); if (c) c.classList.add('org');
+  $('tpWarn')?.remove(); $('pB').insertAdjacentHTML('beforeend', '<div class="tpq">Harap tunggu...<br>order sedang dikirim ke server</div>');
+  setTimeout(() => {
+    if (!$('page').classList.contains('tp') || !tpS) return;
+    $('pnav').innerHTML = tpHdr(true); $('pnav').classList.add('fin');
+    $('pB').innerHTML = `<div class="tpd">${html}</div>`;
+    $('tpBack').onclick = $('tpOk').onclick = () => { closePage(); tpS = null; };
+    render();
+  }, 450);
+}
+const tpRes = (id, side, v, px) => `#${id} market <span class="${side === 'buy' ? 'pu' : 'pd'}">${side} ${fv(v)}</span> ${SYM.name} at<b>${fp(px)}</b>selesai`;
+function tradePage(o = {}) {
+  const pos = o.pos != null ? S.positions.find(x => x.id === o.pos) : null; if (o.pos != null && !pos) return;
+  tpS = {pos: pos ? pos.id : null, busy: false};
+  const v0 = pos ? pos.vol : S.vol;
+  openTP(tpHdr(false), `
+    <button class="tpr k" id="tpTy"><span>Eksekusi Pasar</span>${IC.dn}</button>
+    <div class="tpr v"><button data-d="-0.5">-0.5</button><button data-d="-0.1">-0.1</button><input id="tpV" inputmode="decimal" value="${fv(v0)}" aria-label="Volume"><button data-d="0.1">+0.1</button><button data-d="0.5">+0.5</button></div>
+    ${tpStops()}
+    <button class="tpr f" id="tpFl"><span style="color:#fff">Kebijakan Pengisian</span><span>Fill atau Kill</span></button>
+    <div class="tpp"><div class="tpx" id="tpPx"></div>
+      <div class="tpbt"><button class="sl" id="tpSell">Sell by Market</button><button class="bu" id="tpBuy">Buy by Market</button></div>
+      ${pos ? '<button class="tpc" id="tpClose"></button>' : ''}
+      <div class="tpw" id="tpWarn">Perhatian! Trade akan di eksekusi pada kondisi pasar, perbedaan dengan harga diminta mungkin beda signifikan!</div></div>`);
+  tpWireStops();
+  $('pB').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const c = val('tpV') ?? v0; $('tpV').value = fv(Math.min(SYM.maxVol, Math.max(SYM.minVol, round2(c + (+b.dataset.d))))); tick(); });
+  $('tpV').oninput = () => tick();
+  $('tpTy').onclick = () => popMenu($('tpTy'), OTABS.map(([k, l]) => ({label: l, checked: k === 'market', fn: k === 'market' ? null : () => { closePage(); tpS = null; setTimeout(() => orderSheet(k), 320); }})));
+  $('tpFl').onclick = () => popMenu($('tpFl'), [{label: 'Fill atau Kill', checked: true}]);
+  const go = side => {
+    if (tpS.busy) return; const v = val('tpV'), px = curPrice(side), e = marketOrder(side, v, val('tpSl'), val('tpTp')); if (e) return tpErr(e);
+    const np = S.positions[S.positions.length - 1]; tpFinish(tpRes(np.id, side, v, px));
+  };
+  $('tpSell').onclick = () => go('sell'); $('tpBuy').onclick = () => go('buy');
+  const cl = $('tpClose'); if (cl) cl.onclick = () => {
+    if (tpS.busy) return; const q = S.positions.find(x => x.id === tpS.pos); if (!q) return tpErr('Posisi sudah tertutup');
+    const v = Math.min(val('tpV') ?? q.vol, q.vol), cp = q.side === 'buy' ? M.bid : M.ask, e = closePos(q.id, v); if (e) return tpErr(e);
+    tpFinish(tpRes(S.deals[S.deals.length - 1].id, q.side === 'buy' ? 'sell' : 'buy', v, cp));
+  };
+  function tick() {
+    $('tpPx').innerHTML = tpPx(M.bid, M.dir < 0 ? 'pd' : 'pu') + tpPx(M.ask, M.dir < 0 ? 'pd' : 'pu');
+    const q = tpS.pos != null ? S.positions.find(x => x.id === tpS.pos) : null, c = $('tpClose'); if (!c) return;
+    if (!q) { c.hidden = true; return; }
+    const v = Math.min(val('tpV') ?? q.vol, q.vol);
+    c.textContent = `Tutup #${q.id} ${q.side} ${fv(v)} oleh Pasar dengan Keuntungan ${money(posPl(q, v))}`;
+  }
+  pageTick = tick; tick();
+}
+// Ubah SL/TP posisi: halaman yang sama, tanpa tombol Sell/Buy.
+function modPage(id) {
+  const p = S.positions.find(x => x.id === id); if (!p) return;
+  tpS = {pos: id, busy: false};
+  openTP(tpHdr(false), `
+    <div class="tpr k" style="color:#fff"><span>#${p.id} ${p.side} ${fv(p.vol)}</span></div>
+    ${tpStops()}
+    <div class="tpp" style="min-height:calc(100% - 190px)"><div class="tpx" id="tpPx"></div>
+      <div class="tpbt"><button class="ub" id="tpMod">Ubah</button></div>
+      <div class="tpw" id="tpWarn">Stop Rugi dan Ambil Keuntungan dihitung dari harga pasar.</div></div>`);
+  $('tpSl').value = p.sl == null ? '' : fp(p.sl); $('tpTp').value = p.tp == null ? '' : fp(p.tp);
+  tpWireStops(() => p.side === 'buy' ? M.bid : M.ask);
+  $('tpMod').onclick = () => { const e = modifyPos(id, val('tpSl'), val('tpTp')); if (e) return tpErr(e); closePage(); tpS = null; toast(`Posisi #${id} diubah`); };
+  const tick = () => { $('tpPx').innerHTML = tpPx(M.bid, M.dir < 0 ? 'pd' : 'pu') + tpPx(M.ask, M.dir < 0 ? 'pd' : 'pu'); };
+  pageTick = tick; tick();
 }
 function pendSheet(id) {
   const o = S.orders.find(x => x.id === id); if (!o) return;
