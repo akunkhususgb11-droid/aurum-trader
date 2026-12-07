@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L19 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L21 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -419,4 +419,33 @@ test('L19 bulk popover from the three dots: 378.5 px glass panel 24 px under the
   for (let i = 0; i < n; i++) { const r = await rect(page, '.mpo button', i); near(r.h, 48, 0.2, 'pill height'); near(r.x, 41, 0.5, 'pill left'); assert.equal(await css(page, '.mpo button', 'color', i), 'rgb(245, 58, 66)'); }
   await page.click('.mpo button:has-text("Tutup Semua Posisi")'); await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => AT.S.positions.length), 0);
+}));
+
+test('L20 history preview: 8 px side margins, 201 px card + 8 px gap + 100 px menu, top 4 above the pressed row but at most 552, dim scrim 27 %, no blur, springs up', () => withApp(async ({ page }) => {
+  await seedMany(page, 14); await tab(page, 'Riwayat'); await page.waitForTimeout(700);
+  const row = page.locator('#v-history [data-h]').last(), box = await row.boundingBox();
+  await page.mouse.move(box.x + 100, box.y + 25); await page.mouse.down(); await page.waitForTimeout(900);
+  const c = await rect(page, '.hpv .cd'), a = await rect(page, '.hpv .ac'), h = await rect(page, '.hpv .hd');
+  near(c.x, 8, 0.2, 'card left'); near(414 - c.r, 8, 0.2, 'card right');
+  near(c.h, 201, 2, 'card height'); near(h.h, 56, 1.5, 'header height');
+  near(a.y - (c.y + c.h), 8, 0.6, 'gap'); near(a.h, 100, 0.5, 'menu height'); near(c.y, Math.min(box.y - 4, 896 - 309 - 35), 0.8, 'card top: 4 above the row, never lower than 35 above the bottom');
+  assert.equal(await css(page, '.hpv', 'backgroundColor'), 'rgba(0, 0, 0, 0.27)');
+  assert.equal(await css(page, '.hpv', 'backdropFilter'), 'none');
+  assert.equal(await css(page, '.hpv .hd', 'backgroundColor').then(x => /^rgb\(\d+, \d+, \d+\)$/.test(x)), true);
+  assert.equal(await page.locator('.hpv .ac button').count(), 2);
+  await page.mouse.up();
+  await page.mouse.click(200, 120); await page.waitForTimeout(100);
+  assert.equal(await page.locator('.hpv').count(), 0);
+}));
+
+test('L21 settings: the title floats over the list and content scrolled under it fades out (66 % black at the top, clear by y 126)', () => withApp(async ({ page }) => {
+  await tab(page, 'Pengaturan'); await page.waitForTimeout(500);
+  assert.equal(await css(page, '#nav', 'position'), 'absolute');
+  assert.match(await css(page, '#nav', 'backgroundImage'), /^linear-gradient\(rgba\(0, 0, 0, 0\.66\)/);
+  assert.equal(await css(page, '#nav', 'pointerEvents'), 'none');
+  const first = await rect(page, '#v-settings .acard'); near(first.y, 98, 1, 'first card still starts below the title at scroll 0');
+  await page.evaluate(() => { document.querySelector('main').scrollTop = 120; }); await page.waitForTimeout(200);
+  const moved = await rect(page, '#v-settings .acard'); assert.ok(moved.y < 0, 'the card scrolled up under the title');
+  await tab(page, 'Quotes'); await page.waitForTimeout(400);
+  assert.equal(await css(page, '#nav', 'position'), 'relative');
 }));
