@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L22 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L23 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -471,4 +471,22 @@ test('L22 result panel after sending an order: "Harap tunggu" first, then a 475 
   assert.match(await page.locator('.rsl .tx').innerText(), /^#\d+ market sell 0\.01\s+XAUUSD at [\d.]+$/);
   await page.click('.rsl .x'); await page.waitForTimeout(300);
   assert.equal(await page.locator('.rsl').count(), 0, 'close disc dismisses it');
+}));
+
+test('L23 Objek page: buttons 48 high at y 110, card 95.5 high at y 170, tool icons 60.6 apart centred at y 294.6, object card at y 361.9, swipe shows Hapus and deletes', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik'); await page.waitForTimeout(400);
+  await page.evaluate(() => { AT.S.objects.push({ kind: 'txt', text: 'fgg', t1: Date.now(), p1: 2650, id: 48001, tf: 'M5', col: '#3b82f6' }); objPage(); }); await page.waitForTimeout(600);
+  const b = await rect(page, '.og .objbtns button'), b2 = await rect(page, '.og .objbtns button', 1);
+  near(b.y, 110, 1, 'buttons top'); near(b.h, 48, 0.6, 'buttons height'); near(b.x, 20, 0.5, 'left'); near(414 - b2.r, 20, 0.5, 'right'); near(b2.x - b.r, 9.6, 0.5, 'gap');
+  const g = await rect(page, '.og .grp'); near(g.y, 170.2, 1, 'card top'); near(g.h, 95.5, 1, 'card height');
+  const t0 = await rect(page, '.og .tools button'), t1 = await rect(page, '.og .tools button', 1);
+  near(t1.x - t0.x, 60.6, 0.8, 'tool pitch'); near(t0.y + t0.h / 2, 294.6, 1.5, 'tool row centre');
+  const o = await rect(page, '.og .ol'); near(o.y, 361.9, 1.5, 'object card top'); near(o.h, 53.6, 2, 'object card height');
+  const row = page.locator('.obrw').first(), bx = await row.boundingBox();
+  await page.mouse.move(bx.x + 300, bx.y + 25); await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(bx.x + 300 - i * 14, bx.y + 25);
+  await page.mouse.up(); await page.waitForTimeout(450);
+  const d = await rect(page, '.og .odel'); near(d.w, 63, 0.5, 'Hapus width'); near(d.h, 45, 0.5, 'Hapus height'); near(414 - 20 - d.r, 10, 1, 'Hapus 10 from the card edge'); assert.equal(await css(page, '.og .odel', 'backgroundColor'), 'rgb(255, 59, 63)');
+  await page.click('.og .odel'); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => AT.S.objects.length), 0);
 }));

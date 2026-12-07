@@ -55,6 +55,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L20 | History preview: 8 px side margins, 201 px card, 8 px gap, 100 px menu, card top 4 above the pressed row but at most 552, 27 % dim without blur | auto | pass |
 | L21 | Settings: title floats over the list, content scrolled under it fades out (66 % black at the top, clear by y 126) | auto | pass |
 | L22 | Result panel after an order is sent: "Harap tunggu" first, then a panel from y 420.5 with 24 px close disc, Selesai pill and order text, leaves by itself | auto | pass |
+| L23 | Objek page: buttons 48 high at y 110, card 95.5 high, tool icons 60.6 apart at y 294.6, object card at y 361.9, swipe shows Hapus (63 x 45) and deletes | auto | pass |
 | Q1-Q9 | Quotes menus (250 x 166 list menu, shrink-out, 320 px symbol menu), symbol actions, Hapus persistence, table mode, edit mode, tab capsule and page timing (`e2e/quotes.test.cjs`) | auto | pass |
 | C1 | All nine timeframes M1 to MN can be picked, the label follows (`e2e/chart.test.cjs`) | auto | pass |
 | C2 | Wheel zoom stays between 1.5 and 40 px per candle, a drag pans the chart | auto | pass |

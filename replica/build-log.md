@@ -38,7 +38,7 @@ Semua angka di bawah dicek ulang oleh `e2e/layout.test.cjs` (kasus L1 sampai L11
 
 ## Putaran rekaman layar (2026-12-07 dan seterusnya)
 
-Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diukur dari frame, lalu dites di `e2e/layout.test.cjs` (L12 sampai L22) dan `e2e/quotes.test.cjs` (Q1 sampai Q9).
+Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diukur dari frame, lalu dites di `e2e/layout.test.cjs` (L12 sampai L23) dan `e2e/quotes.test.cjs` (Q1 sampai Q9).
 
 | bagian | status | catatan |
 | --- | --- | --- |
@@ -48,4 +48,5 @@ Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diu
 | Kartu tekan lama di Riwayat | selesai | L20. Pegas dari rekaman, tutup tanpa animasi |
 | Pengaturan: judul melayang, isi memudar di bawahnya | selesai | L21 |
 | Panel hasil setelah order dikirim, bar Selesai, menu tekan lama Grafik | selesai | L22. Papan ketik angka iOS tidak ditiru |
-| Belum dibandingkan | tersisa | halaman Objek (32 sampai 42 s), popover Lot, animasi rilis swipe, kilatan harga |
+| Halaman Objek: tombol, kartu, ikon alat, kartu objek, geser untuk Hapus | selesai | L23 |
+| Belum dibandingkan | tersisa | popover Lot, animasi rilis swipe, kilatan harga, halaman Indikator |
