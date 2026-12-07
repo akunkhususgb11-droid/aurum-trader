@@ -273,6 +273,7 @@ main.chart{overflow:hidden;padding-bottom:0}
 .obar.gh{position:absolute;display:block;left:0;right:0;top:0;bottom:auto;z-index:2;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;pointer-events:none;transition:opacity .2s linear}.obar.gh .grab{visibility:hidden}
 .obar.fadein{z-index:26;animation:fd .24s ease-out .16s both}
 .obar .pill.grn{width:auto;min-width:0}
+.obar .pill.dn{width:107.7px;padding:0 0 0 4.5px;background:#40844c}.obar .pill.dn i{width:26px;height:26px;background:none;box-shadow:inset 0 0 0 2px #fff}.obar .jb{flex:none;width:34px;height:34px;margin-right:-6.3px;border-radius:50%;background:#272727;color:#d5d5d5;display:flex;align-items:center;justify-content:center}
 .obar .cir{flex:none;width:35.5px;height:35.5px;border-radius:50%;border:1.4px solid var(--osl);color:var(--osl);font-size:15px;margin-left:8px}.obar .sp+.cir{margin-left:0}
 .obar .cir.tp{border-color:var(--ogn);color:var(--ogn)}.obar .cir.on{background:var(--osl);color:#fff}.obar .cir.tp.on{background:var(--ogn);color:#fff}
 .objbtns button.on{background:#0a84ff;color:#fff}
@@ -282,10 +283,12 @@ main.chart{overflow:hidden;padding-bottom:0}
 .acc{display:flex;gap:12px;align-items:center;margin:4px 16px 18px;background:#1c1c1e;border-radius:16px;padding:12px 14px}.acc b{color:#0a84ff;font-weight:500;font-size:16px}.acc small{display:block;color:#d1d1d6;font-size:13px}
 .obar .exp{flex:none;width:21px;height:21px;margin-left:14.5px;border-radius:50%;border:1.7px solid var(--ob);color:var(--ob);display:flex;align-items:center;justify-content:center}.obar .exp svg{width:23px;height:23px;flex:none;stroke-width:2}
 body.barmode .tabbar{display:none}
-.donebox{position:fixed;left:12px;right:12px;bottom:calc(var(--tbb) + var(--tbh) + 12px);z-index:45;background:#1c1c1e;border-radius:28px;padding:34px 18px 34px;text-align:center;animation:pop .18s;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-.donebox .ok{display:inline-flex;align-items:center;gap:7px;background:#1f3324;color:#4cd964;border-radius:14px;padding:5px 12px;font-size:16px;margin-bottom:14px}
-.donebox .tx{font-size:20px;line-height:1.35;color:#e5e5ea}.donebox .tx b{color:#fff;font-weight:600}
-.donebox .x{position:absolute;right:14px;top:12px;width:28px;height:28px;border-radius:50%;background:#3a3a3c;color:#c7c7cc;font-size:16px}
+.rsl{position:fixed;left:0;right:0;bottom:0;top:420.5px;z-index:46;background:#19181b;border-radius:20px 20px 0 0;overflow:hidden;transition:top .22s cubic-bezier(.45,0,.25,1)}
+.rsl.wait{top:var(--t,140px)}.rsl.out{animation:rso .17s linear both;pointer-events:none}@keyframes rso{to{transform:translateY(100%)}}
+.rsl .x{position:absolute;right:18px;top:18px;width:24px;height:24px;border-radius:50%;background:#353437;color:#9d9c9f;display:flex;align-items:center;justify-content:center}.rsl .x svg{width:11px;height:11px}
+.rsl .w,.rsl .r{font-size:22px;line-height:28px;color:#c2c1c4;text-align:center}.rsl .w{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%)}.rsl.res .w{display:none}.rsl.wait .r{visibility:hidden}
+.rsl .ok{position:absolute;left:50%;top:165.5px;transform:translateX(-50%);height:28px;display:flex;align-items:center;gap:6px;padding:0 11px 0 6px;border-radius:14px;background:#1c2720;color:#4d895c;font-size:17px;white-space:nowrap}
+.rsl .tx{position:absolute;left:0;right:0;top:208.9px}.rsl .tx b{color:#fff;font-weight:400}
 .obtn.off{background:#1c1c1e;color:#636366;pointer-events:none}
 .obtn.org{background:#f5a524}
 .obox[hidden]{display:none!important}.cmt{color:var(--blue);font-size:16px;text-align:right}
@@ -1328,8 +1331,8 @@ function accountPage() {
 // ---------- halaman (geser dari kanan)
 let pageTick = null;
 function chartMenu() {
-  centerMenu(`${SYM.name}: ${SYM.menuDesc}`, [
-    {label: 'Trade', fn: () => { hideBar(); draft = {kind: 'market', side: 'buy', vol: S.vol, price: null, lim: null, sl: null, tp: null, exp: 'gtc', showSl: false, showTp: false, cm: ''}; showBar({type: 'draft'}); drawChart(); }},
+  centerMenu(`${SYM.name}: ${SYM.desc}`, [
+    {label: 'Trade', red: true, fn: () => { hideBar(); draft = {kind: 'market', side: 'buy', vol: S.vol, price: null, lim: null, sl: null, tp: null, exp: 'gtc', showSl: false, showTp: false, cm: ''}; showBar({type: 'draft'}); drawChart(); }},
     {label: 'Indikator', fn: indPage}, {label: 'Objek', fn: objPage}, {label: 'Pengaturan', fn: chartSetPage}, {label: 'Batal'}]);
 }
 function openPage(title, body, onBack, right = '') {
@@ -1528,17 +1531,25 @@ function tickSVG() {
     <rect x="${cw}" y="${(ta + 9).toFixed(1)}" width="${AX}" height="3" fill="${C_UP}"/></svg>`;
 }
 const OTABS = [['market', 'Eksekusi Pasar'], ['buyLimit', 'Buy Limit'], ['sellLimit', 'Sell Limit'], ['buyStop', 'Buy Stop'], ['sellStop', 'Sell Stop'], ['buyStopLimit', 'Buy Stop Limit'], ['sellStopLimit', 'Sell Stop Limit']];
-// Kotak "Selesai" setelah transaksi, seperti di aplikasi acuan.
-let doneT = 0;
-function doneBox(html) {
-  document.querySelector('.donebox')?.remove(); clearTimeout(doneT);
-  const d = document.createElement('div'); d.className = 'donebox';
-  d.innerHTML = `<button class="x" aria-label="Tutup">✕</button><div class="ok">${IC.check.replace('<svg', '<svg width="18" height="18"')} Selesai</div><div class="tx">${html}</div>`;
-  d.querySelector('.x').onclick = () => d.remove(); document.body.appendChild(d); buzz();
-  doneT = setTimeout(() => d.remove(), 3000);
+// Panel hasil setelah order dikirim: lembar menyusut dari "Harap tunggu..." ke hasil, lalu turun sendiri (seperti aplikasi acuan).
+let rslT = 0;
+const CK = '<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#4d895c"/><path d="M5.5 10.3l3 3 6-6.3" fill="none" stroke="#1c2720" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function doneBox(html, top) {
+  document.querySelector('.rsl')?.remove(); clearTimeout(rslT);
+  const d = document.createElement('div'); d.className = 'rsl wait'; d.style.setProperty('--t', Math.max(140, top || 140) + 'px');
+  d.innerHTML = `<button class="x" aria-label="Tutup">${IC.x}</button><div class="w">Harap tunggu...<br>order sedang dikirim ke server</div><div class="r"><div class="ok">${CK}Selesai</div><div class="tx">${html}</div></div>`;
+  const shut = () => { if (!d.isConnected || d.classList.contains('out')) return; clearTimeout(rslT); d.classList.add('out'); setTimeout(() => d.remove(), 190); };
+  d.querySelector('.x').onclick = shut; document.body.appendChild(d);
+  setTimeout(() => { if (!d.isConnected) return; d.classList.remove('wait'); d.classList.add('res'); buzz(); }, 160);
+  rslT = setTimeout(shut, 160 + 220 + 1600);
 }
+const RC = {buy: '#0075ff', sell: '#de2e20'};
+const sltpTxt = o => o.sl == null && o.tp == null ? '' : `<br>${o.sl != null ? `sl: <span style="color:#de2e20">${fp(o.sl)}</span>` : ''}${o.sl != null && o.tp != null ? ' ' : ''}${o.tp != null ? `tp: <span style="color:#05ae24">${fp(o.tp)}</span>` : ''}`;
+const resPend = o => `#${o.id} <span style="color:${RC[kindSide(o.kind)]}">${KSHORT[o.kind]}</span> ${fv(o.vol)}<br>${SYM.name} at <b>${fp(o.price)}</b>${sltpTxt(o)}`;
+const resMkt = (id, side, vol, price, sl, tp) => `#${id} market <span style="color:${RC[side]}">${side}</span> ${fv(vol)}<br>${SYM.name} at <b>${fp(price)}</b>${sltpTxt({sl, tp})}`;
+const sheetTop = () => $('sheet').classList.contains('on') ? $('sheet').getBoundingClientRect().top : 0;
 const sideW = s => `<span style="color:${s === 'buy' ? C_UP : C_DN}">${s}</span>`;
-const doneMarket = (id, side, vol, price) => doneBox(`#${id} market ${sideW(side)} ${fv(vol)}<br>${SYM.name} at <b>${fp(price)}</b>`);
+const doneMarket = (id, side, vol, price) => doneBox(resMkt(id, side, vol, price));
 // Bar kecil di bawah grafik (pengganti tab bar) untuk order tertunda / posisi.
 let barState = null;
 const drOn = () => !!(draft && (sheetTick || (barState && barState.type === 'draft')));
@@ -1549,7 +1560,7 @@ function hideBar() { const st = barState; if (st && st.orig) { const it = (st.ty
 let barDoneT = 0;
 function barDone() {
   hideBar(); barState = {type: 'done'}; const b = $('obar');
-  b.innerHTML = `<div class="grab"></div><div class="row"><button class="pill grn" style="min-width:0;padding-right:22px"><i>${IC.check.replace('<svg', '<svg width="20" height="20"')}</i><span class="l">Selesai</span></button><span class="sp"></span></div>`;
+  b.innerHTML = `<div class="grab"></div><div class="row"><button class="pill dn"><i>${IC.check.replace('<svg', '<svg width="16" height="16"')}</i><span class="l">Selesai</span></button><span class="sp"></span><button class="jb" id="obJ" aria-label="Jurnal"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="3.5"/><path d="M6.5 8.5h11M6.5 12h11M6.5 15.5h6"/></svg></button></div>`; $('obJ').onclick = journalPage;
   b.classList.add('on'); document.body.classList.add('barmode');
   clearTimeout(barDoneT); barDoneT = setTimeout(() => { if (barState && barState.type === 'done') { hideBar(); drawChart(); } }, 2000);
 }
@@ -1587,8 +1598,8 @@ function showBar(st) {
     $('obGo').onclick = () => {
       const d = draft; if (!d) return;
       if (d.kind !== 'market') return placeDraft();
-      const side = draftSide(), pr = curPrice(side), e = marketOrder(side, d.vol, d.sl, d.tp); if (e) return toast(e);
-      draft = null; barDone(); drawChart(); };
+      const side = draftSide(), e = marketOrder(side, d.vol, d.sl, d.tp); if (e) return toast(e);
+      const np = S.positions[S.positions.length - 1]; draft = null; hideBar(); doneBox(resMkt(np.id, side, np.vol, np.open, np.sl, np.tp)); drawChart(); };
     $('obX').onclick = () => { if (Date.now() < morphEnd) return; fromBar(); hideBar(); drawOrder(); };
     const tog = k => { const d = draft; if (!d) return; const mk = d.kind === 'market', side = mk ? draftSide() : kindSide(d.kind), ref = mk ? curPrice(side) : (d.lim ?? d.price);
       d[k] = d[k] == null ? defLv(k, side, ref) : null; d[k === 'sl' ? 'showSl' : 'showTp'] = d[k] != null; showBar(st); drawChart(); };
@@ -1631,7 +1642,7 @@ function placeDraft() {
   const d = draft; if (!d) return;
   const e = pendingOrder(d.kind, d.vol, d.price, d.sl, d.tp, d.exp, d.lim);
   if (e) { toast(e); return; }
-  closeSheet(); draft = null; barDone(); drawChart();
+  const o = S.orders[S.orders.length - 1], top = sheetTop() || ($('obar').classList.contains('on') ? $('obar').getBoundingClientRect().top : 0); closeSheet(); draft = null; hideBar(); doneBox(resPend(o), top); drawChart();
 }
 // Ikon jam: langsung taruh Buy Limit di grafik (geser ke atas harga jadi Sell Limit).
 function quickLimit() {
@@ -1717,8 +1728,8 @@ function drawOrder() {
   const err = m => { $('oErr').hidden = !m; $('oErr').textContent = m || ''; };
   const done = m => { closeSheet(); toast(m); };
   if (pend) $('oGo').onclick = () => { calc(); const e = pendingOrder(d.kind, d.vol, d.price, d.sl, d.tp, d.exp, d.lim); if (e) return err(e); placeDone(); };
-  else for (const side of ['sell', 'buy']) $(side === 'sell' ? 'oSell' : 'oBuy').onclick = () => { calc(); const p = curPrice(side); const e = marketOrder(side, d.vol, d.sl, d.tp); if (e) return err(e); const ch = tab === 'chart'; closeSheet(); if (ch) { barDone(); drawChart(); } };
-  const placeDone = () => { const ch = tab === 'chart'; closeSheet(); if (ch) { barDone(); drawChart(); } };
+  else for (const side of ['sell', 'buy']) $(side === 'sell' ? 'oSell' : 'oBuy').onclick = () => { calc(); const p = curPrice(side); const e = marketOrder(side, d.vol, d.sl, d.tp); if (e) return err(e); const np = S.positions[S.positions.length - 1], top = sheetTop(); closeSheet(); doneBox(resMkt(np.id, side, np.vol, np.open, np.sl, np.tp), top); if (tab === 'chart') drawChart(); };
+  const placeDone = () => { const o = S.orders[S.orders.length - 1], top = sheetTop(); closeSheet(); doneBox(resPend(o), top); if (tab === 'chart') drawChart(); };
   calc();
 }
 const volToSlider = v => Math.round(Math.log10(Math.max(0.01, v) / 0.01) / Math.log10(1000) * 100);

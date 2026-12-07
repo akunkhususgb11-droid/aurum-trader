@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L21 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L22 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -448,4 +448,27 @@ test('L21 settings: the title floats over the list and content scrolled under it
   const moved = await rect(page, '#v-settings .acard'); assert.ok(moved.y < 0, 'the card scrolled up under the title');
   await tab(page, 'Quotes'); await page.waitForTimeout(400);
   assert.equal(await css(page, '#nav', 'position'), 'relative');
+}));
+
+test('L22 result panel after sending an order: "Harap tunggu" first, then a 475 px panel from y 420.5 with a 24 px close disc, green Selesai pill and the order text; it slides away by itself', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik'); await page.waitForTimeout(500);
+  await page.evaluate(() => orderSheet('buyLimit')); await page.waitForTimeout(600);
+  await page.getByRole('button', { name: /Tempat Buy Limit/ }).click(); await page.waitForTimeout(60);
+  assert.equal(await page.locator('.rsl.wait').count(), 1);
+  assert.match(await page.locator('.rsl .w').innerText(), /Harap tunggu\.\.\.\s+order sedang dikirim ke server/);
+  await page.waitForTimeout(600);
+  const p = await rect(page, '.rsl'), x = await rect(page, '.rsl .x'), ok = await rect(page, '.rsl .ok'), tx = await rect(page, '.rsl .tx');
+  near(p.y, 420.5, 0.6, 'panel top'); near(p.b, 896, 0.5, 'panel bottom');
+  near(x.w, 24, 0.3, 'close disc'); near(414 - (x.x + x.w / 2), 30, 0.8, 'disc from the right'); near(x.y + x.h / 2 - p.y, 30, 0.8, 'disc from the top');
+  near(ok.y + ok.h / 2, 600, 0.8, 'pill centre'); near(ok.h, 28, 0.3, 'pill height'); near(ok.x + ok.w / 2, 207, 0.8, 'pill centred');
+  assert.equal(await css(page, '.rsl', 'backgroundColor'), 'rgb(25, 24, 27)');
+  assert.match(await page.locator('.rsl .tx').innerText(), /^#\d+ buy limit 0\.01\s+XAUUSD at [\d.]+$/);
+  assert.equal(await page.evaluate(() => AT.S.orders.length), 1);
+  await page.waitForTimeout(2000);
+  assert.equal(await page.locator('.rsl').count(), 0, 'panel leaves on its own');
+  await page.evaluate(() => orderSheet('market')); await page.waitForTimeout(500);
+  await page.click('#oSell'); await page.waitForTimeout(700);
+  assert.match(await page.locator('.rsl .tx').innerText(), /^#\d+ market sell 0\.01\s+XAUUSD at [\d.]+$/);
+  await page.click('.rsl .x'); await page.waitForTimeout(300);
+  assert.equal(await page.locator('.rsl').count(), 0, 'close disc dismisses it');
 }));
