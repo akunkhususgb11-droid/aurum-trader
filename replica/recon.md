@@ -2,6 +2,7 @@
 
 Scope: tampilan, font, dan animasi lima tab utama (Quotes, Chart, Trade, History, Settings) plus order ticket. Logika trading dan algoritma Aurum Trader tidak disentuh.
 For: produk Aurum Trader milik pengguna sendiri (UI polish, bukan fitur baru).
+Perangkat target: iPhone 11 Pro Max saja (414x896 pt, 3x, safe area atas 44 dan bawah 34). Algoritma (mesin harga dan trading) sudah sama dengan Aurum Trader, jadi tidak ikut dibandingkan.
 Date: 2026-12-07
 
 ## Sources
@@ -87,6 +88,7 @@ F05 Login komunitas MQL5
 
 ## Observasi visual (untuk replica-design)
 
+- **Ukuran layar:** screenshot listing berasal dari iPhone 8 (375 pt lebar), perangkat target 414 pt. Ukuran font dalam pt tetap berlaku, tata letak lebih lebar 39 pt.
 - **Font:** angka harga, nama simbol, dan judul saldo memakai font condensed tebal (mirip Roboto Condensed Bold). Teks biasa memakai font sistem iOS (SF). Confidence: medium, dari screenshot saja. Clone sekarang menumpuk "Avenir Next Condensed" lalu "Roboto Condensed". Di non-iOS jatuh ke Roboto Condensed. Perlu dicek di screenshot HP.
 - **Harga:** pola `1.12` kecil, `29` besar, `0` superscript. Digit kecil di depan, dua digit besar, satu digit kecil naik.
 - **Warna:** biru sistem iOS untuk naik/buy, merah untuk turun/sell, teal untuk candle naik dan price tag, oranye untuk banner, kuning untuk Sign In. Nilai heksa tepat belum diukur.

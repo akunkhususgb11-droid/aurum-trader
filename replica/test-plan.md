@@ -4,7 +4,7 @@ Target: `index.html` (the clone), never the original app.
 Flows come from `replica/recon.md`. F01 to F03 are the MT5 flows rebuilt in Aurum Trader. F04 and F05 are engine rules the clone has to get right.
 Run: `node --test "e2e/*.test.cjs"` (needs `npm i -D playwright`).
 
-Setup used by every automated case: iPhone-size viewport (390x844), clock fixed to Wednesday 2026-12-09 10:00 UTC (market open), external hosts blocked so the app uses its simulated price feed, fresh storage per test, fail on page errors, console errors and 5xx.
+Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area top 44 and bottom 34), clock fixed to Wednesday 2026-12-09 10:00 UTC (market open), external hosts blocked so the app uses its simulated price feed, fresh storage per test, fail on page errors, console errors and 5xx.
 
 ## Cases
 

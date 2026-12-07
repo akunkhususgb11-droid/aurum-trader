@@ -14,10 +14,16 @@ async function launch() {
 // A fresh context per test, so localStorage never leaks between tests.
 // External hosts are blocked: the app falls back to its simulated feed.
 async function openApp(browser, { time = OPEN_TIME, waitPrice = true } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  // iPhone 11 Pro Max: 414x896 pt at 3x, notch (top inset 44) and home bar (bottom inset 34).
+  const ctx = await browser.newContext({ viewport: { width: 414, height: 896 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await ctx.clock.install({ time: new Date(time) });
   await ctx.route(/^https?:/, r => r.abort());
   const page = await ctx.newPage();
+  // The app reads env(safe-area-inset-*), so give it the phone's insets.
+  try {
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 44, bottom: 34, left: 0, right: 0 } });
+  } catch (e) { /* older Chromium: tests still run without insets */ }
   const problems = [];
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('console', m => {
