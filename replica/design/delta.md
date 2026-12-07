@@ -6,6 +6,7 @@ Reference: `replica/screens/ref-01..07.png`. Aurum: `index.html` rendered at 414
 
 - Row 7: the tab pill margin is 21, not 28 (scan at pill mid-height: left edge 21, right edge 393). Outer height is 62 with a 1 px rim, flat fill `#181818`, active capsule `#3a3a3a`.
 - Rows 15 and 16 also needed a fix in a later CSS rule that overrode the 19 px symbol with 16 px.
+- Second pass (nav and History, 2026-12-07): the nav circles are 44 wide including a 1 px rim, not 42, and 12 apart, not 13 (the first measurement took the fill only). The History pill is 262 wide from x 76, 48 high, centre y 66, with three equal 87.3 segments and a capsule inset 4 (79.3 x 40, labels 15 px). The History summary rows are 23.3 apart with inset 20, and end 19 above the tab pill when scrolled down. The Trade empty-state icon is 122.7 x 114.7 centred at (206.7, 448).
 - New, not in the list: Settings top bar was 54 px high so the title sat on the first card (bug B-003); the account header and the first four rows are one card in MT5; the chart grid is 40 px (price) and 48 px (time) with a 60 px axis; the chart top bar is 89 px high so the one-click bar starts at y 89.
 
 | # | Where | Aurum now | MT5 | Fix in `index.html` |

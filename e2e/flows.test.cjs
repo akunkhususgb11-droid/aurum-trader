@@ -257,8 +257,8 @@ test('P2 a position opened just before the page goes away is not lost', () => wi
 }));
 
 // ---------- A: accessibility (roles and names) ----------
-// todo: bug B-002 (position row action buttons have no accessible name). Remove `todo` once fixed.
-test('A1 every visible button on every tab has an accessible name', { todo: 'B-002' }, () => withApp(async ({ page }) => {
+// bug B-002 (position row action buttons had no accessible name) is fixed; this keeps it fixed.
+test('A1 every visible button on every tab has an accessible name', () => withApp(async ({ page }) => {
   await page.evaluate(() => AT.marketOrder('buy', 0.01, null, null)); // so the Trade tab has a position row
   const missing = [];
   for (const [t, label] of [['Quotes', 'quotes'], ['Grafik', 'chart'], ['Trade', 'trade'], ['Riwayat', 'history'], ['Pengaturan', 'settings']]) {

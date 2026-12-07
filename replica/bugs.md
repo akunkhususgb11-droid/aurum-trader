@@ -14,15 +14,16 @@ Actual: no position. `save()` waited 400 ms before writing to storage and nothin
 Evidence: case P2 failed before the fix (`0 !== 1`) and passes after it.
 Fix: write immediately on `pagehide` and when the page becomes hidden.
 
-## B-002 (S4, open): edit and close buttons of a position row have no accessible name
+## B-002 (S4, fixed in the commit "History nav, summary, empty icon and button names"): edit and close buttons of a position row have no accessible name
 
 Steps
 1. Open a position. Trade tab.
 2. Read the page with a screen reader, or dump `getByRole('button')`.
 
-Expected: every button has a name, for example "Ubah posisi" and "Tutup posisi".
-Actual: two buttons (pencil and check icons in the swipe actions, `index.html` line 929 area) have none. The third, "···", is read as "···".
-Evidence: case A1 reports `trade: 2`. It is marked `todo` until fixed.
+Expected: every button has a name, for example "Ubah posisi" and "Kelola posisi".
+Actual: two buttons (pencil and check icons in the swipe actions of a position row) had none. The third, "···", was read as "···".
+Evidence: case A1 reported `trade: 2` and was marked `todo`.
+Fix: `aria-label` on all three buttons: "Menu posisi", "Ubah posisi" and "Kelola posisi". The pencil and the check both open the same sheet (stop loss, take profit and close volume), so the check is not called "Tutup": the long-press menu already has a "Tutup Posisi" button and the tests look for that name. The `todo` marker on A1 is gone, so the case now guards it.
 
 ## B-003 (S3, fixed in the build commit "Match MT5 layout and colours"): Settings title sits on top of the first card
 

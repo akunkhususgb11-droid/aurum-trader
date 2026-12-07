@@ -35,12 +35,13 @@ const seed = page => page.evaluate(() => {
   AT.S.deals.push({ id: 9100, t: now - 500000, type: 'sell', entry: 'out', vol: 0.02, price: 3598.16, profit: -22.1, comment: '' });
 });
 
-test('L1 nav circle buttons are 42 px, inset 20, 13 px apart, centred at y 66', () => withApp(async ({ page }) => {
+test('L1 nav circle buttons are 44 px with a rim, inset 20, 12 px apart, centred at y 66', () => withApp(async ({ page }) => {
   const a = await rect(page, '#nav button', 0), b = await rect(page, '#nav button', 1), c = await rect(page, '#nav button', 2);
-  for (const r of [a, b, c]) { near(r.w, 42, 0.5, 'width'); near(r.h, 42, 0.5, 'height'); near(r.y + r.h / 2, 66, 1, 'centre y'); }
+  for (const r of [a, b, c]) { near(r.w, 44, 0.5, 'width'); near(r.h, 44, 0.5, 'height'); near(r.y + r.h / 2, 66, 1, 'centre y'); }
   near(a.x, 20, 0.5, 'left inset');
   near(414 - c.r, 20, 0.5, 'right inset');
-  near(c.x - b.r, 13, 0.5, 'gap');
+  near(c.x - b.r, 12, 0.5, 'gap');
+  assert.equal(await css(page, '#nav button', 'backgroundColor'), 'rgb(24, 24, 24)');
 }));
 
 test('L2 tab bar pill: 21 px side margins, 62 px high, 21 px above the bottom, flat dark fill', () => withApp(async ({ page }) => {
@@ -128,4 +129,48 @@ test('L8 saved chart colours: old defaults move to the new ones, own colours sta
   await page.evaluate(() => { AT.S.cs.up = '#123456'; AT.S.cs.dn = '#654321'; });
   await reopen();
   assert.deepEqual(await page.evaluate(() => [AT.S.cs.up, AT.S.cs.dn]), ['#123456', '#654321'], 'own colours kept');
+}));
+
+// Enough closed trades that the History list is longer than the screen and ends at the bottom.
+const seedMany = (page, n = 14) => page.evaluate(n => {
+  const now = Date.now();
+  for (let i = 0; i < n; i++) {
+    const p = i % 3 === 0 ? -22.1 : 15.3 + i;
+    AT.S.closed.push({ id: 9000 + i, pos: 8000 + i, side: i % 2 ? 'sell' : 'buy', vol: 0.02, open: 3609.2 + i, close: 3598.16 + i, t1: now - (900 - i * 30) * 60000, t2: now - (880 - i * 30) * 60000, sl: null, tp: null, profit: p, reason: '' });
+    AT.S.deals.push({ id: 9100 + i, t: now - (880 - i * 30) * 60000, type: 'sell', entry: 'out', vol: 0.02, price: 3598.16, profit: p, comment: '' });
+  }
+}, n);
+
+test('L9 history nav: pill 262 wide from x 76, 48 high, centred at y 66, capsules 79 x 40, labels 15 px, circles beside it', () => withApp(async ({ page }) => {
+  await tab(page, 'Riwayat');
+  await page.waitForSelector('#nav .seg');
+  const seg = await rect(page, '#nav .seg'), cap = await rect(page, '#nav .seg button.on');
+  near(seg.x, 76, 0.5, 'pill left'); near(seg.w, 262, 0.5, 'pill width'); near(seg.h, 48, 0.5, 'pill height'); near(seg.y + seg.h / 2, 66, 1, 'pill centre y');
+  near(cap.x, 80, 0.5, 'capsule left'); near(cap.w, 79.3, 0.5, 'capsule width'); near(cap.h, 40, 0.5, 'capsule height');
+  assert.equal(await css(page, '#nav .seg', 'backgroundColor'), 'rgb(24, 24, 24)');
+  assert.equal(await css(page, '#nav .seg button.on', 'backgroundColor'), 'rgb(58, 58, 58)');
+  assert.equal(await css(page, '#nav .seg button', 'fontSize'), '15px');
+  const l = await rect(page, '#nav > button', 0), r = await rect(page, '#nav > button', 1);
+  near(seg.x - l.r, 12, 0.5, 'gap to left circle'); near(r.x - seg.r, 12, 0.5, 'gap to right circle');
+  near(l.y + l.h / 2, 66, 1, 'circle centre y');
+}));
+
+test('L10 history summary: rows 23.3 apart, inset 20, last row ends 96 above the bottom edge when scrolled down', () => withApp(async ({ page }) => {
+  await seedMany(page);
+  await tab(page, 'Riwayat');
+  await page.waitForSelector('#v-history .hsum .kv');
+  const k0 = await rect(page, '#v-history .hsum .kv', 0), k1 = await rect(page, '#v-history .hsum .kv', 1), k4 = await rect(page, '#v-history .hsum .kv', 4);
+  near(k1.y - k0.y, 23.3, 0.3, 'pitch'); near(k4.y - k0.y, 4 * 23.3, 0.5, 'pitch over five rows');
+  near(k0.x, 20, 0.5, 'left inset'); near(414 - k0.r, 20, 0.5, 'right inset');
+  near(896 - k4.b, 96, 1.5, 'last row to the bottom edge');
+  assert.equal(await css(page, '#v-history .hsum .kv', 'fontSize'), '17px');
+}));
+
+test('L11 trade empty state: icon art is 122 x 115 and centred at x 207, y 448', () => withApp(async ({ page }) => {
+  await tab(page, 'Trade');
+  await page.waitForSelector('#v-trade .empty svg');
+  // the path box excludes the 13-unit stroke; the svg is 165 px for a 160-unit view box
+  const k = 165 / 160, p = await rect(page, '#v-trade .empty svg path');
+  near(p.w + 13 * k, 122.7, 1.5, 'art width'); near(p.h + 13 * k, 114.7, 1.5, 'art height');
+  near(p.x + p.w / 2, 206.7, 1.5, 'art centre x'); near(p.y + p.h / 2, 448, 1.5, 'art centre y');
 }));

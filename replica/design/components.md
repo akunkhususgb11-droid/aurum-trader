@@ -3,8 +3,8 @@
 Sizes are css px (native / 3). Tokens are in `tokens.json`. States not seen in the screenshots are marked "not seen".
 
 ## Nav circle button
-- 42 x 42, fill `pill` (#181818), icon `icon` (#f3f3f3), full circle.
-- Left button 20 from the screen edge. Right buttons 20 from the edge, 13 between them. Centre y 66, aligned with the title.
+- 44 x 44 including a 1 px rim (`#313131`), fill `pill` (#181818), icon `icon` (#f3f3f3), full circle. An earlier note said 42: that was the fill without the rim.
+- Left button 20 from the screen edge. Right buttons 20 from the edge, 12 between them. Centre y 66, aligned with the title.
 - States: default. Pressed: not seen.
 - a11y: real `<button>` with `aria-label`.
 
@@ -41,14 +41,14 @@ Sizes are css px (native / 3). Tokens are in `tokens.json`. States not seen in t
 ## Trade summary and position rows
 - Nav title: balance or "USD", 23, 700, condensed, white. Plus button at the right.
 - Summary: label left (17, white), value right (17, white), pitch 23.3, inset 20. Rows seen: Saldo, Ekuitas, Margin Bebas (more rows appear with open positions).
-- Empty state: centred chart-arrow icon about 123 x 115, colour `icon`, no text.
+- Empty state (Trade without positions): chart-arrow icon 122.7 x 114.7, centre (206.7, 448), colour `icon`, no text.
 - Position rows: not seen in these screenshots (use the History row as the model).
 
 ## History row (Riwayat)
 - Pitch 57, inset 20. Line one: symbol (19, 700, condensed, white) then "buy 0.02" (same size, `up` or `down` by side). Profit at the right (18, 700, condensed, `up` or `down` by sign).
 - Line two: open → close prices left, date and time right, 14, `text-muted`.
-- Segmented control in the nav: glass pill about 47 high between two circle buttons: Posisi (selected, capsule `pill-active`), Order, Persetujuan.
-- Totals at the bottom: Deposito, keuntungan, Swap, Komisi, Saldo. Label left, value right, 17, white, pitch 23.3.
+- Segmented control in the nav: pill 262 wide from x 76 to 338, 48 high, centre y 66, 12 from each circle button, 1 px rim `#313131`, fill `pill`. Three equal segments of 87.3. Selected capsule is the segment inset 4 on every side (79.3 x 40, fill `pill-active`). Labels 15 px, white, cut with an ellipsis when too long ("Persetuju…"). Posisi, Order, Persetujuan.
+- Totals at the bottom: Deposito, keuntungan, Swap, Komisi, Saldo. Label left, value right, 17, white, pitch 23.3, inset 20. Scrolled to the end, the last baseline is at y 794.3 (about 19 above the tab pill).
 
 ## Settings card and row
 - Card: 20 from each side, 20 between cards, radius 21, fill `surface`.

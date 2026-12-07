@@ -32,8 +32,8 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | F04-E1 | Margin level under stop-out closes the worst position, reason `so` | auto | pass |
 | P1 | Open position survives a reload | auto | pass |
 | P2 | Position opened just before the page goes away is not lost | auto | pass after fix (B-001) |
-| A1 | Every visible button on every tab has an accessible name | auto | known bug B-002 (marked todo) |
-| L1 | Nav circle buttons 42 px, inset 20, 13 apart, centre y 66 | auto (`e2e/layout.test.cjs`) | pass |
+| A1 | Every visible button on every tab has an accessible name | auto | pass after fix (B-002) |
+| L1 | Nav circle buttons 44 px with a 1 px rim, inset 20, 12 apart, centre y 66, fill #181818 | auto (`e2e/layout.test.cjs`) | pass |
 | L2 | Tab bar pill 21 px margins, 62 high, 21 above the bottom, flat fill, active colour | auto | pass |
 | L3 | Quotes: bid and ask edges 287 / 401, row pitch 68, digits 19 / 30 / 19, muted text, up and down colours | auto | pass |
 | L4 | Chart: pane and one-click bar at y 89, bar 41 high, blocks 124, TF label 18 px at x 14, bar fill colours | auto | pass |
@@ -41,6 +41,9 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L6 | History: row pitch 57, inset 20, symbol 19, profit 18, second line 14 px muted | auto | pass |
 | L7 | Settings: first card below the title (B-003), margins 20, gap 20, rows 48 / 54, tile 29 at x 40, text at x 84, header chevron | auto | pass after fix (B-003) |
 | L8 | Saved chart colours: old defaults move to the new ones, own colours stay | auto | pass |
+| L9 | History nav: pill 262 wide from x 76, 48 high, centre y 66, capsules 79 x 40, labels 15 px, 12 px from the circles | auto | pass |
+| L10 | History summary: rows 23.3 apart, inset 20, last row 96 above the bottom edge when scrolled down | auto | pass |
+| L11 | Trade empty state: icon art 122 x 115, centred at x 207, y 448 | auto | pass |
 
 ## Not automated, to do by hand on a real iPhone
 
