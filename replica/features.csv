@@ -5,30 +5,30 @@ Harga dengan digit besar dan superscript,quotes,must,yes,yes,"ukuran 19 / 30 / 1
 Warna harga biru naik merah turun per tick,quotes,must,yes,yes,"biru #3b82f6 naik, merah #dd533f turun (L3)"
 Baris menampilkan waktu tick dan spread,quotes,should,yes,yes,"ada, 14 px #bbbbbb (L3)"
 Low dan High harian di bawah harga,quotes,should,yes,yes,"ada, L: dan H: #bbbbbb (L3)"
-Field pencarian simbol rounded abu-abu,quotes,should,yes,no,belum diaudit
+Field pencarian simbol rounded abu-abu,quotes,should,yes,no,"app satu simbol: halaman Simbol hanya berisi XAUUSD, tanpa kolom cari"
 Ikon pensil edit daftar,quotes,could,yes,yes,"tombol bulat 42 px kanan atas, inset 20, jarak 13 (L1)"
 Chart candlestick live,chart,must,yes,yes,view v-chart ada
 Top bar chart (TF crosshair indikator objek),chart,must,yes,yes,"label TF 18 px di x 14, ikon dicocokkan sekitar 3 px dengan ref-02 dan ref-03 (L4)"
 Bar one-click SELL dan BUY dengan stepper volume,chart,must,yes,yes,tombol SELL BUY dan +0.01 +0.1 +0.5 ada di kode
 Warna bar SELL/BUY mengikuti arah harga,chart,should,yes,yes,"biru #3b82f6 naik, merah #dd533f turun, tinggi 41, blok 124 (L4)"
-Garis order putus-putus dengan label BUY/SELL N,chart,must,yes,no,belum diaudit
+Garis order putus-putus dengan label BUY/SELL N,chart,must,yes,yes,"garis putus-putus biru dengan label ""BUY 0.01, +0.02 USD"" dan tag harga. Belum dibandingkan piksel dengan acuan (tidak ada posisi di screenshot)"
 Current price tag teal dengan garis titik-titik,chart,should,yes,yes,"#51a399, dibanding ref-03"
-Sub-window indikator MACD,chart,should,yes,no,belum diaudit
+Sub-window indikator MACD,chart,should,yes,yes,"jendela terpisah di bawah grafik: histogram, garis sinyal, label MACD(12,26,9). Tes C4"
 Crosshair dengan tahan lama,chart,should,yes,yes,commit 7c39717
 Penggaris dua jari,chart,could,yes,yes,commit 7c39717
 Grid chart tipis dan terang,chart,should,yes,yes,"garis harga tiap 40 px, garis waktu tiap 48 px, sumbu 60 px lebar, label #d9d9d9 12 px (ref-02 dan ref-03)"
-Sembilan timeframe M1 sampai MN,chart,must,yes,partial,M1 sampai H1 ada di kode. Sisanya belum diaudit
-Tiga tipe chart (bar candle garis),chart,should,yes,no,belum diaudit
-Zoom dan geser chart,chart,must,yes,no,belum diaudit
+Sembilan timeframe M1 sampai MN,chart,must,yes,yes,"M1, M5, M15, M30, H1, H4, D1, W1, MN bisa dipilih tanpa error. Tes C1"
+Tiga tipe chart (bar candle garis),chart,should,yes,yes,"Chart Bar, Candlesticks, Chart Garis, ditambah Heikin Ashi. Tes C3"
+Zoom dan geser chart,chart,must,yes,yes,"roda dan cubit 1.5 sampai 40 px per candle, geser kiri kanan. Tes C2 (roda dan seret). Cubit dua jari belum dicoba di layar sentuh"
 Judul saldo biru di Trade,trade,must,yes,yes,commit d042cf8 (DemiBold)
 Tabel Balance Equity Margin Free Margin Margin Level,trade,must,yes,yes,"baris 17 px, jarak 23.3, inset 20 (L5)"
 Daftar posisi dengan harga open → sekarang dan profit,trade,must,yes,yes,ada. Belum dibandingkan dengan ref karena screenshot Trade tidak punya posisi
 Format angka dengan spasi ribuan,trade,should,yes,yes,10 000.00 terlihat di Trade dan Riwayat
-Order ticket (Instant Execution SL TP Deviation),order,must,yes,no,belum diaudit
-Stepper volume -5 -1 +1 +5,order,should,yes,no,belum diaudit
-Banner oranye hasil atau tutup posisi,order,should,yes,no,belum diaudit
-Keypad numerik untuk input,order,could,yes,no,belum diaudit
-Pending orders,order,should,yes,no,belum diaudit
+Order ticket (Instant Execution SL TP Deviation),order,must,yes,partial,"lembar order: volume, SL, TP, enam jenis order, kebijakan pengisian, komentar. Tes F01. Kolom Deviasi tidak ada (eksekusi pasar di simulator)"
+Stepper volume -5 -1 +1 +5,order,should,yes,partial,"stepper naik turun satu langkah (0.01) di bar satu klik dan lembar order, plus slider. Tombol -5 -1 +1 +5 tidak ada"
+Banner oranye hasil atau tutup posisi,order,should,yes,partial,"kotak hasil ""Selesai"" muncul sebentar setelah transaksi. Warna dan teks belum dicocokkan (tidak ada di screenshot)"
+Keypad numerik untuk input,order,could,yes,partial,field memakai inputmode=decimal sehingga iOS memunculkan keypad angka. Bukan keypad kustom
+Pending orders,order,should,yes,yes,"Buy Limit, Sell Limit, Buy Stop, Sell Stop, Buy Stop Limit, Sell Stop Limit. Tes F01-N1 dan F04-H3"
 Riwayat trading,history,must,yes,yes,"baris 57 px, simbol 19, profit 18, baris kedua 14 px #bbbbbb (L6)"
 Ikon gerigi Pengaturan,settings,should,yes,yes,commit 32c9bc5
 Layar Pengaturan,settings,must,yes,yes,"kartu akun dan empat baris pertama jadi satu kartu, margin 20, baris 48 dan 54 (L7). Teks baris ditulis sendiri"
@@ -37,9 +37,9 @@ Animasi buka dan tutup sheet,animation,must,yes,partial,ada transition 0.28 s sa
 Flash warna saat harga berubah,animation,should,yes,no,butuh screen recording asli
 Animasi candle terakhir,animation,could,yes,no,butuh screen recording asli
 Toast dan banner status,feedback,should,yes,yes,elemen toast ada di kode
-Depth of Market,advanced,could,yes,no,belum terlihat di listing
-Indikator teknikal (30),advanced,could,yes,no,belum terlihat di listing
-Objek analitis (24),advanced,could,yes,no,belum terlihat di listing
+Depth of Market,advanced,could,yes,no,tidak dibangun
+Indikator teknikal (30),advanced,could,yes,yes,"31 indikator: 8 tren, 13 oscillator, 4 volume, 6 Bill Williams. Semua bisa ditambah dengan setelan bawaan. Tes C4"
+Objek analitis (24),advanced,could,yes,yes,25 jenis objek dalam kelompok. Tes C5 memeriksa daftar dan alat gambar. Menggambar tiap jenis belum dites satu per satu
 Feed berita MQL5,news,could,yes,skip,konten berlisensi MetaQuotes
 Chat dan komunitas MQL5,community,could,yes,skip,jaringan dan akun milik MetaQuotes
 Login MQL5 Facebook Apple,community,could,yes,skip,butuh akun MQL5 dan layanan pihak ketiga

@@ -21,6 +21,7 @@ Semua angka di bawah dicek ulang oleh `e2e/layout.test.cjs` (kasus L1 sampai L11
 - History: pil segmen 262 px dari x 76, tinggi 48, titik tengah y 66, jarak 12 dari lingkaran, tepi 1 px, tiga segmen sama lebar, kapsul 79.3 x 40, huruf 15 px. Ringkasan bawah: jarak baris 23.3, inset 20, baris terakhir 96 px di atas tepi bawah saat digulir ke akhir (kelas `hist` pada `main`).
 - Trade kosong: ikon 165 px dengan geseran supaya gambar 122 x 115 berpusat di (207, 448).
 - Tombol geser di baris posisi sekarang punya nama untuk pembaca layar: "Menu posisi", "Ubah posisi", "Kelola posisi" (B-002).
+- Persiapan publish: ikon baru buatan sendiri (koin emas "Au"; ikon lama terlalu mirip ikon aplikasi asli), `og.png`, meta description dan tag Open Graph, teks Privasi dan Peringatan di halaman Tentang, tiga komentar kode yang menyebut nama aplikasi asli ditulis ulang. Hasil di `replica/deploy.md`.
 - Tab bar: pil 21 px dari tepi, tinggi 62, tepi 1 px `#313131`, isi rata `#181818`, kapsul aktif `#3a3a3a`. Tanpa blur dan tanpa bayangan.
 - Pengaturan: satu kartu untuk header akun dan empat baris pertama, header punya chevron, pemisah 1 px `#37373a` mulai dari teks.
 
@@ -33,4 +34,4 @@ Semua angka di bawah dicek ulang oleh `e2e/layout.test.cjs` (kasus L1 sampai L11
 - Huruf: perlu screenshot clone dari iPhone yang sama untuk dibandingkan berdampingan.
 - Animasi: perlu rekaman layar MT5 asli.
 - Lembar order, tab Order dan Persetujuan, mode edit Quotes, baris posisi di Trade: tidak ada di screenshot.
-- Skor paritas di `features.csv` ikut naik dari 37.1 ke 63.0. Fitur order dan chart yang berstatus `no` sebenarnya sudah ada dan lolos tes perilaku, tapi belum dibandingkan dengan acuan karena tidak ada screenshotnya.
+- Skor paritas di `features.csv`: 37.1 sebelum build, 63.0 setelah bagian tampilan, 83.3 setelah audit (13 baris yang berstatus `no` atau `partial` ternyata sudah ada dan kini dijaga tes C1 sampai C5, F01 dan F04). Must-have 15 dari 19. Sisanya: dua animasi (butuh rekaman layar), huruf condensed (butuh iPhone), kolom Deviasi di order ticket.

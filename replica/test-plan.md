@@ -44,6 +44,11 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L9 | History nav: pill 262 wide from x 76, 48 high, centre y 66, capsules 79 x 40, labels 15 px, 12 px from the circles | auto | pass |
 | L10 | History summary: rows 23.3 apart, inset 20, last row 96 above the bottom edge when scrolled down | auto | pass |
 | L11 | Trade empty state: icon art 122 x 115, centred at x 207, y 448 | auto | pass |
+| C1 | All nine timeframes M1 to MN can be picked, the label follows (`e2e/chart.test.cjs`) | auto | pass |
+| C2 | Wheel zoom stays between 1.5 and 40 px per candle, a drag pans the chart | auto | pass |
+| C3 | The four chart styles (bar, candles, line, Heikin Ashi) can be chosen, the chart keeps drawing | auto | pass |
+| C4 | All 31 indicators (8 trend, 13 oscillator, 4 volume, 6 Bill Williams) can be added with default settings | auto | pass |
+| C5 | Object picker lists at least 24 drawing tools, a tool arms the chart | auto | pass |
 
 ## Not automated, to do by hand on a real iPhone
 

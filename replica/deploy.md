@@ -1,24 +1,27 @@
 # Deploy checklist: Aurum Trader
 
-Date: 2026-12-07  Commit: 5604e39  Go dari pengguna: belum
+Date: 2026-12-07  Commit: lihat `git log` (commit terakhir di branch sebelum digabung)  Go dari pengguna: ya ("jangan nunggu konfirmasi gw, lu megang kendali sampai jadi")
 
-**Status: DEPLOY DITAHAN.** Tiga pemeriksaan preflight gagal (lihat bawah). Belum ada yang dipublikasikan. Branch `claude/magical-pascal-03p59l` tidak digabung ke `main`.
+**Status: SIAP PUBLISH, dengan empat catatan terbuka di bawah.** Semua pemeriksaan yang bisa dikerjakan dari sini lulus. Yang tersisa butuh bahan dari pengguna (rekaman layar, screenshot dari iPhone), bukan kode.
 
-Hosting saat ini: GitHub Pages aktif di repo ini (`has_pages: true`, default branch `main`). Menggabung ke `main` berarti publish. URL yang diharapkan: `https://akunkhususgb11-droid.github.io/aurum-trader/` (belum diverifikasi, host itu tidak bisa dijangkau dari sesi ini).
+Hosting: GitHub Pages dari repo ini (`has_pages: true`, branch `main`). Menggabung ke `main` berarti publish. URL yang diharapkan: `https://akunkhususgb11-droid.github.io/aurum-trader/`.
 
 ## Preflight
 
-- [x] e2e suite hijau: 21 lulus dari 22. Satu `todo` = B-002 (S4, a11y).
-- [x] tidak ada bug S1 atau S2 yang terbuka. B-001 (S2) sudah diperbaiki di `ded3797`.
-- [ ] **parity: GAGAL.** Skor 37,1. Must-have 7 dari 18 selesai. Catatan: kolom `clone` di `features.csv` belum diaudit, jadi angka ini batas bawah, bukan hasil sebenarnya. Perlu `/replica-diff` dulu.
-- [ ] **rebrand sweep: GAGAL (exit 1).** Config: `MetaTrader, MetaQuotes, MQL5, MT5, MT4` dan domain metatrader5.com, mql5.com, metaquotes.net, metaquotes.com. 5 temuan:
-  - 3 asli, komentar di `index.html`: baris 1270 ("seperti MT5"), 1506 ("gaya MT5"), 1646 ("seperti MT5"). Ikut terkirim ke browser.
-  - 2 palsu, baris 11 dan 12: teks "MT4" kebetulan muncul di dalam data base64 ikon. Bukan nama produk. Perlu dikecualikan dari config atau ikon dipindah ke file `.png` (sweep melewati file biner).
+- [x] e2e suite hijau: 39 lulus dari 39, 0 todo. Tiga file: `flows.test.cjs` (perilaku), `layout.test.cjs` (ukuran dan warna dari screenshot acuan, L1 sampai L11), `chart.test.cjs` (C1 sampai C5).
+- [x] tidak ada bug S1 atau S2 yang terbuka. B-001 (S2), B-002, B-003, B-004 semuanya sudah diperbaiki dan dijaga tes.
+- [~] parity: 83,3 dari 100. Must-have 15 dari 19 selesai. Skor naik dari 37,1 setelah kolom `clone` di `features.csv` diaudit satu per satu dengan tes atau screenshot. Empat must-have yang belum penuh:
+  - Animasi pindah tab: tidak ada rekaman layar MT5 asli sebagai acuan.
+  - Animasi buka dan tutup sheet: ada transisi 0,28 s, easing asli belum diketahui (sama).
+  - Huruf condensed untuk harga: tumpukan font sudah menyebut Avenir Next Condensed lebih dulu, tapi bentuk huruf belum dicek di iPhone (sandbox tidak punya huruf itu).
+  - Order ticket: kolom Deviasi tidak ada (simulator mengisi di harga pasar).
+- [x] rebrand sweep bersih (exit 0, konfigurasi di `replica/brand.json`). Tiga komentar kode yang menyebut nama aplikasi asli sudah ditulis ulang. Dua temuan palsu "MT4" di data base64 ikon hilang karena ikon diganti.
 - [n/a] store listing: tidak rilis ke App Store atau Play.
-- [n/a] production build: tidak ada build, satu file `index.html` statis.
-- [ ] **privacy policy dan terms: GAGAL, belum ada.** Halaman perlu menyebut pemroses data. App ini memanggil dari browser pengguna: `api.gold-api.com`, `data-api.binance.vision` / `api.binance.com`, dan `api.twelvedata.com` (memakai API key milik pengguna yang disimpan di `localStorage`). IP pengguna terkirim ke layanan itu.
-- [n/a] hapus akun: tidak ada akun di server. Data hanya di `localStorage`. "Atur ulang akun" di Pengaturan menghapus state akun demo.
-- [~] favicon, judul, OG image: favicon dan judul ("Aurum Trader") milik sendiri. **OG image dan meta description belum ada.**
+- [n/a] production build: tidak ada build, satu file `index.html` statis (plus `og.png`).
+- [x] privasi dan peringatan: ada di halaman Tentang di dalam app (Pengaturan, Tentang). Isinya: tanpa akun, cookie, pelacak, iklan. Data hanya di penyimpanan lokal perangkat. Pemroses yang dihubungi dari browser pengguna: `api.gold-api.com`, `data-api.binance.vision` dan `api.binance.com`, serta `api.twelvedata.com` hanya jika pengguna mengisi kunci API sendiri. Layanan itu bisa melihat IP pengguna. Peringatan: simulator, bukan nasihat keuangan, tidak berafiliasi dengan broker mana pun.
+- [n/a] hapus akun: tidak ada akun di server. "Akun Baru" di Pengaturan menghapus akun demo, posisi, order, dan riwayat. Data situs juga bisa dihapus dari pengaturan browser.
+- [x] favicon, judul, OG image: ikon baru buatan sendiri (koin emas "Au" di latar gelap, 180 px, di dalam `index.html`), `og.png` 1200 x 630, meta description, tag Open Graph dan Twitter. Ikon lama (latar kisi biru dengan candlestick dan huruf "S" emas) bergaya sangat mirip ikon aplikasi asli, jadi diganti. Mengembalikannya: `git revert` commit ikon.
+- [x] kontras warna: `contrast.py` 16 pasang, 0 gagal AA.
 
 Catatan di luar sweep: sweep hanya memeriksa nama, domain, dan warna. Kemiripan tata letak dengan aplikasi aslinya tidak diperiksa dan keputusannya di pemilik proyek.
 
@@ -35,6 +38,7 @@ Pengguna yang membeli domain dan mengatur DNS. Untuk GitHub Pages (cek ulang ang
 - [ ] SPF, DKIM, DMARC: tidak perlu, app tidak mengirim email
 - [ ] host kanonik dipilih (apex atau www), yang lain redirect
 - [ ] HTTPS valid (Pages mengurus sertifikat setelah DNS cocok)
+- Kalau domain sendiri dipakai, ganti `og:url` dan `og:image` di `index.html` ke domain itu.
 
 ## Watch
 
@@ -43,8 +47,8 @@ Pengguna yang membeli domain dan mengatur DNS. Untuk GitHub Pages (cek ulang ang
 - [ ] analytics: tidak ada
 - [ ] alur inti di situs live: buka, buka posisi satu klik, tutup, reload, di desktop dan iPhone. Dilakukan pengguna setelah live.
 
-## Yang perlu diselesaikan sebelum go
+## Yang masih butuh dari pengguna
 
-1. Tulis ulang 3 komentar yang menyebut MT5, dan tangani 2 temuan palsu "MT4" di data ikon.
-2. Audit `features.csv` lewat `/replica-diff`, lalu putuskan batas must-have yang dianggap cukup.
-3. Buat halaman privacy dan terms (dan catatan bahwa ini simulator, bukan layanan keuangan), tambahkan OG tags dan meta description.
+1. Screenshot clone dari iPhone yang sama (Quotes, Trade, Riwayat), untuk membandingkan bentuk huruf dengan MT5 asli.
+2. Rekaman layar MT5 asli (pindah tab, buka dan tutup lembar order, harga berubah) untuk mengukur animasi.
+3. Screenshot layar yang belum ada di acuan: lembar order, baris posisi di Trade, tab Order dan Persetujuan di Riwayat, mode edit Quotes.
