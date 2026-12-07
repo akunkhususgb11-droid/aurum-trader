@@ -230,6 +230,7 @@ main.chart{overflow:hidden;padding-bottom:0}
 .tools{display:flex;justify-content:space-around;margin:4px 16px 16px}
 .tools button{width:48px;height:48px;display:flex;align-items:center;justify-content:center;color:var(--blue);border-radius:12px}
 .tools button.on{background:#1c2a40}
+.ig{padding-top:34px}.ig .grp{margin:0 20px 0;border-radius:22px}.ig .grp+.grp{margin-top:18px}.ig .srow{min-height:52px;padding:6px 14px 6px 22px}.ig #iAdd .tx{font-weight:600;color:#1a7af8!important}.ig #iAdd svg{width:24px;height:24px;stroke-width:2}.ig .note{padding:7px 40px 14px;font-size:14.5px;color:#8e8e93}
 .og .objbtns{margin:11px 20px 12.2px;gap:9.6px}.og .objbtns span{flex:0 1 auto;max-width:112px;text-align:left}.og .objbtns button{min-height:48px;border-radius:9px;font-size:16px}
 .og .grp{margin:0 20px 5px;border-radius:21px}.og .grp.ol{margin-bottom:0}
 .og .srow{position:relative;min-height:47.75px;padding:6px 16px 6px 20px;gap:14px}.og .srow+.srow{border-top:0}.og .srow:not(:first-child)::before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:1px solid #323232}
@@ -1989,9 +1990,9 @@ function indPage() {
   const ls = ILIST(), main = ls.filter(x => IDEF[x.t].win === 'main'), subs = ls.filter(x => IDEF[x.t].win === 'sub');
   const plus = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
   const row = x => `<button class="srow" data-e="${S.ilist.indexOf(x)}"><span class="tx">${IDEF[x.t].n}<small>${iLabel(x)}</small></span><span class="chev">›</span></button>`;
-  openPage('Indikator', `<div class="grp"><button class="srow" id="iAdd"><span class="tx" style="color:var(--blue)">Jendela utama</span><span style="color:var(--blue)">${plus}</span></button>${main.map(row).join('')}</div>
+  openPage('Indikator', `<div class="ig"><div class="grp"><button class="srow" id="iAdd"><span class="tx" style="color:var(--blue)">Jendela utama</span><span style="color:var(--blue)">${plus}</span></button>${main.map(row).join('')}</div>
     ${subs.map((x, i) => `<div class="grp"><div class="srow" style="min-height:40px"><span class="tx" style="color:var(--blue)">Jendela indikator ${i + 1}</span></div>${row(x)}</div>`).join('')}
-    <div class="note">Untuk menambah indikator, ketuk judul jendela</div>`);
+    <div class="note">Untuk menambah indikator, ketuk judul jendela</div></div>`);
   $('iAdd').onclick = addIndPage;
   $('pB').querySelectorAll('[data-e]').forEach(b => b.onclick = () => editIndPage(S.ilist[+b.dataset.e].t, +b.dataset.e));
 }
