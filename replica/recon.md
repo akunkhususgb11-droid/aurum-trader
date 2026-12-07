@@ -12,7 +12,7 @@ Date: 2026-12-07
 | 1 | App Store listing (data lookup publik) | https://apps.apple.com/id/app/metatrader-5/id413251709?l=id | v5.0.6300, 2026-11-19, rating 4.84 dari 39.827. Deskripsi lengkap dibaca. Release notes cuma "Bug fixes and performance improvements". |
 | 2 | App Store screenshots (6 iPhone) | listing di atas | disimpan di `replica/screens/s01..s06`. Hanya referensi, tidak masuk clone. iPad (4) tidak diambil. |
 | 3 | Help center MetaQuotes | belum dibaca | host belum diizinkan di environment. Sumber terbaik untuk layar History dan Settings. |
-| 4 | Screen recording / screenshot dari HP pengguna | belum ada | satu-satunya sumber untuk font aktual dan animasi. |
+| 4 | Screenshot MT5 asli dari iPhone 11 Pro Max pengguna (tema gelap, versi sekarang) | `replica/screens/ref-01..07.png` (tidak di-commit) | 7 gambar: Quotes, Chart (3 kondisi), Trade kosong, Riwayat, Pengaturan. Sumber utama ukuran dan warna. Screen recording untuk animasi masih belum ada. |
 
 ## Core loop
 
@@ -155,3 +155,9 @@ Screens 12 (6 terlihat), flows 5, entities 7. Hard parts: animasi dan timing yan
 2. Screenshot S07 History dan S08 Settings, serta layar yang belum terlihat.
 3. Font: konfirmasi dengan zoom screenshot HP asli.
 4. Izin host help center MetaQuotes jika mau dibaca.
+
+## Pembaruan: referensi iPhone 11 Pro Max
+
+Screenshot dari UI MT5 sekarang menggantikan screenshot listing (UI lama, tema terang) sebagai acuan. Layar yang sudah terlihat: S01 Quotes, S02 Chart (skala otomatis, zoom out, dengan bilah SELL/BUY), S03 Trade (kosong), S07 Riwayat (tab Posisi), S08 Pengaturan. Belum terlihat: baris posisi di Trade, order sheet, tab Order dan Persetujuan, mode ubah Quotes.
+Hasil ukur ada di `replica/design/tokens.json`, spesifikasi di `replica/design/components.md`, dan selisih terhadap Aurum Trader di `replica/design/delta.md`.
+Screenshot memuat data akun milik pengguna, jadi hanya disimpan di folder yang di-ignore.

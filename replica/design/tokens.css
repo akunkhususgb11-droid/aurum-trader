@@ -1,0 +1,53 @@
+/* Generated from tokens.json. Dark theme, measured from MT5 iOS on iPhone 11 Pro Max. */
+:root {
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --pill: #181818;
+  --pill-active: #393939;
+  --border: #333333;
+  --separator: #37373a;
+  --grid: #373c4c;
+  --text: #ffffff;
+  --text-muted: #bbbbbb;
+  --text-axis: #d9d9d9;
+  --icon: #f3f3f3;
+  --chevron: #59595d;
+  --tab-active: #52abf8;
+  --up: #3b82f6;
+  --down: #dd533f;
+  --candle-up: #51a399;
+  --candle-down: #dd5e56;
+  --price-tag: #51a399;
+  --on-fill: #ffffff;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --font-numeric: "Avenir Next Condensed", "AvenirNextCondensed-DemiBold", "Roboto Condensed", "Arial Narrow", sans-serif;
+
+  --fs-price-big: 30px;
+  --fs-price-small: 19px;
+  --fs-symbol: 18px;
+  --fs-history-symbol: 19px;
+  --fs-history-profit: 18px;
+  --fs-trade-title: 23px;
+  --fs-label: 17px;
+  --fs-meta: 14px;
+  --fs-tab: 10px;
+  --fs-axis: 12px;
+
+  --nav-inset: 20px;
+  --nav-circle: 42px;
+  --tab-margin-x: 28px;
+  --tab-height: 61px;
+  --tab-bottom-gap: 21px;
+  --row-quotes: 68px;
+  --row-history: 57px;
+  --card-margin-x: 20px;
+  --card-gap: 20px;
+  --radius-card: 21px;
+  --radius-tile: 7px;
+
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-sheet: 280ms;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
