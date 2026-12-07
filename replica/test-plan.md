@@ -12,6 +12,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | --- | --- | --- | --- |
 | N1 | App boots on Quotes with five tabs, no errors | auto | pass |
 | N2 | Each tab shows its own screen | auto | pass |
+| N3 | Account page opens from Pengaturan without errors | auto | pass after fix (B-004) |
 | F01-H1 | Order sheet (Trade tab, "Order baru"): Buy opens one position, sheet closes | auto | pass |
 | F01-E1 | Double tap on Buy opens only one position | auto | pass |
 | F01-E2 | Volume 100 lots shows "Dana tidak cukup", no position | auto | pass |
@@ -32,6 +33,14 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | P1 | Open position survives a reload | auto | pass |
 | P2 | Position opened just before the page goes away is not lost | auto | pass after fix (B-001) |
 | A1 | Every visible button on every tab has an accessible name | auto | known bug B-002 (marked todo) |
+| L1 | Nav circle buttons 42 px, inset 20, 13 apart, centre y 66 | auto (`e2e/layout.test.cjs`) | pass |
+| L2 | Tab bar pill 21 px margins, 62 high, 21 above the bottom, flat fill, active colour | auto | pass |
+| L3 | Quotes: bid and ask edges 287 / 401, row pitch 68, digits 19 / 30 / 19, muted text, up and down colours | auto | pass |
+| L4 | Chart: pane and one-click bar at y 89, bar 41 high, blocks 124, TF label 18 px at x 14, bar fill colours | auto | pass |
+| L5 | Trade: summary inset 20, pitch 23.3, title 23 px | auto | pass |
+| L6 | History: row pitch 57, inset 20, symbol 19, profit 18, second line 14 px muted | auto | pass |
+| L7 | Settings: first card below the title (B-003), margins 20, gap 20, rows 48 / 54, tile 29 at x 40, text at x 84, header chevron | auto | pass after fix (B-003) |
+| L8 | Saved chart colours: old defaults move to the new ones, own colours stay | auto | pass |
 
 ## Not automated, to do by hand on a real iPhone
 

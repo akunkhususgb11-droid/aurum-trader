@@ -36,6 +36,13 @@ test('N2 each tab shows its own screen', () => withApp(async ({ page }) => {
   await page.getByRole('button', { name: /^BUY/ }).waitFor();
 }));
 
+test('N3 the account page opens from Pengaturan without errors', () => withApp(async ({ page }) => {
+  await tab(page, 'Pengaturan');
+  await page.locator('#sAcc').click();
+  await page.getByRole('button', { name: 'Deposit' }).waitFor();
+  await page.getByRole('button', { name: 'Tarik' }).waitFor();
+}));
+
 // ---------- F02: one-click trading from the chart ----------
 test('F02-H1 one-click BUY opens one buy position at the default volume', () => withApp(async ({ page }) => {
   await tab(page, 'Grafik');
