@@ -44,6 +44,18 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L9 | History nav: pill 262 wide from x 76, 48 high, centre y 66, capsules 79 x 40, labels 15 px, 12 px from the circles | auto | pass |
 | L10 | History summary: rows 23.3 apart, inset 20, last row 96 above the bottom edge when scrolled down | auto | pass |
 | L11 | Trade empty state: icon art 122 x 115, centred at x 207, y 448 | auto | pass |
+| L12 | Order sheet, market: glass panel from y 508.6, field y 612.5, Add-SL 42 high, Sell / Buy 43 high at y 803, tick strip to the bottom edge | auto | pass |
+| L13 | Order sheet, Buy Limit with T/P and S/L: Harga field, 32 px capsule control, 37 px T/P row, info line, 43 px blue button | auto | pass |
+| L14 | Collapsed draft bar: glass panel from y 811.5, 36 px pill at x 16, 35.5 px SL / TP circles, 21 px expand circle | auto | pass |
+| L15 | Bar and sheet morph: the sheet grows out of the bar over 400 ms ease-in-out, the pill row fades out, collapsing reverses it | auto | pass |
+| L16 | Position menu: 320 px glass panel centred in the safe area, radius 34, 8 pills 48 high 56 apart, grows from 1.2x over 360 ms, fades out over 220 ms | auto | pass |
+| L17 | Trade page: header 98.4 high, rows 46 / 45 / 40 / 40 / 45, buttons 41.4 high, close bar 41 high turning orange while waiting, then the done screen | auto | pass |
+| L18 | Swipe actions: row slides 176 px, three round buttons (dots, pencil, check) 49 px, 10.6 apart, 10 from the edge | auto | pass |
+| L19 | Bulk popover from the three dots: 378.5 px glass panel 24 px under the dots, arrow to the dots, red pills | auto | pass |
+| L20 | History preview: 8 px side margins, 201 px card, 8 px gap, 100 px menu, card top 4 above the pressed row but at most 552, 27 % dim without blur | auto | pass |
+| L21 | Settings: title floats over the list, content scrolled under it fades out (66 % black at the top, clear by y 126) | auto | pass |
+| L22 | Result panel after an order is sent: "Harap tunggu" first, then a panel from y 420.5 with 24 px close disc, Selesai pill and order text, leaves by itself | auto | pass |
+| Q1-Q9 | Quotes menus (250 x 166 list menu, shrink-out, 320 px symbol menu), symbol actions, Hapus persistence, table mode, edit mode, tab capsule and page timing (`e2e/quotes.test.cjs`) | auto | pass |
 | C1 | All nine timeframes M1 to MN can be picked, the label follows (`e2e/chart.test.cjs`) | auto | pass |
 | C2 | Wheel zoom stays between 1.5 and 40 px per candle, a drag pans the chart | auto | pass |
 | C3 | The four chart styles (bar, candles, line, Heikin Ashi) can be chosen, the chart keeps drawing | auto | pass |

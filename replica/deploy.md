@@ -8,11 +8,11 @@ Hosting: GitHub Pages dari repo ini (`has_pages: true`, branch `main`). Menggabu
 
 ## Preflight
 
-- [x] e2e suite hijau: 39 lulus dari 39, 0 todo. Tiga file: `flows.test.cjs` (perilaku), `layout.test.cjs` (ukuran dan warna dari screenshot acuan, L1 sampai L11), `chart.test.cjs` (C1 sampai C5).
+- [x] e2e suite hijau: 59 lulus dari 59, 0 todo. Empat file: `flows.test.cjs` (perilaku), `layout.test.cjs` (ukuran, warna dan waktu animasi dari screenshot dan rekaman layar acuan, L1 sampai L22), `quotes.test.cjs` (menu dan animasi Quotes, Q1 sampai Q9), `chart.test.cjs` (C1 sampai C5).
 - [x] tidak ada bug S1 atau S2 yang terbuka. B-001 (S2), B-002, B-003, B-004 semuanya sudah diperbaiki dan dijaga tes.
-- [~] parity: 83,3 dari 100. Must-have 15 dari 19 selesai. Skor naik dari 37,1 setelah kolom `clone` di `features.csv` diaudit satu per satu dengan tes atau screenshot. Empat must-have yang belum penuh:
-  - Animasi pindah tab: tidak ada rekaman layar MT5 asli sebagai acuan.
-  - Animasi buka dan tutup sheet: ada transisi 0,28 s, easing asli belum diketahui (sama).
+- [~] parity: 85,0 dari 100 (49 baris dihitung). Must-have 15 dari 19 selesai. Skor naik dari 37,1 setelah kolom `clone` di `features.csv` diaudit satu per satu dengan tes atau screenshot. Empat must-have yang belum penuh:
+  - Animasi pindah tab: sekarang diukur dari rekaman layar (kapsul 320 ms, layar memudar 220 ms), lihat `replica/motion.md`. Tinggal dicek oleh pemilik di iPhone.
+  - Animasi buka dan tutup sheet: morph lembar dan bar 400 ms diukur dari rekaman. Animasi papan ketik angka iOS tidak ditiru.
   - Huruf condensed untuk harga: tumpukan font sudah menyebut Avenir Next Condensed lebih dulu, tapi bentuk huruf belum dicek di iPhone (sandbox tidak punya huruf itu).
   - Order ticket: kolom Deviasi tidak ada (simulator mengisi di harga pasar).
 - [x] rebrand sweep bersih (exit 0, konfigurasi di `replica/brand.json`). Tiga komentar kode yang menyebut nama aplikasi asli sudah ditulis ulang. Dua temuan palsu "MT4" di data base64 ikon hilang karena ikon diganti.

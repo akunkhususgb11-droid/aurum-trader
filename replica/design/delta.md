@@ -36,6 +36,15 @@ Reference: `replica/screens/ref-01..07.png`. Aurum: `index.html` rendered at 414
 | 23 | Settings separator | full width, `#333333` | starts at text (x 84), `#37373a` | `.srow + .srow` |
 | 24 | Seen already matching | row pitch 68, flag size 30 at x 12 to 13, symbol 17.5, chart grid `#373c4c`, card fill `#1c1c1e`, card radius 22, bar height 40 and width 124 | | no change |
 
+## Putaran rekaman layar
+
+Ukuran dari rekaman layar (1 css px = 2.145 px video). Nilai lengkap ada di `replica/motion.md` dan di tes L12 sampai L22.
+
+- Kartu tekan lama Riwayat: margin 8, radius 9, tinggi 201, header 56 (hijau `#031e01` untuk untung, merah tua untuk rugi), badan `#19181b`, teks nilai `#d1d1d6`, kisi S/L T/P dua kolom 145.4 px dan 190 px. Menu di bawahnya 100 tinggi dengan jarak 8. Layar redup 27 % tanpa blur.
+- Panel hasil order: panel `#19181b` dari y 420.5 sampai bawah, radius atas 20, cakram tutup 24 px (`#353437`), pil Selesai 28 tinggi (`#1c2720`, teks `#4d895c`), teks 22 px dengan tinggi baris 28, biru `#0075ff`, merah `#de2e20`, hijau `#05ae24`.
+- Bar Selesai: pil `#40844c` lebar 107.7, lingkaran centang hanya garis tepi putih 2 px, cakram jurnal 34 px `#272727`.
+- Pengaturan: judul melayang, gradasi hitam 66 % di atas sampai y 51, 15 % di y 88, bening di y 126.
+
 ## Not covered here
 
 - Font face and weight: needs a clone screenshot from the same phone next to the reference. If Aurum already shows Avenir Next Condensed on the phone, the typeface matches and the gap is weight or size.

@@ -46,3 +46,11 @@ Login MQL5 Facebook Apple,community,could,yes,skip,butuh akun MQL5 dan layanan p
 Koneksi ke ratusan broker,trading,could,yes,skip,jaringan dan perjanjian broker. Aurum Trader memakai harga simulasi
 Push notification dari platform desktop,notifications,could,yes,skip,butuh server milik MetaQuotes
 Huruf condensed untuk harga simbol dan saldo,quotes,must,yes,partial,"tumpukan font menyebut Avenir Next Condensed lebih dulu. Belum dicek di iPhone, sandbox tidak punya huruf itu"
+"Menu tengah untuk posisi dan simbol (kaca, pil 48)",trade,should,yes,yes,"320 lebar, radius 34, animasi 1.2x ke 1 selama 360 ms (L16, Q3)"
+Halaman Trade penuh dan halaman ubah posisi,trade,should,yes,yes,"bar tutup jadi oranye saat menunggu, layar selesai (L17)"
+Swipe kiri baris posisi dengan tiga tombol bulat,trade,should,yes,yes,"176 px, titik tiga, pensil, centang (L18)"
+Popover Operasi massal dari titik tiga,trade,could,yes,yes,"panah menunjuk titik tiga (L19)"
+Kartu tekan lama di Riwayat dengan menu Grafik dan Trade,history,could,yes,yes,"pegas naik dari bawah, tutup tanpa animasi (L20)"
+Judul Pengaturan melayang dengan isi memudar di bawahnya,settings,could,yes,yes,"gradasi 66 % (L21)"
+Panel hasil setelah order dikirim,trading,should,yes,yes,"Harap tunggu lalu hasil, hilang sendiri 1.6 s (L22)"
+Papan ketik angka iOS di bawah lembar order,trading,could,yes,skip,"pengganti: papan ketik bawaan telepon"
