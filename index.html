@@ -353,7 +353,11 @@ try {
 } catch (e) {}
 if (!S.deals.length) S.deals.push({id: S.ticket++, t: Date.now(), type: 'balance', entry: '', vol: 0, price: 0, profit: S.balance, comment: 'Deposit awal'});
 let saveT = 0;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('aurum.v1', JSON.stringify(S)); } catch (e) {} }, 400); }
+function flush() { clearTimeout(saveT); try { localStorage.setItem('aurum.v1', JSON.stringify(S)); } catch (e) {} }
+function save() { clearTimeout(saveT); saveT = setTimeout(flush, 400); }
+// Tulis langsung saat halaman ditutup atau app pindah ke latar, supaya order terakhir tidak hilang.
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
 const tk = () => S.ticket++;
 
 // ===================== Pasar =====================
