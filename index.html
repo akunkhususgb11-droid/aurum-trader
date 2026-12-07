@@ -70,9 +70,30 @@ main.chart{overflow:hidden;padding-bottom:0}
 .qr+.qr{margin-top:0}#v-quotes .qr{padding:6px 13px 6px 12px;gap:0 4px;grid-template-columns:41px 1fr auto auto;min-height:64px}#v-quotes .qr.nologo{grid-template-columns:1fr auto auto}#v-quotes .qr > div:nth-child(2){min-width:0;overflow:hidden}#v-quotes .qr .ch,#v-quotes .qr .tm{overflow:hidden;text-overflow:ellipsis}#v-quotes .qr .sym{font-size:17.5px;font-weight:600;line-height:1.15}#v-quotes .qr .ch{font-size:13.5px}#v-quotes .qr .tm{font-size:14px;color:var(--muted)}#v-quotes .qr .px{min-width:110px}#v-quotes .price{font-size:19px}#v-quotes .qr .px .price b{font-size:30px;font-weight:600}#v-quotes .price sup{font-size:19px;font-weight:600;top:0}#v-quotes .qr .px small{font-size:13.5px}.spi{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin:0 3px 0 4px}.qr .px small{display:block;font-size:13px;color:var(--muted);margin-top:1px}
 .cond{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif}.price{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-size:22px;font-weight:600;white-space:nowrap;letter-spacing:0}.price b{font-size:34px;font-weight:700;letter-spacing:0;line-height:1}
 .bl{color:var(--pup)}.up{color:var(--pup)}.dn{color:var(--pdn)}.mut{color:var(--sub)}.wh{color:#fff}
-.qtable{width:100%;border-collapse:collapse;font-size:15px}
-.qtable th{color:var(--sub);font-weight:500;text-align:right;padding:8px 16px 6px;font-size:13px}.qtable th:first-child,.qtable td:first-child{text-align:left}
-.qtable td{padding:11px 16px;text-align:right;border-top:.5px solid #1c1c1e}
+.qtable{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:29.5px}
+.qtable th{height:34px;padding:0;font-size:15px;font-weight:400;color:#f3f3f3;text-align:right;white-space:nowrap}
+.qtable td{height:36px;padding:0;font-size:16px;text-align:right;white-space:nowrap}
+.qtable th:first-child,.qtable td:first-child{text-align:left;padding-left:9px}
+.qtable th:last-child,.qtable td:last-child{padding-right:12px}
+.qtable td:first-child b{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-size:16.5px;font-weight:700;color:#fff}
+/* quotes: edit mode */
+.qelist{padding-top:29px}
+.qe{display:flex;align-items:center;height:68px;padding:0 23px 0 21px;position:relative;background:#000}
+.qe .rad{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.6px #6c6c70;margin-right:17px;background:transparent}
+.qe .rad.on{background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.5 3.5 7.5-8'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:none}
+.qe .sym{flex:1;font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-size:19px;font-weight:700}
+.qe .grip{flex:none;width:22px;height:28px;touch-action:none;background:linear-gradient(#6c6c70 0 0) 0 7px/100% 1.6px no-repeat,linear-gradient(#6c6c70 0 0) 0 13.2px/100% 1.6px no-repeat,linear-gradient(#6c6c70 0 0) 0 19.4px/100% 1.6px no-repeat}
+.qe.drag{background:#1c1c1e;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.qbar{position:fixed;left:20px;right:20px;bottom:calc(var(--tbb) + var(--tbh) + 14px);z-index:9}.qbar button{display:block;width:100%;height:48px;border-radius:24px;background:#181818;box-shadow:inset 0 0 0 1px #313131;font-size:17px;color:#eb534d}
+/* search page */
+.spill{display:flex;align-items:center;flex:1;height:44px;margin:-1px 0;border-radius:22px;background:#181818;box-shadow:inset 0 0 0 1px #313131;padding:0 10px 0 16px}
+.spill i{display:flex;flex:none;width:22px;margin-right:12px}.spill i svg{width:22px;height:22px}
+.spill input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font-size:17px;caret-color:var(--blue)}.spill input::placeholder{color:#8e8e93}
+.spill button{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center}.spill button svg{width:20px;height:20px}
+.sfold,.sres{display:flex;align-items:center;width:100%;min-height:48px;padding:0 17px 0 22px;font-size:17px;text-align:left}
+.sfold svg{width:20px;height:20px;flex:none;margin-right:17px}.sfold .n{flex:1}.sfold .c{color:#8e8e93;margin-right:12px}.sfold .ch{width:10px;height:14px;color:#8e8e93;display:flex}.sfold .ch svg{width:10px;height:14px;margin:0}
+.sres{min-height:60px;padding-left:22px}.sres .tx{flex:1;min-width:0}.sres .tx b{display:block;font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-size:19px;font-weight:700}.sres .tx small{display:block;font-size:13px;color:#8e8e93;margin-top:1px}
+.sres .tg{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1.6px #6c6c70;color:#fff}.sres .tg svg{width:16px;height:16px}.sres .tg.on{background:var(--blue);box-shadow:none}
 .qfoot{padding:14px 16px;font-size:12.5px;color:var(--sub);line-height:1.45}
 /* menu pop */
 .cmn{position:fixed;inset:0;z-index:60;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:rgba(0,0,0,.48);display:flex;align-items:center;justify-content:center;animation:fd .15s}
@@ -320,7 +341,7 @@ body.barmode .tabbar{display:none}
 <script>
 {
 // ===================== Dasar =====================
-const SYM = {name: 'XAUUSD', desc: 'Gold vs US Dollar', digits: 2, point: 0.01, contract: 100, minVol: 0.01, maxVol: 100};
+const SYM = {name: 'XAUUSD', desc: 'Gold vs US Dollar', menuDesc: 'Gold Spot', digits: 2, point: 0.01, contract: 100, minVol: 0.01, maxVol: 100};
 const TF = {M1: 60, M5: 300, M15: 900, M30: 1800, H1: 3600, H4: 14400, D1: 86400, W1: 604800, MN: 2592000};
 const TFS = Object.keys(TF);
 const $ = id => document.getElementById(id);
@@ -789,6 +810,9 @@ const IC = {
   x: sv('<path d="M6 6l12 12M18 6 6 18"/>'),
   trash: sv('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>'),
   check: sv('<path d="m5 12 4.5 4.5L19 7"/>', 'stroke-width="2.4"'),
+  checks: sv('<path d="m3.5 7 1.8 1.8L9 5M13 7h7.5M4 14.5h5v5H4zM13 17h7.5"/>', 'stroke-width="1.8"'),
+  cols: sv('<path d="M4 6h3M4 12h3M4 18h3M10.5 6h3M10.5 12h3M10.5 18h3M17 6h3M17 12h3M17 18h3"/>', 'stroke-width="2.2"'),
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="#f5a524" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6.8A1.8 1.8 0 0 1 4.8 5h4.1l2.1 2.4h8.2A1.8 1.8 0 0 1 21 9.2v8A1.8 1.8 0 0 1 19.2 19H4.8A1.8 1.8 0 0 1 3 17.2z"/></svg>',
   table: sv('<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14"/>'),
   logo: sv('<path d="M9 6h11M9 12h11M9 18h11"/><rect x="3" y="4.5" width="3" height="3" rx=".6" fill="currentColor"/><rect x="3" y="10.5" width="3" height="3" rx=".6" fill="currentColor"/><rect x="3" y="16.5" width="3" height="3" rx=".6" fill="currentColor"/>'),
   std: sv('<path d="M5 8h14M5 12h14M5 16h14"/>'),
@@ -882,47 +906,109 @@ function fxStep() {
 }
 setInterval(fxStep, 500);
 const fxP = (v, d) => { const s = v.toFixed(d); return d % 2 ? `${s.slice(0, -3)}<b>${s.slice(-3, -1)}</b><sup>${s.slice(-1)}</sup>` : `${s.slice(0, -2)}<b>${s.slice(-2)}</b>`; };
+const FXD = {AUD: 'Australian Dollar', CAD: 'Canadian Dollar', CHF: 'Swiss Franc', DKK: 'Danish Krone', HKD: 'Hong Kong Dollar', HUF: 'Hungarian Forint', JPY: 'Japanese Yen', NOK: 'Norwegian Krone', NZD: 'New Zealand Dollar', PLN: 'Polish Zloty', SEK: 'Swedish Krona'};
+const fxDesc = n => `${FXD[n.slice(0, 3)]} vs ${FXD[n.slice(3, 6)]}`;
 function fxRow(f) {
   const ch = f.dO ? f.b - f.dO : 0, pc = f.dO ? ch / f.dO * 100 : 0, sp = Math.round((f.a - f.b) / f.pt);
   const tm = f.st ? f.ts : ftime(f.t - S.delay * 60000);
-  return `<button class="qr ${qLogo ? '' : 'nologo'}" data-fx="${f.n}">
+  return `<button class="qr ${qLogo ? '' : 'nologo'}" data-sym="${f.n}">
     ${qLogo ? flagIco(f.n) : ''}
     <div><div class="ch num">${f.dO ? `<span class="${pcls(ch)}">${pc.toFixed(2)}%</span> ${ch >= 0 ? '+' : ''}${Math.round(ch / f.pt)}` : '&nbsp;'}</div><div class="sym">${f.n}</div><div class="tm num">${tm}${SPI}${sp}</div></div>
     <div class="px"><span class="price num ${f.cb}">${fxP(f.b, f.d)}</span><small class="num">L: ${f.L.toFixed(f.d)}</small></div>
     <div class="px"><span class="price num ${f.ca}">${fxP(f.a, f.d)}</span><small class="num">H: ${f.H.toFixed(f.d)}</small></div>
   </button>`;
 }
+function goldRow() {
+  const ch = M.dO ? M.bid - M.dO : 0, pct = M.dO ? ch / M.dO * 100 : 0, cls = M.dir > 0 ? 'up' : M.dir < 0 ? 'dn' : 'wh', sprd = Math.round(S.spread / SYM.point);
+  return `<button class="qr ${qLogo ? '' : 'nologo'}" id="qRow" data-sym="${SYM.name}">
+    ${qLogo ? goldIco : ''}
+    <div><div class="ch num"><span class="${pcls(ch)}">${pct.toFixed(2)}%</span> ${ch >= 0 ? '+' : ''}${Math.round(ch / SYM.point)}</div><div class="sym">${SYM.name}</div><div class="tm num">${ftime(M.t)}${SPI}${sprd}</div></div>
+    <div class="px"><span class="price num ${cls}">${priceHTML(M.bid)}</span><small class="num">L: ${fp(M.dL)}</small></div>
+    <div class="px"><span class="price num ${cls}">${priceHTML(M.ask)}</span><small class="num">H: ${fp(M.dH)}</small></div>
+  </button>`;
+}
 let qMode = localStorage.getItem('aurum.qmode') || 'std', qLogo = localStorage.getItem('aurum.qlogo') !== '0';
+const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } };
+// Simbol yang disembunyikan, urutan baris, dan kolom mode Tabel. Disimpan di perangkat ini.
+let qHide = lsGet('aurum.qhide', []), qOrder = lsGet('aurum.qorder', []), qCols = lsGet('aurum.qcols', ['bid', 'ask', 'pct']), qEdit = false; const qSel = new Set();
+const saveQ = () => { localStorage.setItem('aurum.qhide', JSON.stringify(qHide)); localStorage.setItem('aurum.qorder', JSON.stringify(qOrder)); localStorage.setItem('aurum.qcols', JSON.stringify(qCols)); };
+const qAll = () => [...FX.map(f => f.n), SYM.name];
+const qNames = () => { const all = qAll(), o = qOrder.filter(n => all.includes(n)); all.forEach(n => { if (!o.includes(n)) o.push(n); }); return o; };
+const qShown = () => qNames().filter(n => !qHide.includes(n));
+const dcls = d => d > 0 ? 'up' : d < 0 ? 'dn' : 'wh';
+function symView(n) {
+  if (n === SYM.name) return {b: M.bid, a: M.ask, d: SYM.digits, L: M.dL, H: M.dH, pc: M.dO ? (M.bid - M.dO) / M.dO * 100 : 0, cb: dcls(M.dir), ca: dcls(M.dir), spr: Math.round(S.spread / SYM.point), tm: ftime(M.t)};
+  const f = FX.find(x => x.n === n);
+  return {b: f.b, a: f.a, d: f.d, L: f.L, H: f.H, pc: f.dO ? (f.b - f.dO) / f.dO * 100 : 0, cb: f.cb, ca: f.ca, spr: Math.round((f.a - f.b) / f.pt), tm: f.st ? f.ts : ftime(f.t - S.delay * 60000)};
+}
+const QCOLS = ['bid', 'ask', 'spr', 'lo', 'hi', 'pct', 'tm'];
+const QC = {
+  bid: ['Penawaran', v => `<td class="${v.cb}">${v.b.toFixed(v.d)}</td>`], ask: ['Permintaan', v => `<td class="${v.ca}">${v.a.toFixed(v.d)}</td>`],
+  spr: ['Spread', v => `<td>${v.spr}</td>`], lo: ['Terendah', v => `<td>${v.L.toFixed(v.d)}</td>`], hi: ['Tertinggi', v => `<td>${v.H.toFixed(v.d)}</td>`],
+  pct: ['% Hari', v => `<td class="${dcls(+v.pc.toFixed(2))}">${v.pc.toFixed(2)}%</td>`], tm: ['Waktu', v => `<td>${v.tm}</td>`]};
+function qTable() {
+  const cols = QCOLS.filter(c => qCols.includes(c)), w = cols.length === 3 ? [100, 96, 104] : cols.map(() => 300 / cols.length);
+  return `<table class="qtable num"><colgroup><col style="width:114px">${w.map(x => `<col style="width:${x}px">`).join('')}</colgroup><tr><th>Simbol</th>${cols.map(c => `<th>${QC[c][0]}</th>`).join('')}</tr>
+    ${qShown().map(n => { const v = symView(n); return `<tr data-sym="${n}"${n === SYM.name ? ' id="qRow"' : ''}><td><b>${n}</b></td>${cols.map(c => QC[c][1](v)).join('')}</tr>`; }).join('')}</table>`;
+}
+const qEditRow = n => `<div class="qe" data-sym="${n}"><button class="rad ${qSel.has(n) ? 'on' : ''}" aria-label="Pilih ${n}" aria-pressed="${qSel.has(n)}"></button><b class="sym">${n}</b><i class="grip" role="img" aria-label="Geser ${n}"></i></div>`;
+// Seret pegangan untuk mengubah urutan. Urutan disimpan saat jari diangkat.
+function qDrag(list) {
+  list.querySelectorAll('.grip').forEach(g => {
+    g.onclick = e => e.stopPropagation();
+    g.onpointerdown = e => {
+      e.preventDefault(); const row = g.closest('.qe'); row.classList.add('drag');
+      const mv = ev => { const ref = [...list.children].find(r => r !== row && ev.clientY < r.getBoundingClientRect().top + r.offsetHeight / 2);
+        if (ref) { if (row.nextElementSibling !== ref) list.insertBefore(row, ref); } else if (list.lastElementChild !== row) list.appendChild(row); };
+      // Pindah di DOM melepas pointer capture, jadi pantau lewat document.
+      const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); row.classList.remove('drag');
+        qOrder = [...[...list.children].map(r => r.dataset.sym), ...qHide]; saveQ(); };
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+    };
+  });
+}
 function renderQuotes() {
-  nav($('nav'), rb('nQl', 'list', 'Tampilan'), 'Quotes', rb('nQe', 'pencil', 'Ubah') + rb('nQs', 'search', 'Cari'));
-  const ch = M.dO ? M.bid - M.dO : 0, pct = M.dO ? ch / M.dO * 100 : 0, cls = M.dir > 0 ? 'up' : M.dir < 0 ? 'dn' : 'wh';
-  const sprd = Math.round(S.spread / SYM.point);
-  let h;
-  if (qMode === 'table') {
-    h = `<table class="qtable num"><tr><th>Simbol</th><th>Bid</th><th>Ask</th><th>Spread</th></tr>
-      ${FX.map(f => `<tr data-fx="${f.n}"><td><b>${f.n}</b></td><td class="${f.cb}">${f.b.toFixed(f.d)}</td><td class="${f.ca}">${f.a.toFixed(f.d)}</td><td>${Math.round((f.a - f.b) / f.pt)}</td></tr>`).join('')}<tr id="qRow"><td><b>${SYM.name}</b></td><td class="${cls}">${fp(M.bid)}</td><td class="${cls}">${fp(M.ask)}</td><td>${sprd}</td></tr></table>`;
-  } else {
-    h = FX.map(fxRow).join('') + `<button class="qr ${qLogo ? '' : 'nologo'}" id="qRow">
-      ${qLogo ? goldIco : ''}
-      <div><div class="ch num"><span class="${pcls(ch)}">${pct.toFixed(2)}%</span> ${ch >= 0 ? '+' : ''}${Math.round(ch / SYM.point)}</div><div class="sym">${SYM.name}</div><div class="tm num">${ftime(M.t)}${SPI}${sprd}</div></div>
-      <div class="px"><span class="price num ${cls}">${priceHTML(M.bid)}</span><small class="num">L: ${fp(M.dL)}</small></div>
-      <div class="px"><span class="price num ${cls}">${priceHTML(M.ask)}</span><small class="num">H: ${fp(M.dH)}</small></div>
-    </button>`;
+  const tbl = qMode === 'table' && !qEdit;
+  if (qEdit) nav($('nav'), rb('nQb', 'back', 'Selesai'), 'Quotes', rb('nQa', 'checks', 'Pilih semua') + rb('nQs', 'search', 'Cari'));
+  else nav($('nav'), rb('nQl', 'list', 'Tampilan'), 'Quotes', (tbl ? '' : rb('nQe', 'pencil', 'Ubah')) + rb('nQs', 'search', 'Cari'));
+  const names = qShown(); let h;
+  if (qEdit) h = `<div class="qelist">${names.map(qEditRow).join('')}</div>${qSel.size ? `<div class="qbar"><button id="qDel">Hapus ${qSel.size} simbol</button></div>` : ''}`;
+  else if (tbl) h = qTable();
+  else h = names.map(n => n === SYM.name ? goldRow() : fxRow(FX.find(f => f.n === n))).join('');
+  if (!qEdit) {
+    const st = STATUS();
+    h += `<div class="qfoot"><span style="color:${st[0]}">●</span> ${st[1]}. Candle terakhir: <b class="num">${lastShown ? ftime(lastShown).slice(0, 5) + '-' + ftime(lastShown + 60000).slice(0, 5) : '-'}</b>, update berikut <b class="num">${Math.floor((M.next || 0) / 60)}:${pad2((M.next || 0) % 60)}</b>.<br>Harga tertunda ${S.delay} menit dari market asli.${!marketOpen(M.t) ? ' <b style="color:#ff9f0a">Market emas sedang tutup.</b>' : ''}</div>`;
   }
-  const st = STATUS();
-  h += `<div class="qfoot"><span style="color:${st[0]}">●</span> ${st[1]}. Candle terakhir: <b class="num">${lastShown ? ftime(lastShown).slice(0, 5) + '-' + ftime(lastShown + 60000).slice(0, 5) : '-'}</b>, update berikut <b class="num">${Math.floor((M.next || 0) / 60)}:${pad2((M.next || 0) % 60)}</b>.<br>Harga tertunda ${S.delay} menit dari market asli.${!marketOpen(M.t) ? ' <b style="color:#ff9f0a">Market emas sedang tutup.</b>' : ''}</div>`;
-  $('v-quotes').innerHTML = h;
-  $('v-quotes').querySelectorAll('[data-fx]').forEach(el => el.onclick = () => popMenu(el, [{head: 1, label: el.dataset.fx + ': hanya tampilan, trading cuma XAUUSD'}, {label: 'Buka XAUUSD', icon: 'std', fn: () => go('chart')}]));
-  $('qRow').onclick = e => popMenu($('qRow'), [
-    {label: 'Trade', icon: 'trade', fn: () => orderSheet()}, {label: 'Grafik', icon: 'std', fn: () => go('chart')},
-    {label: 'Detail', fn: specPage}, '-', {label: 'Tampilan Tabel', checked: qMode === 'table', fn: () => setQ('table')}]);
-  $('nQl').onclick = () => popMenu($('nQl'), [
+  const q = $('v-quotes'); q.innerHTML = h;
+  q.querySelectorAll('[data-sym]').forEach(el => el.onclick = () => { const n = el.dataset.sym; if (!qEdit) return symMenu(n); qSel.has(n) ? qSel.delete(n) : qSel.add(n); render(); });
+  if ($('nQl')) $('nQl').onclick = () => popMenu($('nQl'), [
     {label: 'Standar', icon: 'std', checked: qMode === 'std', fn: () => setQ('std')}, {label: 'Tabel', icon: 'table', checked: qMode === 'table', fn: () => setQ('table')}, '-',
-    {label: 'Logo', icon: 'logo', checked: qLogo, fn: () => { qLogo = !qLogo; localStorage.setItem('aurum.qlogo', qLogo ? '1' : '0'); render(); }}]);
-  $('nQe').onclick = () => popMenu($('nQe'), [{label: 'Spesifikasi simbol', fn: specPage}, {label: 'Order baru', fn: () => orderSheet()}]);
+    qMode === 'table' ? {label: 'kolom', icon: 'cols', fn: colsPage} : {label: 'Logo', icon: 'logo', checked: qLogo, fn: () => { qLogo = !qLogo; localStorage.setItem('aurum.qlogo', qLogo ? '1' : '0'); render(); }}]);
+  if ($('nQe')) $('nQe').onclick = () => { qEdit = true; qSel.clear(); render(); };
+  if ($('nQb')) $('nQb').onclick = () => { qEdit = false; qSel.clear(); render(); };
+  if ($('nQa')) $('nQa').onclick = () => { if (qSel.size === names.length) qSel.clear(); else names.forEach(n => qSel.add(n)); render(); };
+  if ($('qDel')) $('qDel').onclick = () => { const k = qSel.size; qHide.push(...qSel); qSel.clear(); saveQ(); toast(`${k} simbol dihapus dari Quotes`); render(); };
   $('nQs').onclick = searchPage;
+  if (qEdit) qDrag(q.querySelector('.qelist'));
 }
 function setQ(m) { qMode = m; localStorage.setItem('aurum.qmode', m); render(); }
+// Menu tengah: judul, tombol pil, Batal paling bawah. Dipakai menu simbol di Quotes dan menu tekan-lama di Grafik.
+function centerMenu(title, items) {
+  const d = document.createElement('div'); d.className = 'cmn'; d.id = 'cmn';
+  d.innerHTML = `<div class="bx" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${items.map((it, i) => `<button data-i="${i}"${it.red ? ' class="r"' : ''}>${esc(it.label)}</button>`).join('')}</div>`;
+  d.onclick = e => { if (e.target === d) return d.remove(); const b = e.target.closest('[data-i]'); if (!b) return; d.remove(); buzz(); const f = items[+b.dataset.i].fn; if (f) f(); };
+  document.body.appendChild(d);
+}
+function symMenu(n) {
+  const gold = n === SYM.name, only = () => toast(`${n} hanya tampilan. Grafik dan trading cuma untuk ${SYM.name}.`);
+  centerMenu(`${n}: ${gold ? SYM.menuDesc : fxDesc(n)}`, [
+    {label: 'Grafik', fn: gold ? () => go('chart') : only}, {label: 'Detail', fn: gold ? specPage : only}, {label: 'Statistik', fn: gold ? statsPage : only},
+    {label: 'Hapus', red: true, fn: () => { if (!qHide.includes(n)) qHide.push(n); saveQ(); toast(`${n} dihapus dari Quotes. Tambah lagi lewat Cari.`); render(); }}, {label: 'Batal'}]);
+}
+function colsPage() {
+  openPage('Kolom', `<div class="grp">${QCOLS.map(c => fld(QC[c][0], swc('qc_' + c, qCols.includes(c)))).join('')}</div><div class="note">Kolom ini tampil di mode Tabel.</div>`, null);
+  QCOLS.forEach(c => on('qc_' + c, 'change', e => { qCols = QCOLS.filter(x => x === c ? e.target.checked : qCols.includes(x)); if (!qCols.length) { qCols = [c]; e.target.checked = true; } saveQ(); }));
+}
 
 // ===================== Trade =====================
 const opened = new Set();
@@ -1160,12 +1246,9 @@ function accountPage() {
 // ---------- halaman (geser dari kanan)
 let pageTick = null;
 function chartMenu() {
-  const d = document.createElement('div'); d.className = 'cmn';
-  d.innerHTML = `<div class="bx"><h3>${SYM.name}: ${SYM.desc}</h3><button data-a="t">Trade</button><button data-a="i">Indikator</button><button data-a="o">Objek</button><button data-a="s">Pengaturan</button><button data-a="x">Batal</button></div>`;
-  const close = () => d.remove();
-  d.onclick = e => { if (e.target === d) return close(); const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return; close(); buzz();
-    if (a === 't') { hideBar(); draft = {kind: 'market', side: 'buy', vol: S.vol, price: null, lim: null, sl: null, tp: null, exp: 'gtc', showSl: false, showTp: false, cm: ''}; showBar({type: 'draft'}); drawChart(); } else if (a === 'i') indPage(); else if (a === 'o') objPage(); else if (a === 's') chartSetPage(); };
-  document.body.appendChild(d);
+  centerMenu(`${SYM.name}: ${SYM.menuDesc}`, [
+    {label: 'Trade', fn: () => { hideBar(); draft = {kind: 'market', side: 'buy', vol: S.vol, price: null, lim: null, sl: null, tp: null, exp: 'gtc', showSl: false, showTp: false, cm: ''}; showBar({type: 'draft'}); drawChart(); }},
+    {label: 'Indikator', fn: indPage}, {label: 'Objek', fn: objPage}, {label: 'Pengaturan', fn: chartSetPage}, {label: 'Batal'}]);
 }
 function openPage(title, body, onBack, right = '') {
   nav($('pnav'), rb('pBack', 'back', 'Kembali'), title, right);
@@ -1270,9 +1353,37 @@ function specPage() {
   const k = (a, b) => fld(a, `<span class="num" style="color:var(--sub)">${b}</span>`);
   openPage(SYM.name, `<div class="grp">${k('Deskripsi', SYM.desc)}${k('Digit', 2)}${k('Ukuran kontrak', '100')}${k('Spread', Math.round(S.spread / SYM.point))}${k('Volume minimum', '0.01')}${k('Volume maksimum', '100.00')}${k('Langkah volume', '0.01')}${k('Margin 1 lot', money(reqMargin(1, M.ask)))}${k('Swap', '0.00')}${k('Sesi trading', 'Min 22:00 - Jum 21:00 UTC')}</div>`);
 }
+function statsPage() {
+  const k = (a, id) => fld(a, `<span class="num" id="${id}" style="color:var(--sub)"></span>`);
+  openPage('Statistik ' + SYM.name, `<div class="sect">HARI INI</div><div class="grp">${k('Open', 'stO')}${k('Terendah', 'stL')}${k('Tertinggi', 'stH')}${k('Rentang (poin)', 'stR')}${k('Perubahan', 'stC')}</div>
+    <div class="sect">HARGA SAAT INI</div><div class="grp">${k('Bid', 'stB')}${k('Ask', 'stA')}${k('Spread (poin)', 'stS')}</div>
+    <div class="sect">HASIL TRADING ${SYM.name}</div><div class="grp">${k('Transaksi ditutup', 'stN')}${k('Menang', 'stW')}${k('Total profit', 'stP')}</div>`);
+  pageTick = () => {
+    const ch = M.dO ? M.bid - M.dO : 0, set = (id, v) => { $(id).textContent = v; }, cl = S.closed || [], win = cl.filter(c => c.profit > 0).length;
+    set('stO', fp(M.dO)); set('stL', fp(M.dL)); set('stH', fp(M.dH)); set('stR', Math.round((M.dH - M.dL) / SYM.point));
+    set('stC', `${ch >= 0 ? '+' : ''}${Math.round(ch / SYM.point)} (${(M.dO ? ch / M.dO * 100 : 0).toFixed(2)}%)`);
+    set('stB', fp(M.bid)); set('stA', fp(M.ask)); set('stS', Math.round(S.spread / SYM.point));
+    set('stN', cl.length); set('stW', cl.length ? `${win} (${Math.round(win / cl.length * 100)}%)` : '-'); set('stP', money(cl.reduce((t, c) => t + c.profit, 0)));
+  }; pageTick();
+}
+// Cari simbol: kolom pil, lalu folder. Ketuk simbol untuk menambah atau menghapusnya dari Quotes.
 function searchPage() {
-  openPage('Simbol', `<div class="grp"><button class="srow" id="srX"><span class="coin">Au</span><span class="tx">${SYM.name}<small>${SYM.desc}</small></span>${IC.check.replace('<svg', '<svg width="20" height="20" style="color:var(--blue)"')}</button></div><div class="note">Aplikasi ini khusus untuk XAUUSD.</div>`);
-  on('srX', 'click', () => { closePage(); go('chart'); });
+  const all = [...FX.map(f => ({n: f.n, d: fxDesc(f.n), g: 'Forex'})), {n: SYM.name, d: SYM.desc, g: 'Metals'}];
+  openPage('', '', null);
+  $('pnav').innerHTML = `<div class="spill"><i>${IC.search}</i><input id="srI" placeholder="masukan simbol untuk pencarian" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Cari simbol"><button id="srX" aria-label="Hapus teks">${IC.x}</button></div>`;
+  let grp = null;
+  const draw = () => {
+    const q = $('srI').value.trim().toUpperCase(), shown = n => !qHide.includes(n);
+    let h;
+    if (!q && !grp) h = ['Forex', 'Metals'].map(g => { const l = all.filter(x => x.g === g); return `<button class="sfold" data-g="${g}">${IC.folder}<span class="n">${g}</span><span class="c num">${l.filter(x => shown(x.n)).length} / ${l.length}</span><span class="ch">${IC.chev}</span></button>`; }).join('');
+    else h = all.filter(x => q ? x.n.includes(q) || x.d.toUpperCase().includes(q) : x.g === grp).map(x => `<button class="sres" data-s="${x.n}" aria-pressed="${shown(x.n)}"><span class="tx"><b>${x.n}</b><small>${esc(x.d)}</small></span><span class="tg ${shown(x.n) ? 'on' : ''}">${shown(x.n) ? IC.check : IC.plus}</span></button>`).join('') || '<div class="note">Tidak ada simbol yang cocok.</div>';
+    $('pB').innerHTML = h;
+    $('pB').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { grp = b.dataset.g; draw(); });
+    $('pB').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const n = b.dataset.s; qHide = shown(n) ? [...qHide, n] : qHide.filter(x => x !== n); saveQ(); draw(); });
+  };
+  $('srI').oninput = draw;
+  $('srX').onclick = () => { if ($('srI').value) { $('srI').value = ''; draw(); $('srI').focus(); } else if (grp) { grp = null; draw(); } else closePage(); };
+  draw(); setTimeout(() => $('srI') && $('srI').focus(), 380);
 }
 
 // ===================== Lembar order =====================
@@ -2177,7 +2288,7 @@ $('vpan').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 // ===================== Navigasi & loop =====================
 const TABS = ['quotes', 'chart', 'trade', 'history', 'settings'];
 function go(t) {
-  const prev = tab;
+  const prev = tab; if (t !== 'quotes') { qEdit = false; qSel.clear(); }
   if (t !== 'chart' && barState) { if (barState.type === 'draft') { draft = null; sheetTick = null; } hideBar(); }
   tab = t; closePop();
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
@@ -2196,7 +2307,7 @@ function render() {
   else if (tab === 'settings') renderSettings();
   else if (tab === 'chart') { renderChartNav(); drawChart(); }
 }
-const busy = () => $('sheet').classList.contains('on') || $('page').classList.contains('on') || $('pop');
+const busy = () => $('sheet').classList.contains('on') || $('page').classList.contains('on') || $('pop') || (tab === 'quotes' && qEdit);
 let lastPoll = 0, lastSlow = 0, touchHold = 0;
 document.addEventListener('pointerdown', () => { touchHold = Date.now(); }, true);
 setInterval(() => {
