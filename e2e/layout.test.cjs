@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
-// Layout and colour checks against replica/design/tokens.json, measured from the MT5 iOS
-// screenshots on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L8 in replica/test-plan.md.
+// Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L11 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
