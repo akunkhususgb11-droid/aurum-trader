@@ -1,0 +1,47 @@
+feature,area,priority,original,clone,notes
+Tab bar 5 item (Quotes Chart Trade History Settings),navigation,must,yes,yes,id tabbar dan 5 view ada di index.html
+Daftar quotes dengan bid/ask live,quotes,must,yes,yes,view v-quotes ada. Detail visual belum diaudit
+Harga dengan digit besar dan superscript,quotes,must,yes,no,belum diaudit. Pola 1.12 kecil + 29 besar + 0 superscript
+Warna harga biru naik merah turun per tick,quotes,must,yes,no,belum diaudit
+Baris menampilkan waktu tick dan spread,quotes,should,yes,no,belum diaudit
+Low dan High harian di bawah harga,quotes,should,yes,no,belum diaudit
+Field pencarian simbol rounded abu-abu,quotes,should,yes,no,belum diaudit
+Ikon pensil edit daftar,quotes,could,yes,no,belum diaudit
+Chart candlestick live,chart,must,yes,yes,view v-chart ada
+Top bar chart (TF crosshair indikator objek),chart,must,yes,partial,label TF condensed dan crosshair ada (git log). Ikon indikator dan objek belum diaudit
+Bar one-click SELL dan BUY dengan stepper volume,chart,must,yes,yes,tombol SELL BUY dan +0.01 +0.1 +0.5 ada di kode
+Warna bar SELL/BUY mengikuti arah harga,chart,should,yes,no,belum diaudit
+Garis order putus-putus dengan label BUY/SELL N,chart,must,yes,no,belum diaudit
+Current price tag teal dengan garis titik-titik,chart,should,yes,no,belum diaudit
+Sub-window indikator MACD,chart,should,yes,no,belum diaudit
+Crosshair dengan tahan lama,chart,should,yes,yes,commit 7c39717
+Penggaris dua jari,chart,could,yes,yes,commit 7c39717
+Grid chart tipis dan terang,chart,should,yes,yes,commit 1bebf11
+Sembilan timeframe M1 sampai MN,chart,must,yes,partial,M1 sampai H1 ada di kode. Sisanya belum diaudit
+Tiga tipe chart (bar candle garis),chart,should,yes,no,belum diaudit
+Zoom dan geser chart,chart,must,yes,no,belum diaudit
+Judul saldo biru di Trade,trade,must,yes,yes,commit d042cf8 (DemiBold)
+Tabel Balance Equity Margin Free Margin Margin Level,trade,must,yes,no,belum diaudit
+Daftar posisi dengan harga open → sekarang dan profit,trade,must,yes,no,belum diaudit
+Format angka dengan spasi ribuan,trade,should,yes,no,belum diaudit
+Order ticket (Instant Execution SL TP Deviation),order,must,yes,no,belum diaudit
+Stepper volume -5 -1 +1 +5,order,should,yes,no,belum diaudit
+Banner oranye hasil atau tutup posisi,order,should,yes,no,belum diaudit
+Keypad numerik untuk input,order,could,yes,no,belum diaudit
+Pending orders,order,should,yes,no,belum diaudit
+Riwayat trading,history,must,yes,yes,view v-history ada. Detail visual belum diaudit
+Ikon gerigi Pengaturan,settings,should,yes,yes,commit 32c9bc5
+Layar Pengaturan,settings,must,yes,yes,view v-settings ada. Isi belum diaudit
+Animasi pindah tab,animation,must,yes,no,butuh screen recording asli. Referensi belum ada
+Animasi buka dan tutup sheet,animation,must,yes,partial,ada transition 0.28 s sampai 0.3 s. Easing asli belum diketahui
+Flash warna saat harga berubah,animation,should,yes,no,butuh screen recording asli
+Animasi candle terakhir,animation,could,yes,no,butuh screen recording asli
+Toast dan banner status,feedback,should,yes,yes,elemen toast ada di kode
+Depth of Market,advanced,could,yes,no,belum terlihat di listing
+Indikator teknikal (30),advanced,could,yes,no,belum terlihat di listing
+Objek analitis (24),advanced,could,yes,no,belum terlihat di listing
+Feed berita MQL5,news,could,yes,skip,konten berlisensi MetaQuotes
+Chat dan komunitas MQL5,community,could,yes,skip,jaringan dan akun milik MetaQuotes
+Login MQL5 Facebook Apple,community,could,yes,skip,butuh akun MQL5 dan layanan pihak ketiga
+Koneksi ke ratusan broker,trading,could,yes,skip,jaringan dan perjanjian broker. Aurum Trader memakai harga simulasi
+Push notification dari platform desktop,notifications,could,yes,skip,butuh server milik MetaQuotes
