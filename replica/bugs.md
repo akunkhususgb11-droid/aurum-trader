@@ -63,3 +63,9 @@ Steps: open the Trade page, tap Kembali, tap Sell by Market in the next 300 ms (
 Expected: nothing happens. Actual: `Cannot read properties of null (reading 'busy')` and `(reading 'pos')`, because closing the page sets `tpS = null` while the buttons and the price ticker still ran. No order was placed (the error came first), but the console showed errors.
 Evidence: test B2 fails on the old file and passes after the fix.
 Fix: `tpS` null guards in the Sell/Buy/Close handlers, `tpFinish` and the price ticker.
+
+## B-008 (S2, fixed in "Twitch stays inside the real high and low"): price twitch widened candle wicks beyond the real data
+Steps: let the app run a few minutes with the first version of the price twitch (commit 62c6acf).
+Expected: the twitch only moves the live price. Actual: the running candle's high and low could go up to 0.14 outside the real candle's, and `applyCandle` merged with max/min, so the wider wick stayed after the minute finished.
+Evidence: test F07-H2 fails on that commit (`live ...: 2649.56-2650.21 real 2649.57-2650.31`, `2649.57-2650.34 real 2649.57-2650.31`).
+Fix: the twitch price is clamped to the real candle's low and high (also in the no-delay path), and a finished M1 candle is written exactly equal to the real one.

@@ -665,7 +665,8 @@ function liveCandle(k, target) {
   // Getaran tipis: beberapa sen tiap detak (±6 sampai 14 sen, menarik kembali ke jalur), supaya candle terakhir tidak diam.
   const amp = Math.min(0.14, Math.max(0.06, (k.h - k.l) * 0.1));
   M.jit = Math.max(-amp, Math.min(amp, (M.jit || 0) * 0.7 + (Math.random() - 0.5) * amp * 0.9));
-  const raw = base + M.jit;
+  // Tidak pernah keluar dari High dan Low asli candle ini, jadi sumbu dan candle asli tidak berubah.
+  const raw = Math.min(k.h, Math.max(k.l, base + M.jit));
   putLive({t: k.t, o: r(k.o), h: r(Math.max(h, raw)), l: r(Math.min(l, raw)), c: r(raw)}, target, raw);
 }
 // Tanpa jeda: candle yang sedang berjalan dari data asli, harga bergerak halus ke harga terbaru.
@@ -674,6 +675,7 @@ function nowCandle(target) {
   const from = M.bid > 0 && Math.abs(M.bid - k.c) < 20 ? (lastLiveP || M.bid) : k.c, f = Math.min(1, (Date.now() - liveNow.at) / 1500);
   let p = from + (k.c - from) * f;
   if (f >= 1 && Math.random() < .75) p += (Math.random() < .5 ? -1 : 1) * SYM.point * (3 + Math.floor(Math.random() * 14));
+  p = Math.min(k.h, Math.max(k.l, p)); // tetap di dalam High dan Low asli
   lastLiveP = p;
   putLive({t: k.t, o: r(k.o), h: r(Math.max(k.h, p)), l: r(Math.min(k.l, p)), c: r(p)}, target, p);
 }
@@ -716,7 +718,7 @@ function applyCandle(k) {
   const c = {t: k.t, o: r(k.o), h: r(k.h), l: r(k.l), c: r(k.c)};
   for (const tf of TFS) {
     const a = M.candles[tf] || (M.candles[tf] = []); const b = bucket(tf, c.t); const l = a[a.length - 1];
-    if (l && l.t === b) { l.h = Math.max(l.h, c.h); l.l = Math.min(l.l, c.l); l.c = c.c; }
+    if (l && l.t === b) { if (tf === 'M1') { l.o = c.o; l.h = c.h; l.l = c.l; } else { l.h = Math.max(l.h, c.h); l.l = Math.min(l.l, c.l); } l.c = c.c; } // menit selesai: M1 persis sama dengan data asli
     else if (!l || l.t < b) { a.push({t: b, o: c.o, h: c.h, l: c.l, c: c.c}); if (a.length > 6000) a.splice(0, 1000); }
   }
   lastShown = c.t;
@@ -2532,7 +2534,7 @@ const MODES = {
   free: ['Pergerakan grafik bebas', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>'],
   lv: ['Tampilkan level trade', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"/></svg>']};
 $('cMode').onclick = () => { CH.lvMode = {auto: 'free', free: 'lv', lv: 'auto'}[CH.lvMode]; CH.voff = 0; CH.vs = 1; CH.modeT = Date.now(); buzz(); drawChart(); setTimeout(drawChart, 2600); };
-window.AT = {reload, get S() { return S; }, M, CH, curPrice, pendingOrder, marketOrder};
+window.AT = {reload, get S() { return S; }, get feed() { return feed; }, M, CH, curPrice, pendingOrder, marketOrder};
 $('cMore').onclick = () => popMenu($('cMore'), [
   {label: 'Atur ulang skala vertikal', fn: () => { CH.vs = 1; CH.voff = 0; drawChart(); }},
   {label: 'Skala otomatis', checked: CH.vs === 1 && !CH.voff, fn: () => { CH.vs = 1; CH.voff = 0; drawChart(); }}, '-',

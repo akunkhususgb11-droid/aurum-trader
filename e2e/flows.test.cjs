@@ -208,6 +208,25 @@ test('F07-H1 the live price keeps twitching by a few cents on most 0.5 s beats, 
   assert.equal(big, 0, 'no jump above 1.00');
 }));
 
+test('F07-H2 the twitch never changes the data: running candle stays inside the real high and low, and a finished minute equals the real candle exactly', () => withApp(async ({ page, ctx }) => {
+  const real = new Map(); let leaks = [];
+  for (let i = 0; i < 480; i++) {
+    await ctx.clock.runFor(500);
+    const r = await page.evaluate(() => {
+      const r = x => +(Math.round(x / 0.01) * 0.01).toFixed(2);
+      const f = [...AT.feed.values()].map(k => ({t: k.t, o: r(k.o), h: r(k.h), l: r(k.l), c: r(k.c)}));
+      const m = AT.M.candles.M1 || [];
+      return {f, last: m[m.length - 1], done: m.slice(-8)};
+    });
+    for (const k of r.f) real.set(k.t, k);
+    const k = r.last && real.get(r.last.t);
+    if (k && (r.last.h > k.h + 1e-9 || r.last.l < k.l - 1e-9)) leaks.push(`live ${r.last.t}: ${r.last.l}-${r.last.h} real ${k.l}-${k.h}`);
+    for (const d of r.done.slice(0, -1)) { const q = real.get(d.t); if (q && (Math.abs(d.o - q.o) > 1e-9 || Math.abs(d.h - q.h) > 1e-9 || Math.abs(d.l - q.l) > 1e-9 || Math.abs(d.c - q.c) > 1e-9)) leaks.push(`done ${d.t}: ${JSON.stringify(d)} real ${JSON.stringify(q)}`); }
+  }
+  assert.deepEqual([...new Set(leaks)].slice(0, 3), []);
+  assert.ok(real.size >= 3, 'saw ' + real.size + ' minutes');
+}));
+
 test('F05-H2 the leverage list on the account page ends with Unlimited and it can be chosen', () => withApp(async ({ page }) => {
   await page.evaluate(() => { AT.S.leverage = 100; });
   await tab(page, 'Pengaturan'); await page.locator('#sAcc').click();

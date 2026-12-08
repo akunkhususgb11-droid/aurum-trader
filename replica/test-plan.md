@@ -20,6 +20,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | F05-H2 | Leverage list on the account page ends with Unlimited, and it can be chosen | auto | pass |
 | F06-H1 | Floating profit (Trade rows, header total) shows three decimals and the second and third decimal keep moving | auto | pass |
 | F07-H1 | Live price changes on most 0.5 s beats (thin twitch, no jump above 1.00) | auto | pass |
+| F07-H2 | The twitch never changes the data: running candle stays inside the real high/low, finished minute equals the real candle exactly (found failing: wick leaked up to 0.14) | auto | pass after fix (B-008) |
 | F01-H1 | Order sheet (Trade tab, "Order baru"): Buy opens one position, sheet closes | auto | pass |
 | F01-E1 | Double tap on Buy opens only one position | auto | pass |
 | F01-E2 | Volume 100 lots at 1:100: nothing opens, no message, sheet stays open | auto | pass |
