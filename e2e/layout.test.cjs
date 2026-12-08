@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L25 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L27 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -51,7 +51,7 @@ test('L2 tab bar pill: 21 px side margins, 62 px high, 21 px above the bottom, f
   assert.equal(await css(page, '#tabbar button.on', 'color'), 'rgb(82, 171, 248)');
   assert.equal(await css(page, '#tabbar .cap', 'backgroundColor'), 'rgb(58, 58, 58)');
   const cap = await rect(page, '#tabbar .cap'), on = await rect(page, '#tabbar button.on');
-  for (const k of ['x', 'y', 'w', 'h']) near(cap[k], on[k], 0.6, 'capsule ' + k + ' matches the active tab');
+  near(cap.x, on.x - 6, 0.6, 'capsule sticks out 6 left of the active tab'); near(cap.w, on.w + 12, 0.6, 'capsule is 12 wider than the active tab'); near(cap.y, on.y, 0.6, 'capsule y'); near(cap.h, on.h, 0.6, 'capsule h');
   assert.equal(await css(page, '#tabbar button:not(.on)', 'color'), 'rgb(243, 243, 243)');
 }));
 
@@ -169,14 +169,17 @@ test('L10 history summary: rows 23.3 apart, inset 20, last row ends 96 above the
   assert.equal(await css(page, '#v-history .hsum .kv', 'fontSize'), '17px');
 }));
 
-test('L11 trade empty state: icon art is 122 x 115 and centred at x 207, y 448', () => withApp(async ({ page }) => {
+test('L11 trade empty state: icon traced from the real screenshot, 370 x 346 device px, top left at 436 / 1171', () => withApp(async ({ page }) => {
   await tab(page, 'Trade');
   await page.waitForSelector('#v-trade .empty svg');
-  // the path box excludes the 13-unit stroke; the svg is 165 px for a 160-unit view box
-  const k = 165 / 160, p = await rect(page, '#v-trade .empty svg path');
-  near(p.w + 13 * k, 122.7, 1.5, 'art width'); near(p.h + 13 * k, 114.7, 1.5, 'art height');
-  near(p.x + p.w / 2, 206.7, 1.5, 'art centre x'); near(p.y + p.h / 2, 448, 1.5, 'art centre y');
+  await page.waitForTimeout(600);
+  const r = await rect(page, '#v-trade .empty svg');
+  near(r.w, 124, 0.1, 'svg width'); near(r.h, 116, 0.1, 'svg height');
+  // svg box 435 / 1170 in device px, the art starts one px inside
+  near(r.x * 3, 435, 1.2, 'svg left in device px'); near(r.y * 3, 1170, 1.2, 'svg top in device px');
+  assert.equal(await css(page, '#v-trade .empty', 'color'), 'rgb(239, 240, 240)');
 }));
+
 
 // ---------- order sheet, measured from a screen recording of the reference app ----------
 async function openMarketSheet(page) {
@@ -511,6 +514,7 @@ test('L24 chart top matches the real screenshot: icons at the measured spots, 1 
   assert.equal(await css(page, '#clab', 'fontSize'), '12px'); assert.equal(await css(page, '#clab', 'color'), 'rgb(219, 219, 219)');
   near(parseFloat(await css(page, '#clab', 'lineHeight')), 14.33, 0.05, 'line height');
   assert.equal(await css(page, '#clab .s', 'fontWeight'), '700');
+  assert.equal(await css(page, '#clab .s', 'color'), 'rgb(59, 130, 246)', 'symbol label is blue while the feed is live');
   const tri = await rect(page, '#clab .tri'); near(tri.w, 4.33, 0.1, 'triangle width'); near(tri.h, 4.4, 0.1, 'triangle height'); near(tri.x, 58.17, 0.3, 'triangle left');
   assert.ok(!(await page.locator('#clab').innerText()).includes('▾'), 'no glyph triangle');
   // one-click bar: regular SELL and BUY labels, 9 x 5.7 chevrons
@@ -553,4 +557,36 @@ test('L25 Lot popover: 319.3 x 325 glass bubble 23.5 above the Volume row with a
   // the old dropdown is gone and the button toggles it
   await page.click('#oVP'); await page.waitForTimeout(300); assert.equal(await page.locator('#lotp').count(), 1);
   await page.click('#oVP'); await page.waitForTimeout(400); assert.equal(await page.locator('#lotp').count(), 0);
+}));
+
+test('L26 tab bar matches the real screenshots: items 63.33 wide (Pengaturan 78) 5 apart, capsule sticks out 6 each side, icons and capsule at the measured device pixels', () => withApp(async ({ page }) => {
+  const bt = await page.evaluate(() => [...document.querySelectorAll('#tabbar button')].map(b => { const r = b.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }));
+  const lefts = [31.33, 99.67, 168, 236.33, 304.67], widths = [63.33, 63.33, 63.33, 63.33, 78];
+  bt.forEach((r, i) => { near(r[0], lefts[i], 0.12, 'item ' + i + ' left'); near(r[2], widths[i], 0.06, 'item ' + i + ' width'); near(r[3], 54, 0.1, 'item height'); });
+  await tab(page, 'Pengaturan'); await page.waitForTimeout(600);
+  const cap = await rect(page, '#tabbar .cap'); near(cap.x, 298.67, 0.2, 'Pengaturan capsule left'); near(cap.w, 90, 0.1, 'Pengaturan capsule width');
+  await tab(page, 'Grafik'); await page.waitForTimeout(600);
+  const cap2 = await rect(page, '#tabbar .cap'); near(cap2.x, 93.67, 0.2, 'Grafik capsule left'); near(cap2.w, 75.33, 0.1, 'Grafik capsule width');
+  // ink boxes in device px (real screenshot: Grafik icon 373-414 x 2484-2537, capsule 281-506)
+  const shot = (await page.screenshot({ clip: { x: 0, y: 800, width: 414, height: 96 } })).toString('base64');
+  const ink = await page.evaluate(async b64 => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data, box = (x0, x1, y0, y1, f) => { let a = 1e9, b = 1e9, e = -1, h = -1; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * c.width + x) * 4; if (f(d[i], d[i + 1], d[i + 2])) { a = Math.min(a, x); b = Math.min(b, y); e = Math.max(e, x); h = Math.max(h, y); } } return [a, b + 2400, e, h + 2400]; };
+    return { icon: box(300, 470, 55, 152, (r, g2, b) => b > 200 && b > r + 60), cap: box(250, 540, 138, 139, (r, g2, b) => r > 48 && r < 68 && Math.abs(r - b) < 3) };
+  }, shot);
+  assert.deepEqual(ink.icon, [373, 2484, 414, 2537], 'Grafik icon ink box');
+  assert.equal(ink.cap[0], 281, 'capsule left edge at row 2538'); assert.equal(ink.cap[2], 506, 'capsule right edge at row 2538');
+}));
+
+test('L27 settings tiles match the real screenshot: 87 px tiles at x 120 with the real colours and radius 20, rows exactly 48 / 54 high, tile tops on the measured pixels', () => withApp(async ({ page }) => {
+  await tab(page, 'Pengaturan'); await page.waitForTimeout(700);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#v-settings .srow')].slice(0, 11).map(r => { const i = r.querySelector('.ic').getBoundingClientRect(), b = r.getBoundingClientRect(); return { h: b.height, tx: i.x, ty: i.y, tw: i.width, bg: getComputedStyle(r.querySelector('.ic')).backgroundColor + getComputedStyle(r.querySelector('.ic')).backgroundImage }; }));
+  const subs = [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0].map(x => x ? 54 : 48);
+  rows.forEach((r, i) => near(r.h, subs[i], 0.05, 'row ' + i + ' height'));
+  const tops = [609, 762, 924, 1086, 1308, 1461, 1605, 1818, 1980, 2133, 2277];
+  rows.forEach((r, i) => { near(r.tx * 3, 120, 0.7, 'tile ' + i + ' left'); near(r.tw * 3, 87, 0.1, 'tile width'); near(r.ty * 3, tops[i], 1.6, 'tile ' + i + ' top'); });
+  const cols = ['rgb(113, 198, 62)', 'rgb(119, 197, 245)', 'rgb(242, 169, 71)', 'rgb(194, 63, 56)', 'rgb(88, 124, 191)', 'rgb(61, 105, 196)', 'rgb(85, 168, 232)', 'rgb(118, 214, 113)', 'rgb(74, 153, 247)', 'rgb(74, 153, 247)'];
+  cols.forEach((c, i) => assert.ok(rows[i].bg.startsWith(c), `tile ${i} colour ${rows[i].bg}`));
+  assert.equal(await css(page, '#v-settings .srow .ic', 'borderTopLeftRadius'), '6.67px');
 }));

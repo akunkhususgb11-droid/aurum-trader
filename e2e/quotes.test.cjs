@@ -160,8 +160,8 @@ test('Q8 tab capsule slides to the tapped tab, the screen dissolves in, and leav
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('v-chart')).animationName), 'fd', 'incoming screen fades');
   await page.waitForTimeout(500);
   const cap = await rect(page, '#tabbar .cap'), on = await rect(page, '#tabbar button.on');
-  for (const k of ['x', 'y', 'w', 'h']) near(cap[k], on[k], 0.6, 'capsule ' + k);
-  assert.equal(await css(page, '#tabbar .cap', 'transitionDuration'), '0.32s');
+  near(cap.x, on.x - 6, 0.6, 'capsule x'); near(cap.w, on.w + 12, 0.6, 'capsule w'); near(cap.y, on.y, 0.6, 'capsule y'); near(cap.h, on.h, 0.6, 'capsule h');
+  assert.equal(await css(page, '#tabbar .cap', 'transitionDuration'), '0.32s, 0.32s');
   await tab(page, 'Quotes');
   assert.equal(await page.evaluate(() => !!document.querySelector('.qe')), false, 'edit mode is off after coming back');
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.page')).transitionDuration), '0.25s');
