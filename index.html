@@ -444,7 +444,7 @@ const fv = x => x.toFixed(2);
 const CUR = () => (typeof S !== 'undefined' && S.cur === 'IDR') ? 'IDR' : 'USD';
 const RATE = () => CUR() === 'IDR' ? (S.rate || 16500) : 1;
 // Untung/rugi mengambang: 3 angka di belakang titik, semuanya ikut bergerak.
-const plm = x => { x = x * RATE(); const n = Math.abs(x).toFixed(3).split('.'); n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (x < 0 && +n.join('.') > 0 ? '-' : '') + n.join('.'); };
+const plm = x => { x = x * RATE(); const n = Math.abs(x).toFixed(2).split('.'); n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (x < 0 && +n.join('.') > 0 ? '-' : '') + n.join('.'); };
 const money = x => { x = x * RATE(); const n = Math.abs(x).toFixed(2).split('.'); n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (x < 0 ? '-' : '') + n.join('.'); };
 const pad2 = n => String(n).padStart(2, '0');
 // Jam server broker: UTC+2, UTC+3 saat daylight saving AS (Maret-November)

@@ -180,7 +180,7 @@ test('F05-E1 Unlimited leverage: when equity is gone no new position opens and t
   assert.ok(e, 'refused'); assert.equal((await state(page)).positions.length, 0);
 }));
 
-test('F06-H1 floating profit shows three decimals and every one of them keeps moving (Trade rows and the header total)', () => withApp(async ({ page, ctx }) => {
+test('F06-H1 floating profit shows two decimals like the balance and keeps moving (Trade rows and the header total)', () => withApp(async ({ page, ctx }) => {
   await page.evaluate(() => { AT.marketOrder('buy', 0.01, null, null); });
   await tab(page, 'Trade');
   const seen = [], tot = [];
@@ -189,11 +189,10 @@ test('F06-H1 floating profit shows three decimals and every one of them keeps mo
     seen.push((await page.locator('#v-trade .prow .prof').first().innerText()).trim());
     tot.push((await page.locator('#nav .cond').innerText()).trim());
   }
-  for (const t of seen) assert.match(t, /^-?[\d ]+\.\d{3}$/, 'row: ' + t);
-  for (const t of tot) assert.match(t, /^-?[\d ]+\.\d{3} USD$/, 'total: ' + t);
+  for (const t of seen) assert.match(t, /^-?[\d ]+\.\d{2}$/, 'row: ' + t);
+  for (const t of tot) assert.match(t, /^-?[\d ]+\.\d{2} USD$/, 'total: ' + t);
   assert.ok(new Set(seen).size >= 8, 'values keep changing: ' + [...new Set(seen)]);
-  assert.ok(new Set(seen.map(t => t.slice(-1))).size >= 4, 'third decimal moves: ' + seen.map(t => t.slice(-1)).join(''));
-  assert.ok(new Set(seen.map(t => t.slice(-2, -1))).size >= 4, 'second decimal moves');
+  assert.ok(new Set(seen.map(t => t.slice(-1))).size >= 4, 'second decimal moves: ' + seen.map(t => t.slice(-1)).join(''));
 }));
 
 test('F07-H1 the live price keeps twitching by a few cents on most 0.5 s beats, so the last candle never sits still', () => withApp(async ({ page, ctx }) => {
