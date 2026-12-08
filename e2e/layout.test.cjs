@@ -611,9 +611,11 @@ test('L29 history rows closed by stop loss, stop out or take profit keep the pla
   const rows = await page.evaluate(() => [...document.querySelectorAll('#v-history .prow')].map(e => { const cs = getComputedStyle(e), b = getComputedStyle(e, '::before'); return {cls: e.className, pos: cs.position, bg: cs.backgroundColor, rad: cs.borderTopLeftRadius, bar: b.content === 'none' ? null : b.backgroundColor}; }));
   assert.ok(rows.length >= 4);
   for (const r of rows) { assert.equal(r.pos, 'relative', r.cls); assert.equal(r.bg, 'rgba(0, 0, 0, 0)', r.cls); assert.equal(r.rad, '0px', r.cls); }
-  assert.ok(rows.some(r => /hsl/.test(r.cls) && r.bar === 'rgb(255, 59, 48)'), 'red edge mark for stop loss / stop out');
+  assert.ok(rows.some(r => /hsl/.test(r.cls) && r.bar === 'rgb(200, 73, 54)'), 'red edge mark for stop loss / stop out (IMG_6692: #c84936)');
   assert.ok(rows.some(r => /htp/.test(r.cls) && r.bar === 'rgb(48, 209, 88)'), 'green edge mark for take profit');
   assert.equal(await page.locator('.rsl').count(), 0, 'no result panel');
+  const g = await page.evaluate(() => { const e = document.querySelector('#v-history .prow.hsl'), r = e.getBoundingClientRect(), b = getComputedStyle(e, '::before'); return {h: r.height, top: b.top, bottom: b.bottom, w: b.width, left: b.left}; });
+  assert.deepEqual([g.top, g.bottom, g.left, g.w], ['0px', '0px', '0px', '3px'], 'edge bar is 3 css px wide and spans the whole row, as in IMG_6692 (9 x 171 device px)');
 }));
 
 test('L30 history is a scroll-under page like the real app: nav floats over the rows with a dark top fade, glass controls, positive profit blue, zero profit blank', () => withApp(async ({ page }) => {
