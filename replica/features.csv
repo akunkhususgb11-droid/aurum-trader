@@ -24,18 +24,18 @@ Judul saldo biru di Trade,trade,must,yes,yes,commit d042cf8 (DemiBold)
 Tabel Balance Equity Margin Free Margin Margin Level,trade,must,yes,yes,"baris 17 px, jarak 23.3, inset 20 (L5)"
 Daftar posisi dengan harga open → sekarang dan profit,trade,must,yes,yes,ada. Belum dibandingkan dengan ref karena screenshot Trade tidak punya posisi
 Format angka dengan spasi ribuan,trade,should,yes,yes,10 000.00 terlihat di Trade dan Riwayat
-Order ticket (Instant Execution SL TP Deviation),order,must,yes,partial,"lembar order: volume, SL, TP, enam jenis order, kebijakan pengisian, komentar. Tes F01. Kolom Deviasi tidak ada (eksekusi pasar di simulator)"
-Stepper volume -5 -1 +1 +5,order,should,yes,partial,"stepper naik turun satu langkah (0.01) di bar satu klik dan lembar order, plus slider. Tombol -5 -1 +1 +5 tidak ada"
-Banner oranye hasil atau tutup posisi,order,should,yes,partial,"kotak hasil ""Selesai"" muncul sebentar setelah transaksi. Warna dan teks belum dicocokkan (tidak ada di screenshot)"
+Order ticket (Instant Execution SL TP Deviation),order,must,yes,yes,"lembar order sesuai rekaman: volume, margin, SL/TP, enam jenis order, kebijakan pengisian, komentar. Kolom Deviasi tidak muncul di rekaman, jadi tidak dibuat (eksekusi pasar di simulator). Tes F01"
+Stepper volume -5 -1 +1 +5,order,should,yes,yes,"gelembung Lot (ketuk ikon volume): roda 0.01 sampai seterusnya, tombol -0.1 -0.01 +0.01 +0.1, tarik roda, ketuk di luar menutup. Tes L25. Plus stepper satu langkah di bar dan lembar order"
+Banner oranye hasil atau tutup posisi,order,should,yes,yes,"diukur dari rekaman, tes L22"
 Keypad numerik untuk input,order,could,yes,partial,field memakai inputmode=decimal sehingga iOS memunculkan keypad angka. Bukan keypad kustom
 Pending orders,order,should,yes,yes,"Buy Limit, Sell Limit, Buy Stop, Sell Stop, Buy Stop Limit, Sell Stop Limit. Tes F01-N1 dan F04-H3"
 Riwayat trading,history,must,yes,yes,"baris 57 px, simbol 19, profit 18, baris kedua 14 px #bbbbbb (L6)"
 Ikon gerigi Pengaturan,settings,should,yes,yes,commit 32c9bc5
 Layar Pengaturan,settings,must,yes,yes,"kartu akun dan empat baris pertama jadi satu kartu, margin 20, baris 48 dan 54 (L7). Teks baris ditulis sendiri"
-Animasi pindah tab,animation,must,yes,no,butuh screen recording asli. Referensi belum ada
-Animasi buka dan tutup sheet,animation,must,yes,partial,ada transition 0.28 s sampai 0.3 s. Easing asli belum diketahui
-Flash warna saat harga berubah,animation,should,yes,no,butuh screen recording asli
-Animasi candle terakhir,animation,could,yes,no,butuh screen recording asli
+Animasi pindah tab,animation,must,yes,yes,"diukur dari rekaman, tes Q8"
+Animasi buka dan tutup sheet,animation,must,yes,yes,"easing pegas dari rekaman, tes L15"
+Flash warna saat harga berubah,animation,should,yes,yes,"rekaman 11.40 s sampai 11.78 s: tidak ada kedip, hanya warna angka ikut arah tick (biru naik, merah turun). Clone sudah begitu (M.dir)"
+Animasi candle terakhir,animation,could,yes,yes,rekaman: candle terakhir hanya tumbuh per tick tanpa animasi khusus. Clone sama
 Toast dan banner status,feedback,should,yes,yes,elemen toast ada di kode
 Depth of Market,advanced,could,yes,no,tidak dibangun
 Indikator teknikal (30),advanced,could,yes,yes,"31 indikator: 8 tren, 13 oscillator, 4 volume, 6 Bill Williams. Semua bisa ditambah dengan setelan bawaan. Tes C4"
@@ -49,9 +49,10 @@ Huruf condensed untuk harga simbol dan saldo,quotes,must,yes,partial,"tumpukan f
 "Menu tengah untuk posisi dan simbol (kaca, pil 48)",trade,should,yes,yes,"320 lebar, radius 34, animasi 1.2x ke 1 selama 360 ms (L16, Q3)"
 Halaman Trade penuh dan halaman ubah posisi,trade,should,yes,yes,"bar tutup jadi oranye saat menunggu, layar selesai (L17)"
 Swipe kiri baris posisi dengan tiga tombol bulat,trade,should,yes,yes,"176 px, titik tiga, pensil, centang (L18)"
-Popover Operasi massal dari titik tiga,trade,could,yes,yes,"panah menunjuk titik tiga (L19)"
+Popover Operasi massal dari titik tiga,trade,could,yes,yes,panah menunjuk titik tiga (L19)
 Kartu tekan lama di Riwayat dengan menu Grafik dan Trade,history,could,yes,yes,"pegas naik dari bawah, tutup tanpa animasi (L20)"
-Judul Pengaturan melayang dengan isi memudar di bawahnya,settings,could,yes,yes,"gradasi 66 % (L21)"
+Judul Pengaturan melayang dengan isi memudar di bawahnya,settings,could,yes,yes,gradasi 66 % (L21)
 Panel hasil setelah order dikirim,trading,should,yes,yes,"Harap tunggu lalu hasil, hilang sendiri 1.6 s (L22)"
-Papan ketik angka iOS di bawah lembar order,trading,could,yes,skip,"pengganti: papan ketik bawaan telepon"
-Geser kiri baris objek dengan tombol Hapus,chart,could,yes,yes,"63 x 45 px merah (L23)"
+Papan ketik angka iOS di bawah lembar order,trading,could,yes,skip,pengganti: papan ketik bawaan telepon
+Geser kiri baris objek dengan tombol Hapus,chart,could,yes,yes,63 x 45 px merah (L23)
+Gelembung Lot (roda volume),Order,should,yes,yes,"ketuk ikon volume di lembar order. Ukuran 319.3x325, kaca blur, pegas buka 0.34 s. Tes L25"

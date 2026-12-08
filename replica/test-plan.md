@@ -57,6 +57,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L22 | Result panel after an order is sent: "Harap tunggu" first, then a panel from y 420.5 with 24 px close disc, Selesai pill and order text, leaves by itself | auto | pass |
 | L23 | Objek page: buttons 48 high at y 110, card 95.5 high, tool icons 60.6 apart at y 294.6, object card at y 361.9, swipe shows Hapus (63 x 45) and deletes | auto | pass |
 | L24 | Chart top matches the iPhone screenshot: 5 toolbar icons at the measured spots, #333 frame (left hairline, top line, axis line), grey header with bold XAUUSD and 4.3 px triangle, 9 x 5.7 chevrons, regular SELL and BUY | auto | pass |
+| L25 | Lot popover (tap the volume icon in the order sheet): glass bubble 319.3 x 325, bottom 23.5 above the row centre, wheel rows 0.01 / 0.02 / 0.03 at 29.8 pitch, four blue buttons (-0.1, -0.01, +0.01, +0.1), button changes the volume, wheel drag, tap outside closes only the popover, icon toggles it | auto | pass |
 | Q1-Q9 | Quotes menus (250 x 166 list menu, shrink-out, 320 px symbol menu), symbol actions, Hapus persistence, table mode, edit mode, tab capsule and page timing (`e2e/quotes.test.cjs`) | auto | pass |
 | C1 | All nine timeframes M1 to MN can be picked, the label follows (`e2e/chart.test.cjs`) | auto | pass |
 | C2 | Wheel zoom stays between 1.5 and 40 px per candle, a drag pans the chart | auto | pass |

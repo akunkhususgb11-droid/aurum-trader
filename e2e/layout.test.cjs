@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L24 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L25 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -517,4 +517,40 @@ test('L24 chart top matches the real screenshot: icons at the measured spots, 1 
   assert.equal(await css(page, '#ocS small', 'fontWeight'), '400'); assert.equal(await css(page, '#ocB small', 'fontWeight'), '400');
   for (const id of ['#ocDn', '#ocUp']) { const r = await rect(page, id + ' svg'); near(r.w, 12, 0.1, id + ' chevron box'); near(r.h, 7.33, 0.1, id + ' chevron box'); }
   const sell = await rect(page, '#ocS small'); near(sell.x, 6, 0.4, 'SELL left');
+}));
+
+test('L25 Lot popover: 319.3 x 325 glass bubble 23.5 above the Volume row with an arrow to the up-down button, wheel 0.01 to max, four blue buttons, drag / buttons / outside tap', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik'); await page.waitForTimeout(800);
+  await page.evaluate(() => orderSheet('market')); await page.waitForTimeout(700);
+  const a = await rect(page, '#oVP');
+  await page.click('#oVP'); await page.waitForTimeout(600);
+  const p = await rect(page, '#lotp');
+  near(p.w, 319.3, 0.3, 'bubble width'); near(p.h, 325, 0.3, 'bubble height');
+  near(p.b, a.y + a.h / 2 - 23.5, 1, 'bubble bottom 23.5 above the row centre');
+  near(p.r, 414 - 10.3, 12, 'bubble right edge near the right margin');
+  assert.equal(await page.locator('#lotp .lt').innerText(), 'Lot');
+  const sel = await rect(page, '#lotp .lsel'); near(sel.h, 31.7, 0.3, 'selected capsule'); near(sel.y - p.y, 146.65, 0.6, 'capsule top');
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#lotp .lr')].filter(r => r.style.display !== 'none').map(r => [r.textContent, parseFloat(r.style.top)]));
+  assert.deepEqual(rows.slice(0, 3).map(r => r[0]), ['0.01', '0.02', '0.03']);
+  near(rows[0][1], 162.5, 0.2, 'selected row centre'); near(rows[1][1] - rows[0][1], 29.8, 0.3, 'row pitch'); near(rows[2][1] - rows[0][1], 55.9, 0.6, 'second row');
+  const btn = await page.evaluate(() => [...document.querySelectorAll('#lotp .lb button')].map(b => [b.textContent, getComputedStyle(b).color]));
+  assert.deepEqual(btn.map(b => b[0]), ['-0.10', '-0.01', '+0.01', '+0.10']);
+  assert.ok(btn.every(b => b[1] === 'rgb(10, 132, 255)'));
+  // +0.10 then -0.01 move the volume in the field
+  await page.click('#lotp [data-dv="0.1"]'); await page.waitForTimeout(350);
+  assert.equal(await page.inputValue('#oV'), '0.11');
+  await page.click('#lotp [data-dv="-0.01"]'); await page.waitForTimeout(350);
+  assert.equal(await page.inputValue('#oV'), '0.10');
+  // dragging the wheel up by two rows adds 0.02
+  const w = await rect(page, '#lotp .lw');
+  await page.mouse.move(w.x + 160, w.y + 160); await page.mouse.down();
+  for (let i = 1; i <= 6; i++) await page.mouse.move(w.x + 160, w.y + 160 - i * 10);
+  await page.mouse.up(); await page.waitForTimeout(400);
+  assert.equal(await page.inputValue('#oV'), '0.12');
+  // tapping outside closes it with the shrink-out
+  await page.mouse.click(60, 120); await page.waitForTimeout(400);
+  assert.equal(await page.locator('#lotp').count(), 0);
+  // the old dropdown is gone and the button toggles it
+  await page.click('#oVP'); await page.waitForTimeout(300); assert.equal(await page.locator('#lotp').count(), 1);
+  await page.click('#oVP'); await page.waitForTimeout(400); assert.equal(await page.locator('#lotp').count(), 0);
 }));

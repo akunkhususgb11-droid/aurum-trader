@@ -49,8 +49,10 @@ bottom about 8.
   count `added / total`: Forex 10 / 126, Metals 1 / 14, Indexes 0 / 26, Nasdaq 0 / 13.
 * Symbol menu (tap on a quote row, from the photo): see `design/tokens.json` key `symbolMenu`.
 
+* Lot popover: opens 0.34 s with a spring from the volume icon (peak about 1.045), closes 0.13 s ease-in; wheel pitch 29.8 px (test L25).
+
 ## Still unmeasured
 
-Keyboard slide (system), numeric keypad, lot wheel picker, price flash timing on a tick,
-candle growth, swipe release spring. The recording shows the iOS numeric keypad under the order
+Keyboard slide (system), numeric keypad, swipe release spring. Checked and found absent in the
+recording: price flash (only the tick colour changes) and last-candle animation. The recording shows the iOS numeric keypad under the order
 sheet; the web clone uses the phone's own keyboard and cannot reproduce it.

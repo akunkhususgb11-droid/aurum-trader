@@ -38,7 +38,7 @@ Semua angka di bawah dicek ulang oleh `e2e/layout.test.cjs` (kasus L1 sampai L11
 
 ## Putaran rekaman layar (2026-12-07 dan seterusnya)
 
-Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diukur dari frame, lalu dites di `e2e/layout.test.cjs` (L12 sampai L24) dan `e2e/quotes.test.cjs` (Q1 sampai Q9).
+Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diukur dari frame, lalu dites di `e2e/layout.test.cjs` (L12 sampai L25) dan `e2e/quotes.test.cjs` (Q1 sampai Q9).
 
 | bagian | status | catatan |
 | --- | --- | --- |
@@ -50,4 +50,6 @@ Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diu
 | Panel hasil setelah order dikirim, bar Selesai, menu tekan lama Grafik | selesai | L22. Papan ketik angka iOS tidak ditiru |
 | Halaman Objek: tombol, kartu, ikon alat, kartu objek, geser untuk Hapus | selesai | L23 |
 | Bagian atas Grafik dari screenshot iPhone asli: lima ikon toolbar digambar ulang (silang empat lengan, huruf ƒ miring tebal, bentuk, jam dan kotak merah-biru), bar satu klik, kepala grafik, bingkai #333, label sumbu | selesai | L24. IoU ikon 0,94 sampai 1,00 terhadap screenshot. Font Avenir/SF tidak bisa diuji di sandbox |
+| Gelembung Lot di lembar order (ketuk ikon volume): kaca blur 319,3 x 325, pegas buka 0,34 s, roda angka dengan tarik, empat tombol biru -0.1 -0.01 +0.01 +0.1, ketuk di luar menutup. Baris volume disesuaikan (unit 22 tinggi, ikon 10,7 x 13,2) | selesai | L25. Pegas ditiru dengan `linear()`. Roda dan tombol diukur dari rekaman 105,7 s sampai 106,9 s |
+| Flash harga di Quotes | tidak ada | Rekaman 11,40 s sampai 11,78 s: tidak ada kedip, hanya warna angka ikut arah tick (biru naik, merah turun), sudah ada di clone. Animasi candle terakhir juga tidak ada, candle tumbuh per tick |
 | Belum dibandingkan | tersisa | popover Lot, animasi rilis swipe, kilatan harga, halaman Indikator |

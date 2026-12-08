@@ -53,6 +53,10 @@ Diukur per piksel dari foto asli (1 css px = 3 px), dites di L24.
 - Label TF: Avenir Next Condensed, 17,4 px, putih. Bar satu klik mulai y 88 dengan garis 1 px `#333`; blok biru 41 tinggi dari y 89. SELL dan BUY regular (bukan semibold), 6 px dari kiri blok. Chevron tebal 5,95 px, ujung bulat, sudut 45 derajat, kotak 9 x 5,7 css.
 - Kepala grafik: teks 12 px `#dbdbdb`, pitch baris 14,33, XAUUSD tebal, segitiga kecil 4,33 x 4,4 css (bukan glyph), TF reguler. Bingkai plot `#333`: garis kiri satu piksel fisik, garis atas dan garis sumbu setebal 1 css (sumbu di x 353,33). Kisi `#3c3c40` putus-putus 3 / 3. Label sumbu 11,3 px `#dbdbdb` dengan jarak huruf 0,3 px.
 
+## Gelembung Lot
+
+Dari rekaman 105,7 s sampai 106,9 s, dites di L25. Muncul dari ikon volume di lembar order: kaca `rgba(26,26,26,.6)` blur 30 px, radius 28, 319,3 x 325, ujung bawah 23,5 css di atas tengah baris volume, titik tumpu di ikon. Buka 0,34 s dengan pegas (overshoot 4,5 persen), tutup 0,13 s. Roda: radius 86,3, 20,2 derajat per baris, jarak 29,8, baris tengah 0.02. Tombol biru `#0a84ff` -0.1 -0.01 +0.01 +0.1.
+
 ## Not covered here
 
 - Font face and weight: needs a clone screenshot from the same phone next to the reference. If Aurum already shows Avenir Next Condensed on the phone, the typeface matches and the gap is weight or size.
