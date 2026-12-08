@@ -618,14 +618,14 @@ test('L29 history rows closed by stop loss, stop out or take profit keep the pla
   assert.deepEqual([g.top, g.bottom, g.left, g.w], ['0px', '0px', '0px', '3px'], 'edge bar is 3 css px wide and spans the whole row, as in IMG_6692 (9 x 171 device px)');
 }));
 
-test('L31 the toast ("Dana tidak cukup") sits where the real app puts it: 316 device px from the top, centred, translucent dark pill (IMG_6694)', () => withApp(async ({ page }) => {
+test('L31 no popup notification is shown: an order refused for lack of funds leaves the toast hidden (user request)', () => withApp(async ({ page }) => {
   await tab(page, 'Grafik'); await page.waitForTimeout(300);
   await page.evaluate(() => { AT.S.balance = 5; });
   await page.locator('#ocB').click(); await page.waitForTimeout(500);
-  assert.match(await page.locator('#toast').textContent(), /Dana tidak cukup/);
-  const r = await rect(page, '#toast');
-  near(r.y, 105.33, 0.4, 'toast top (316 device px)'); near(r.x + r.w / 2, 207, 0.6, 'toast centre'); near(r.h, 41, 1, 'toast height');
-  assert.equal(await css(page, '#toast', 'backgroundColor'), 'rgba(44, 44, 46, 0.95)');
+  assert.match(await page.locator('#toast').textContent(), /Dana tidak cukup/, 'the message is still written for screen readers');
+  assert.equal(await css(page, '#toast', 'opacity'), '0', 'but it is not visible');
+  assert.equal(await page.locator('#toast.on').count(), 0);
+  assert.equal((await page.evaluate(() => AT.S.positions.length)), 0, 'and no position is opened');
 }));
 
 test('L30 history is a scroll-under page like the real app: nav floats over the rows with a dark top fade, glass controls, positive profit blue, zero profit blank', () => withApp(async ({ page }) => {
