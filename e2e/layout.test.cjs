@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L28 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L29 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -603,4 +603,15 @@ test('L28 chart bottom matches the real screenshot: zoom 8 px per bar, axis line
   const is = (p, v) => assert.ok(p.every(c => Math.abs(c - v) <= 2), `pixel ${p} is not grey ${v}`);
   is(px.tri[0], 51); is(px.tri[1], 0); is(px.tri[2], 0);
   const d = await rect(page, '#cMore svg'); near(d.x, 375.33, 0.5, 'dots left'); near(d.w, 16.67, 0.1, 'dots width'); near(d.y, 779.33, 0.5, 'dots top'); near(d.h, 3.33, 0.1, 'dots height');
+}));
+
+test('L29 history rows closed by stop loss, stop out or take profit keep the plain row look with a thin edge mark (no class clash with the order result panel)', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { const now = Date.now(); for (const [i, r] of ['sl', 'so', 'tp', ''].entries()) AT.S.closed.push({id: 9000 + i, pos: 9000 + i, side: 'buy', vol: 0.02, open: 3751, close: 3749.24, t1: now - 5000 - i, t2: now - 1000 - i, sl: null, tp: null, profit: -35.2, reason: r}); });
+  await tab(page, 'Riwayat'); await page.waitForTimeout(700);
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#v-history .prow')].map(e => { const cs = getComputedStyle(e), b = getComputedStyle(e, '::before'); return {cls: e.className, pos: cs.position, bg: cs.backgroundColor, rad: cs.borderTopLeftRadius, bar: b.content === 'none' ? null : b.backgroundColor}; }));
+  assert.ok(rows.length >= 4);
+  for (const r of rows) { assert.equal(r.pos, 'relative', r.cls); assert.equal(r.bg, 'rgba(0, 0, 0, 0)', r.cls); assert.equal(r.rad, '0px', r.cls); }
+  assert.ok(rows.some(r => /hsl/.test(r.cls) && r.bar === 'rgb(255, 59, 48)'), 'red edge mark for stop loss / stop out');
+  assert.ok(rows.some(r => /htp/.test(r.cls) && r.bar === 'rgb(48, 209, 88)'), 'green edge mark for take profit');
+  assert.equal(await page.locator('.rsl').count(), 0, 'no result panel');
 }));

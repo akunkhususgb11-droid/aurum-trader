@@ -57,4 +57,5 @@ Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diu
 | Pengaturan: ubin 87 px dengan warna dan radius asli, baris tepat 48 dan 54, ikon putih di-trace (orang, surat, buku, jempol, kunci, terjemah, candle, daftar) | selesai | L27. Logo MQL5, Tradays dan Telegram tidak ditiru (merek), pakai simbol sendiri dengan warna ubin asli |
 | Quotes: bendera ganda, mata uang dasar di depan, bulat 58 px | selesai | Urutan lapis dibalik sesuai asli |
 | Grafik bawah: zoom awal 8 px per bar, garis sumbu di baris 2389 sampai 2391, tick di bawah label, segitiga #333 18 px dari tepi, tiga titik kecil di kolom harga, label simbol biru saat harga hidup | selesai | L28 dan L24. Rekaman memakai 8 px per bar juga |
+| Bug: baris riwayat yang ditutup SL atau stop out tampil sebagai kartu bertumpuk | diperbaiki | Class `rsl` dipakai dua kali (baris riwayat dan panel hasil order, `position:fixed`). Baris riwayat sekarang `hsl` dan `htp`. Tes L29 |
 | Belum dibandingkan | tersisa | popover Lot, animasi rilis swipe, kilatan harga, halaman Indikator |
