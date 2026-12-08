@@ -476,10 +476,10 @@ function aggregate(src, tf) {
 // Warna menurut peran. Nilainya sama dengan token di :root: naik/beli, turun/jual, candle naik/turun, tanda harga.
 const C_UP = '#3b82f6', C_DN = '#dd533f', C_CU = '#51a399', C_CD = '#dd5e56', C_TAG = '#51a399';
 const DEF = () => ({
-  accountName: 'Aurum Demo', login: 50000000 + Math.floor(Math.random() * 9999999), balance: 10000, leverage: 100,
+  accountName: 'Aurum Demo', login: 100000000 + Math.floor(Math.random() * 899999999), balance: 10000, leverage: 100,
   spread: 0.20, delay: 5, stopOut: 50, marginCall: 100, positions: [], orders: [], closed: [], orderHist: [], deals: [],
   ticket: 1000001, apiKey: '', oneClick: true, vol: 0.01, tf: 'M15', style: 'candles', objects: [], showLevels: true, showAsk: true,
-  cur: 'USD', rate: 16500, broker: 'Aurum Markets Ltd.', server: 'Aurum-Server', ap: 'Access Point SG 2',
+  cur: 'USD', rate: 16500, broker: 'Aurum Markets Ltd.', server: 'AurumGlobal-Demo01', ap: 'Access Server WEB 1',
   cs: {vol: false, tick: false, sep: false, cd: false, ohlc: false, dw: false, ord: true, pos: true, sltp: true, pl: true, hist: true, panel: false, pre: true, up: C_CU, dn: C_CD, bg: '#000000', grid: true},
   ind: {ma1: {on: false, p: 20, m: 'ema'}, ma2: {on: false, p: 50, m: 'sma'}, bb: false, bbP: 20, bbD: 2, rsi: false, rsiP: 14, macd: false, stoch: false}
 });

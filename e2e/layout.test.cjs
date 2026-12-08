@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L31 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L32 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -626,6 +626,14 @@ test('L31 no popup notification is shown: an order refused for lack of funds lea
   assert.equal(await css(page, '#toast', 'opacity'), '0', 'but it is not visible');
   assert.equal(await page.locator('#toast.on').count(), 0);
   assert.equal((await page.evaluate(() => AT.S.positions.length)), 0, 'and no position is opened');
+}));
+
+test('L32 default account card has the real four-line shape: name, broker, "9-digit login - server", access server (values stay Aurum\'s own, editable on the account page)', () => withApp(async ({ page }) => {
+  await tab(page, 'Pengaturan'); await page.waitForTimeout(400);
+  const lines = (await page.locator('.acard .top').innerText()).split('\n');
+  assert.equal(lines.length, 4, lines.join(' | '));
+  assert.equal(lines[0], 'Aurum Demo'); assert.equal(lines[1], 'Aurum Markets Ltd.');
+  assert.match(lines[2], /^\d{9} - AurumGlobal-Demo01$/); assert.equal(lines[3], 'Access Server WEB 1');
 }));
 
 test('L30 history is a scroll-under page like the real app: nav floats over the rows with a dark top fade, glass controls, positive profit blue, zero profit blank', () => withApp(async ({ page }) => {
