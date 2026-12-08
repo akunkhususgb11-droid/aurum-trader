@@ -196,6 +196,18 @@ test('F06-H1 floating profit shows three decimals and every one of them keeps mo
   assert.ok(new Set(seen.map(t => t.slice(-2, -1))).size >= 4, 'second decimal moves');
 }));
 
+test('F07-H1 the live price keeps twitching by a few cents on most 0.5 s beats, so the last candle never sits still', () => withApp(async ({ page, ctx }) => {
+  let last = null, changes = 0, big = 0;
+  for (let i = 0; i < 40; i++) {
+    await ctx.clock.runFor(500);
+    const b = await page.evaluate(() => AT.M.bid);
+    if (last !== null && b !== last) { changes++; if (Math.abs(b - last) > 1) big++; }
+    last = b;
+  }
+  assert.ok(changes >= 25, 'price changed on ' + changes + ' of 39 beats');
+  assert.equal(big, 0, 'no jump above 1.00');
+}));
+
 test('F05-H2 the leverage list on the account page ends with Unlimited and it can be chosen', () => withApp(async ({ page }) => {
   await page.evaluate(() => { AT.S.leverage = 100; });
   await tab(page, 'Pengaturan'); await page.locator('#sAcc').click();

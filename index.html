@@ -661,8 +661,12 @@ function liveCandle(k, target) {
   let h = k.o, l = k.o; for (let i = 0; i <= n; i++) { h = Math.max(h, p[i]); l = Math.min(l, p[i]); }
   const r = v => +(Math.round(v / SYM.point) * SYM.point).toFixed(2);
   // Antara dua langkah jalur, harga halus berjalan lurus, jadi untung/rugi bergerak tiap detak.
-  const raw = n < STEPS ? p[n] + (p[n + 1] - p[n]) * (x - n) : p[n];
-  putLive({t: k.t, o: r(k.o), h: r(h), l: r(l), c: r(p[n])}, target, raw);
+  const base = n < STEPS ? p[n] + (p[n + 1] - p[n]) * (x - n) : p[n];
+  // Getaran tipis: beberapa sen tiap detak (±6 sampai 14 sen, menarik kembali ke jalur), supaya candle terakhir tidak diam.
+  const amp = Math.min(0.14, Math.max(0.06, (k.h - k.l) * 0.1));
+  M.jit = Math.max(-amp, Math.min(amp, (M.jit || 0) * 0.7 + (Math.random() - 0.5) * amp * 0.9));
+  const raw = base + M.jit;
+  putLive({t: k.t, o: r(k.o), h: r(Math.max(h, raw)), l: r(Math.min(l, raw)), c: r(raw)}, target, raw);
 }
 // Tanpa jeda: candle yang sedang berjalan dari data asli, harga bergerak halus ke harga terbaru.
 function nowCandle(target) {
