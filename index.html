@@ -1357,6 +1357,7 @@ function chartMenu() {
     {label: 'Indikator', fn: indPage}, {label: 'Objek', fn: objPage}, {label: 'Pengaturan', fn: chartSetPage}, {label: 'Batal'}]);
 }
 function openPage(title, body, onBack, right = '') {
+  pageTick = null;
   $('page').classList.remove('tp'); $('pnav').className = 'nav';
   nav($('pnav'), rb('pBack', 'back', 'Kembali'), title, right);
   const nb = $('pB').cloneNode(false); $('pB').replaceWith(nb); $('pB').innerHTML = body; $('pB').scrollTop = 0;
@@ -2145,7 +2146,7 @@ function textDialog() {
     <div style="display:flex;gap:10px;margin-top:14px"><button data-a="x" style="margin:0">Batal</button><button data-a="ok" style="margin:0">OK</button></div></div>`;
   d.onclick = e => { const a = e.target.closest('[data-a]')?.dataset.a; if (e.target === d || a === 'x') return d.remove();
     if (a === 'ok') { const v = $('txIn').value.trim(); d.remove(); if (v) { CH.text = v; pickObj('txt'); } } };
-  document.body.appendChild(d); setTimeout(() => $('txIn').focus(), 50);
+  document.body.appendChild(d); setTimeout(() => $('txIn')?.focus(), 50);
 }
 // Gambar semua objek. X(t) dan Y(p) mengubah waktu/harga ke layar.
 function drawObjects(c, m, L, line, txt) {
@@ -2545,7 +2546,7 @@ $('ocDn').onclick = () => vOpen('-');
 $('vpan').querySelector('.vgrid').innerHTML = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map(v => `<button data-v="${v}">${v}</button>`).join('');
 const vClose = () => { $('vpan').hidden = true; document.removeEventListener('pointerdown', vOut, true); };
 const vOut = e => { if (!e.target.closest('#vpan') && e.target !== $('ocV') && !e.target.closest('#ocUp,#ocDn')) { setVol(parseNum($('ocV').value)); vClose(); $('ocV').blur(); } };
-$('ocV').onfocus = () => { $('vpan').hidden = true; document.addEventListener('pointerdown', vOut, true); setTimeout(() => $('ocV').select(), 0); };
+$('ocV').onfocus = () => { $('vpan').hidden = true; document.addEventListener('pointerdown', vOut, true); setTimeout(() => $('ocV')?.select(), 0); };
 $('ocV').onkeydown = e => { if (e.key === 'Enter') { setVol(parseNum($('ocV').value)); vClose(); $('ocV').blur(); } };
 $('vpan').onpointerdown = e => e.preventDefault();
 $('vpan').onclick = e => { const b = e.target.closest('button'); if (!b) return; buzz(); if (b.dataset.a) { setVol(S.vol + +b.dataset.a); vRender(); } else { setVol(+b.dataset.v); vClose(); $('ocV').blur(); } };

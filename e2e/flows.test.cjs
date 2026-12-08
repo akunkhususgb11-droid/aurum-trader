@@ -43,6 +43,16 @@ test('N3 the account page opens from Pengaturan without errors', () => withApp(a
   await page.getByRole('button', { name: 'Tarik' }).waitFor();
 }));
 
+test('B1 moving from the account page to the new-account page leaves no stale page timer (found by monkey test)', () => withApp(async ({ page, ctx }) => {
+  await tab(page, 'Pengaturan');
+  await page.locator('#sAcc').click();
+  await page.locator('#aNew').click();
+  await page.locator('#nGo').waitFor();
+  await ctx.clock.runFor(3000);
+  await page.locator('#pBack').click();
+  await ctx.clock.runFor(1000);
+}));
+
 // ---------- F02: one-click trading from the chart ----------
 test('F02-H1 one-click BUY opens one buy position at the default volume', () => withApp(async ({ page }) => {
   await tab(page, 'Grafik');
