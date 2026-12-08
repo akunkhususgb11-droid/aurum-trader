@@ -180,6 +180,22 @@ test('F05-E1 Unlimited leverage: when equity is gone no new position opens and t
   assert.ok(e, 'refused'); assert.equal((await state(page)).positions.length, 0);
 }));
 
+test('F06-H1 floating profit shows three decimals and every one of them keeps moving (Trade rows and the header total)', () => withApp(async ({ page, ctx }) => {
+  await page.evaluate(() => { AT.marketOrder('buy', 0.01, null, null); });
+  await tab(page, 'Trade');
+  const seen = [], tot = [];
+  for (let i = 0; i < 24; i++) {
+    await ctx.clock.runFor(500); await page.waitForTimeout(30);
+    seen.push((await page.locator('#v-trade .prow .prof').first().innerText()).trim());
+    tot.push((await page.locator('#nav .cond').innerText()).trim());
+  }
+  for (const t of seen) assert.match(t, /^-?[\d ]+\.\d{3}$/, 'row: ' + t);
+  for (const t of tot) assert.match(t, /^-?[\d ]+\.\d{3} USD$/, 'total: ' + t);
+  assert.ok(new Set(seen).size >= 8, 'values keep changing: ' + [...new Set(seen)]);
+  assert.ok(new Set(seen.map(t => t.slice(-1))).size >= 4, 'third decimal moves: ' + seen.map(t => t.slice(-1)).join(''));
+  assert.ok(new Set(seen.map(t => t.slice(-2, -1))).size >= 4, 'second decimal moves');
+}));
+
 test('F05-H2 the leverage list on the account page ends with Unlimited and it can be chosen', () => withApp(async ({ page }) => {
   await page.evaluate(() => { AT.S.leverage = 100; });
   await tab(page, 'Pengaturan'); await page.locator('#sAcc').click();

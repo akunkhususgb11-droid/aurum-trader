@@ -377,7 +377,7 @@ test('L17 Trade page: header 98.4 high, rows 46 / 45 / 40 / 40 / 45, buttons 41.
   assert.equal(await css(page, '#tpSell', 'backgroundColor'), 'rgb(215, 51, 39)'); assert.equal(await css(page, '#tpBuy', 'backgroundColor'), 'rgb(7, 93, 199)');
   const bar = await rect(page, '#tpClose'); near(bar.y, 421.9, 1, 'bar top'); near(bar.h, 41, 0.6, 'bar height');
   assert.equal(await css(page, '#tpClose', 'backgroundColor'), 'rgb(99, 178, 116)');
-  assert.match(await page.locator('#tpClose').innerText(), /^Tutup #\d+ sell 0\.02 oleh Pasar dengan\s+Keuntungan -?[\d ]+\.\d\d$/);
+  assert.match(await page.locator('#tpClose').innerText(), /^Tutup #\d+ sell 0\.02 oleh Pasar dengan\s+Keuntungan -?[\d ]+\.\d{3}$/);
   assert.equal(await page.locator('#tpV').inputValue(), '0.02');
   await page.getByRole('button', { name: '+0.1' }).click(); assert.equal(await page.locator('#tpV').inputValue(), '0.12');
   await page.getByRole('button', { name: '-0.1' }).click(); await page.getByRole('button', { name: '-0.1' }).click(); assert.equal(await page.locator('#tpV').inputValue(), '0.01', 'volume is clamped to the minimum');
