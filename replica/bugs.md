@@ -46,3 +46,14 @@ Expected: the Akun page opens and nothing is logged as an error.
 Actual: the page opens, but `accountPage()` ends with `on('aRate', ...)`. The exchange-rate field only exists when the account currency is IDR, so with USD (the default) `$('aRate')` is null and the line throws `Cannot read properties of null (reading 'addEventListener')`. All other handlers were already attached, so nothing broke for the user, but the error is logged on every visit.
 Evidence: found while rendering sub-pages for the layout check. Case N3 fails on the old file with that message and passes after the fix.
 Fix: attach the handler only when the field exists.
+
+## B-005 (S3, fixed in "Fix stale page timer and null focus found by monkey test"): console TypeError every 500 ms after Akun baru page
+Steps: Pengaturan, open the account page, tap Akun baru (the new-account page replaces the account page without closing it).
+Expected: no errors. Actual: `pageTick` of the account page kept running against elements that no longer exist: `Cannot set properties of null (setting 'textContent')` twice a second until the page was closed.
+Evidence: random-tap (monkey) run, seeds 1 and 2. Test B1 fails on the old file with that message and passes after the fix.
+Fix: `openPage` clears `pageTick` first.
+
+## B-006 (S4, same commit): focus or select on a dialog input that was already removed
+Steps: open the text dialog (Tambahkan Teks) and dismiss it within 50 ms, or leave the Lot field before its deferred select runs.
+Actual: `Cannot read properties of null (reading 'focus')` in the console.
+Fix: `$('txIn')?.focus()` and `$('ocV')?.select()`.
