@@ -8,7 +8,7 @@ Hosting: GitHub Pages dari repo ini (`has_pages: true`, branch `main`). Menggabu
 
 ## Preflight
 
-- [x] e2e suite hijau: 74 lulus dari 74, 0 todo. Empat file: `flows.test.cjs` (perilaku), `layout.test.cjs` (ukuran, warna dan waktu animasi dari screenshot dan rekaman layar acuan, L1 sampai L32), `quotes.test.cjs` (menu dan animasi Quotes, Q1 sampai Q9), `chart.test.cjs` (C1 sampai C5).
+- [x] e2e suite hijau: 75 lulus dari 75, 0 todo. Empat file: `flows.test.cjs` (perilaku), `layout.test.cjs` (ukuran, warna dan waktu animasi dari screenshot dan rekaman layar acuan, L1 sampai L32), `quotes.test.cjs` (menu dan animasi Quotes, Q1 sampai Q9), `chart.test.cjs` (C1 sampai C5).
 - [x] tidak ada bug S1 atau S2 yang terbuka. B-001 (S2), B-002, B-003, B-004 semuanya sudah diperbaiki dan dijaga tes.
 - [~] parity: 85,0 dari 100 (49 baris dihitung). Must-have 15 dari 19 selesai. Skor naik dari 37,1 setelah kolom `clone` di `features.csv` diaudit satu per satu dengan tes atau screenshot. Empat must-have yang belum penuh:
   - Animasi pindah tab: sekarang diukur dari rekaman layar (kapsul 320 ms, layar memudar 220 ms), lihat `replica/motion.md`. Tinggal dicek oleh pemilik di iPhone.

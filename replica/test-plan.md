@@ -18,6 +18,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | F05-H1 | Leverage Unlimited is the default: 100 lots open with no margin held, no message | auto | pass |
 | F05-E1 | Unlimited leverage: no new position when equity is gone, worst position stopped out at zero equity | auto | pass |
 | F05-H2 | Leverage list on the account page ends with Unlimited, and it can be chosen | auto | pass |
+| F06-H1 | Floating profit (Trade rows, header total) shows three decimals and the second and third decimal keep moving | auto | pass |
 | F01-H1 | Order sheet (Trade tab, "Order baru"): Buy opens one position, sheet closes | auto | pass |
 | F01-E1 | Double tap on Buy opens only one position | auto | pass |
 | F01-E2 | Volume 100 lots at 1:100: nothing opens, no message, sheet stays open | auto | pass |
