@@ -36,7 +36,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L1 | Nav circle buttons 44 px with a 1 px rim, inset 20, 12 apart, centre y 66, fill #181818 | auto (`e2e/layout.test.cjs`) | pass |
 | L2 | Tab bar pill 21 px margins, 62 high, 21 above the bottom, flat fill, active colour | auto | pass |
 | L3 | Quotes: bid and ask edges 287 / 401, row pitch 68, digits 19 / 30 / 19, muted text, up and down colours | auto | pass |
-| L4 | Chart: pane and one-click bar at y 89, bar 41 high, blocks 124, TF label 18 px at x 14, bar fill colours | auto | pass |
+| L4 | Chart: one-click bar from y 88 with a 1 px line, blocks 41 high from y 89 and 124 wide, TF label 17.4 px at x 14, bar fill colours | auto | pass |
 | L5 | Trade: summary inset 20, pitch 23.3, title 23 px | auto | pass |
 | L6 | History: row pitch 57, inset 20, symbol 19, profit 18, second line 14 px muted | auto | pass |
 | L7 | Settings: first card below the title (B-003), margins 20, gap 20, rows 48 / 54, tile 29 at x 40, text at x 84, header chevron | auto | pass after fix (B-003) |
@@ -56,6 +56,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L21 | Settings: title floats over the list, content scrolled under it fades out (66 % black at the top, clear by y 126) | auto | pass |
 | L22 | Result panel after an order is sent: "Harap tunggu" first, then a panel from y 420.5 with 24 px close disc, Selesai pill and order text, leaves by itself | auto | pass |
 | L23 | Objek page: buttons 48 high at y 110, card 95.5 high, tool icons 60.6 apart at y 294.6, object card at y 361.9, swipe shows Hapus (63 x 45) and deletes | auto | pass |
+| L24 | Chart top matches the iPhone screenshot: 5 toolbar icons at the measured spots, #333 frame (left hairline, top line, axis line), grey header with bold XAUUSD and 4.3 px triangle, 9 x 5.7 chevrons, regular SELL and BUY | auto | pass |
 | Q1-Q9 | Quotes menus (250 x 166 list menu, shrink-out, 320 px symbol menu), symbol actions, Hapus persistence, table mode, edit mode, tab capsule and page timing (`e2e/quotes.test.cjs`) | auto | pass |
 | C1 | All nine timeframes M1 to MN can be picked, the label follows (`e2e/chart.test.cjs`) | auto | pass |
 | C2 | Wheel zoom stays between 1.5 and 40 px per candle, a drag pans the chart | auto | pass |

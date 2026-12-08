@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L23 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L24 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -67,13 +67,14 @@ test('L3 quotes: columns end at 287 and 401, rows 68 apart, digit sizes 19 / 30 
   for (const c of colours) assert.ok(['rgb(59, 130, 246)', 'rgb(221, 83, 63)', 'rgb(255, 255, 255)'].includes(c), 'price colour ' + c);
 }));
 
-test('L4 chart: pane and one-click bar start at y 89, bar 41 high with 124 px blocks, TF label 18 px', () => withApp(async ({ page }) => {
+test('L4 chart: the one-click bar starts at y 88 with a 1 px line, blocks 41 high from y 89 and 124 wide, TF label 17.4 px', () => withApp(async ({ page }) => {
   await tab(page, 'Grafik');
   await page.waitForSelector('#oc');
   const oc = await rect(page, '#oc');
-  near(oc.y, 89, 1, 'bar top'); near(oc.h, 41, 1, 'bar height');
+  near(oc.y, 88, 0.5, 'bar top'); near(oc.h, 42, 0.5, 'bar height');
+  near((await rect(page, '#ocS')).y, 89, 0.5, 'block top'); near((await rect(page, '#ocS')).h, 41, 0.5, 'block height');
   near((await rect(page, '#ocS')).w, 124, 1, 'sell block'); near((await rect(page, '#ocB')).w, 124, 1, 'buy block');
-  assert.equal(await css(page, '#cTf', 'fontSize'), '18px');
+  assert.equal(await css(page, '#cTf', 'fontSize'), '17.4px');
   const tf = await rect(page, '#cTf');
   near(tf.x, 14, 1, 'TF label left');
   // buy block and sell block use the up or down colour, never the old blues and reds
@@ -489,4 +490,31 @@ test('L23 Objek page: buttons 48 high at y 110, card 95.5 high at y 170, tool ic
   const d = await rect(page, '.og .odel'); near(d.w, 63, 0.5, 'Hapus width'); near(d.h, 45, 0.5, 'Hapus height'); near(414 - 20 - d.r, 10, 1, 'Hapus 10 from the card edge'); assert.equal(await css(page, '.og .odel', 'backgroundColor'), 'rgb(255, 59, 63)');
   await page.click('.og .odel'); await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => AT.S.objects.length), 0);
+}));
+
+test('L24 chart top matches the real screenshot: icons at the measured spots, 1 px #333 frame round the plot, grey header with bold XAUUSD and a small triangle, thick chevrons, regular SELL and BUY', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik'); await page.waitForTimeout(1000);
+  // toolbar svgs: viewBox origin / 3 is where the measured glyph box starts
+  const spots = {'#cCross': [154, 55, 22, 22], '#cInd': [199, 55, 16, 22], '#cObj': [238, 55, 21, 22], '#cNew': [336, 56, 24, 20], '#cOne': [377, 57, 24, 18]};
+  for (const [id, [x, y, w, h]] of Object.entries(spots)) {
+    const r = await rect(page, id + ' svg');
+    near(r.x, x, 0.45, id + ' left'); near(r.y, y, 0.45, id + ' top'); near(r.w, w, 0.1, id + ' width'); near(r.h, h, 0.1, id + ' height');
+  }
+  assert.equal(await css(page, '#cCross', 'color'), 'rgb(230, 230, 230)');
+  // pixel check of the plot frame: left hairline, 1 css px top line and axis line, all #333
+  const px = await page.evaluate(() => { const c = document.getElementById('cv'), d = c.getContext('2d'); const g = (x, y) => [...d.getImageData(x, y, 1, 1).data].slice(0, 3);
+    return {left: g(0, 200), leftIn: g(1, 200), top: [g(300, 1), g(300, 2), g(300, 3)], aboveTop: g(300, 0), axis: [g(1060, 200), g(1061, 200), g(1062, 200)], rightOut: g(1064, 200), w: c.width}; });
+  assert.equal(px.w, 1242);
+  const is = (p, v) => assert.ok(p.every(c => Math.abs(c - v) <= 2), `pixel ${p} is not grey ${v}`);
+  is(px.left, 51); is(px.leftIn, 0); px.top.forEach(t => is(t, 51)); is(px.aboveTop, 0); px.axis.forEach(a => is(a, 51)); is(px.rightOut, 0);
+  // header: 12 px grey text, 14.33 line pitch, XAUUSD bold, a 4.3 x 4.4 triangle in place of the glyph, M15 / M5 regular
+  assert.equal(await css(page, '#clab', 'fontSize'), '12px'); assert.equal(await css(page, '#clab', 'color'), 'rgb(219, 219, 219)');
+  near(parseFloat(await css(page, '#clab', 'lineHeight')), 14.33, 0.05, 'line height');
+  assert.equal(await css(page, '#clab .s', 'fontWeight'), '700');
+  const tri = await rect(page, '#clab .tri'); near(tri.w, 4.33, 0.1, 'triangle width'); near(tri.h, 4.4, 0.1, 'triangle height'); near(tri.x, 58.17, 0.3, 'triangle left');
+  assert.ok(!(await page.locator('#clab').innerText()).includes('▾'), 'no glyph triangle');
+  // one-click bar: regular SELL and BUY labels, 9 x 5.7 chevrons
+  assert.equal(await css(page, '#ocS small', 'fontWeight'), '400'); assert.equal(await css(page, '#ocB small', 'fontWeight'), '400');
+  for (const id of ['#ocDn', '#ocUp']) { const r = await rect(page, id + ' svg'); near(r.w, 12, 0.1, id + ' chevron box'); near(r.h, 7.33, 0.1, id + ' chevron box'); }
+  const sell = await rect(page, '#ocS small'); near(sell.x, 6, 0.4, 'SELL left');
 }));

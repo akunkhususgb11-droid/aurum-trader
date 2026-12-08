@@ -41,7 +41,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:none;border
 .num{font-variant-numeric:tabular-nums}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;background:#000}
 .nav{flex:none;position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(6px, calc(env(safe-area-inset-top) + 1px)) 20px 6px;min-height:calc(max(6px, calc(env(safe-area-inset-top) + 1px)) + 48px);background:#000;z-index:5}
-.nav.ov{background:linear-gradient(#000 55%,rgba(0,0,0,0))}.nav.cn{padding-bottom:2px;min-height:calc(max(6px, calc(env(safe-area-inset-top) + 1px)) + 44px)}main.q{margin-top:-23px}
+.nav.ov{background:linear-gradient(#000 55%,rgba(0,0,0,0))}.nav.cn{padding-bottom:1px;min-height:calc(max(6px, calc(env(safe-area-inset-top) + 1px)) + 43px)}main.q{margin-top:-23px}
 /* Pengaturan: judul melayang, isi yang digulir ke atas memudar di bawahnya */
 .nav.st{position:absolute;left:0;right:0;top:0;z-index:6;pointer-events:none;background:linear-gradient(rgba(0,0,0,.66) 0,rgba(0,0,0,.66) 51px,rgba(0,0,0,.15) 88px,rgba(0,0,0,0) 126px)}main.st{padding-top:calc(max(6px, calc(env(safe-area-inset-top) + 1px)) + 48px)}
 .nav .ttl{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;white-space:nowrap;top:max(31px, calc(env(safe-area-inset-top) + 23px))}
@@ -129,31 +129,31 @@ main.chart{overflow:hidden;padding-bottom:0}
 /* chart */
 .ctool{display:flex;align-items:center;width:100%;gap:4px}
 .ctool .tb{display:flex;align-items:center;gap:2px}
-.ctool .tb button{width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#fff}
+.ctool .tb button{width:42px;height:42px;display:flex;align-items:center;justify-content:center;color:#e6e6e6}
 .ctool .tb button.on{color:var(--blue)}
-.ctool .tb svg{width:24px;height:24px}
+.ctool .tb svg{width:22px;height:22px;flex:none}.ctool #cInd svg{width:16px;height:22px}.ctool #cObj svg{width:21px;height:22px}.ctool #cNew svg{width:24px;height:20px}.ctool #cOne svg{width:24px;height:18px;transform:translateX(1px)}.ctool #cCross svg{transform:translateX(-.667px)}.ctool #cInd svg,.ctool #cObj svg{transform:translateX(.333px)}
 .ctool .tf{font-size:17px;font-weight:600;min-width:44px;height:42px;text-align:left}
 .ctool .sp{flex:1}
 .ctool{position:relative}.ctool>div.tb:first-of-type{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:0}.ctool>div.tb:first-of-type button{width:41.6px}.ctool>div.tb:last-of-type{gap:0;margin-right:-10px}.ctool>div.tb:last-of-type button{width:40px}
 .tfrow{display:flex;align-items:center;width:100%;justify-content:space-between}
-.ctool .tf{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif!important;font-size:18px!important;font-weight:600!important;letter-spacing:.2px;margin-left:-2px}.ctool,.tfrow{width:calc(100% + 8px);margin:0 -4px}
+.ctool .tf{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif!important;font-size:17.4px!important;font-weight:600!important;letter-spacing:0;margin-left:-2px}.ctool,.tfrow{width:calc(100% + 8px);margin:0 -4px}
 .tfrow button{font-family:"Avenir Next Condensed","AvenirNextCondensed-DemiBold","Roboto Condensed","Arial Narrow",-apple-system,sans-serif;font-size:17.5px;font-weight:600;padding:10px 4px;min-width:34px;letter-spacing:.2px}
 .tfrow #tfX{font-family:-apple-system,sans-serif;font-size:20px;letter-spacing:1px}
 .tfrow button.on{color:var(--blue)}
-.oc{flex:none;display:grid;grid-template-columns:30% 1fr 1.3fr 1fr 30%;height:41px;background:#000}
+.oc{flex:none;display:grid;grid-template-columns:30% 1fr 1.3fr 1fr 30%;height:42px;background:#000}
 .oc .sb{background:var(--btn);color:#fff;text-align:right;padding:0 4px 1px 0;position:relative;display:flex;align-items:flex-end;justify-content:center}
 .oc.dn{color:#fff}.oc.dn .sb{background:var(--pdn)}
-.oc{position:relative}.oc input.mid{outline:none;caret-color:var(--blue);width:100%;text-align:center;font-size:16px;font-weight:500;color:#fff;border-radius:0;-webkit-appearance:none}
+.oc{position:relative}.oc input.mid{padding-top:2px;outline:none;caret-color:var(--blue);width:100%;text-align:center;font-size:16px;font-weight:500;color:#fff;border-radius:0;-webkit-appearance:none}
 .vpan{position:absolute;z-index:12;top:48px;left:calc((100% - 144px) / 2 - 1px);width:146px;background:#000;border:1px solid #2c2c2e;border-top:0;padding:6px 0 4px}
 .vpan[hidden]{display:none}.vadd{display:flex;justify-content:space-around;padding:4px 0 8px}.vadd button{color:var(--blue);font-size:15px}
-.vgrid{display:grid;grid-template-columns:1fr 1fr}.vgrid button{height:34px;font-size:17px;font-weight:500;color:#fff}.oc .sb small{position:absolute;left:7px;top:3px;font-size:10px;font-weight:600}
+.vgrid{display:grid;grid-template-columns:1fr 1fr}.vgrid button{height:34px;font-size:17px;font-weight:500;color:#fff}.oc .sb small{position:absolute;left:6px;top:3.67px;font-size:10px;font-weight:400}
 .oc .sb .price{font-size:17px}.oc .sb .price b{font-size:28px;line-height:1}
-.oc{border-top:.5px solid #48484a}.oc .mid{border-bottom:1px solid #48484a;box-sizing:border-box;background:#000;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
-.oc .mid svg{width:18px;height:18px}
+.oc{border-top:1px solid #333}.oc .mid{box-sizing:border-box;background:#000;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.oc .mid svg{width:12px;height:7.333px}#ocDn svg{transform:translate(-.47px,-.5px)}#ocUp svg{transform:translate(.5px,-.83px)}
 .cwrap{flex:1;position:relative;background:#000;touch-action:none;overflow:hidden}
 .cwrap canvas{position:absolute;inset:0;width:100%;height:100%}
-.clab{position:absolute;left:4px;top:3px;font-size:12px;line-height:1.3;pointer-events:none;z-index:2;color:#fff}
-.clab .s{color:#fff}
+.clab{position:absolute;left:4px;top:4.33px;font-size:12px;line-height:14.33px;pointer-events:none;z-index:2;color:#dbdbdb}
+.clab .s{font-weight:700;display:inline-block;width:52.77px}.clab .tri{display:inline-block;width:4.33px;height:4.4px;margin:0 4.9px 0 1.4px;vertical-align:1.45px;fill:currentColor}
 .cbtn{position:absolute;z-index:3;width:42px;height:42px;border-radius:50%;background:rgba(44,44,46,.85);display:flex;align-items:center;justify-content:center}
 .cbtn svg{width:20px;height:20px}
 .cmore{position:absolute;z-index:3;right:28px;bottom:16px;width:36px;height:28px;display:flex;align-items:center;justify-content:center}
@@ -388,9 +388,9 @@ body.barmode .tabbar{display:none}
     <section class="view" id="v-chart">
       <div class="oc" id="oc">
         <button class="sb" id="ocS"><small>SELL</small><span class="price num" id="ocSp">-</span></button>
-        <button class="mid" id="ocDn" aria-label="Kurangi volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button class="mid" id="ocDn" aria-label="Kurangi volume"><svg viewBox="427.45 316 36 22" fill="none" stroke="currentColor" stroke-width="5.95" stroke-linecap="round"><path d="M435.3 321.2 445.45 331.35 455.6 321.2"/></svg></button>
         <input class="mid num" id="ocV" value="0.01" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="Volume">
-        <button class="mid" id="ocUp" aria-label="Tambah volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 15 6-6 6 6"/></svg></button>
+        <button class="mid" id="ocUp" aria-label="Tambah volume"><svg viewBox="778.5 316 36 22" fill="none" stroke="currentColor" stroke-width="5.95" stroke-linecap="round"><path d="M786.33 332.4 796.5 322.25 806.62 332.4"/></svg></button>
         <button class="sb" id="ocB"><small>BUY</small><span class="price num" id="ocBp">-</span></button>
         <div class="vpan" id="vpan" hidden><div class="vadd"><button data-a="0.01">+0.01</button><button data-a="0.1">+0.1</button><button data-a="0.5">+0.5</button></div><div class="vgrid"></div></div>
       </div>
@@ -881,11 +881,11 @@ const IC = {
   back: sv('<path d="m15 5-7 7 7 7"/>', 'stroke-width="2.4"'),
   sort: sv('<path d="M7 4v16M4 7l3-3 3 3M4 17l3 3 3-3M13 7h7M13 12h5M13 17h3"/>'),
   clock: sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
-  cross: sv('<path d="M12 3v7M12 14v7M3 12h7M14 12h7"/>', 'stroke-width="1.6"'),
-  f: '<svg viewBox="0 0 24 24"><text x="12" y="18" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="19" fill="currentColor">ƒ</text></svg>',
-  obj: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="miter"><path d="M8.6 9.6H4.6v7.6h4"/><path d="M11.7 11.2A4.2 4.2 0 1 1 17.3 11"/><path d="M14.4 12.2 19.3 19.6H9.5z"/></svg>',
-  one: '<svg viewBox="0 0 26 24"><path d="M12.6 4.2H5.8A2.8 2.8 0 0 0 3 7v10a2.8 2.8 0 0 0 2.8 2.8h6.8z" fill="#d95c4e"/><path d="M13.4 4.2h6.8A2.8 2.8 0 0 1 23 7v10a2.8 2.8 0 0 1-2.8 2.8h-6.8z" fill="#4a86e8"/><rect x="7.6" y="9.2" width="10.8" height="5.6" rx="2.8" fill="#c3c8cc" stroke="#000" stroke-width="1.6"/></svg>',
-  clk: '<svg viewBox="0 0 24 24"><path d="M11.6 1.8a10.2 10.2 0 0 0 0 20.4v-3.6a6.6 6.6 0 0 1 0-13.2z" fill="#d95c4e"/><path d="M12.4 1.8a10.2 10.2 0 0 1 0 20.4v-3.6a6.6 6.6 0 0 0 0-13.2z" fill="#4a86e8"/><path d="M11 7.2v5.3l2.9 3.2" fill="none" stroke="#c3c8cc" stroke-width="2.1" stroke-linejoin="miter"/></svg>',
+  cross: '<svg viewBox="462 165 66 66" fill="none"><g stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M495 171v15M495 210v15M468 198h15M507 198h15"/></g><circle cx="495" cy="198" r="3" fill="currentColor"/></svg>',
+  f: '<svg viewBox="597 165 48 66"><path d="M636.90 173.00L636.90 173.50L638.88 174.50L637.54 178.50L628.32 179.50L626.86 180.50L624.85 183.50L623.87 186.50L623.17 191.50L634.75 192.50L632.25 197.50L622.93 198.50L622.65 203.50L621.84 209.50L620.81 213.50L619.22 217.50L617.34 220.50L615.48 222.50L612.66 224.50L609.76 225.50L609.76 226.00L603.92 226.00L603.92 225.50L601.22 224.50L602.71 219.50L610.81 218.50L612.81 216.50L614.83 212.50L616.08 207.50L616.96 198.50L608.24 197.50L610.74 192.50L617.11 191.50L618.19 184.50L620.13 179.50L621.43 177.50L623.37 175.50L626.96 173.50L626.96 173.00Z" fill="currentColor"/></svg>',
+  obj: '<svg viewBox="714 165 63 66" fill="none" stroke="currentColor"><path d="M745 192.5H721V216H745" stroke-width="6"/><circle cx="753.7" cy="186.3" r="15" stroke="#000" stroke-width="14"/><circle cx="753.7" cy="186.3" r="15" stroke-width="6"/><path d="M754.1 199.6 741 222H767.2z" stroke="#000" stroke-width="13" stroke-linejoin="round"/><path d="M754.1 199.6 741 222H767.2z" stroke-width="6"/></svg>',
+  one: '<svg viewBox="1131 171 72 54"><path d="M1143 177h22.5v42H1143a6 6 0 0 1-6-6v-30a6 6 0 0 1 6-6z" fill="#c95b4b"/><path d="M1168.5 177H1191a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6h-22.5z" fill="#4e84e6"/><rect x="1151.5" y="188.5" width="31" height="19" rx="9.5" fill="#000"/><rect x="1155" y="192" width="24" height="12" rx="6" fill="#b9bbc2"/></svg>',
+  clk: '<svg viewBox="1008 168 72 60"><defs><clipPath id="ckA"><path d="M1014 174.5h60v47h-60z"/></clipPath><clipPath id="ckB"><path d="M1000 150h42.8v100h-42.8z"/></clipPath></defs><g clip-path="url(#ckA)"><ellipse cx="1044" cy="198" rx="30" ry="26" fill="#4e84e6"/><g clip-path="url(#ckB)"><ellipse cx="1044" cy="198" rx="30" ry="26" fill="#c95b4b"/></g></g><path d="M1042.8 170h2.8v56h-2.8z"/><circle cx="1044" cy="198" r="18.3"/><path d="M1044 186V199.5L1051.5 208.5" fill="none" stroke="#b3bec2" stroke-width="6"/></svg>',
   trade: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="#d9363e"/><rect x="7" y="8.5" width="10" height="7" rx="1.6" fill="#3a8bff"/><path d="M10 12h4" stroke="#fff" stroke-width="1.6"/></svg>',
   dn: sv('<path d="m6 9 6 6 6-6"/>', 'stroke-width="2.4"'), up: sv('<path d="m6 15 6-6 6 6"/>', 'stroke-width="2.4"'),
   ud: sv('<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>', 'stroke-width="2"'),
@@ -2169,7 +2169,7 @@ function objDist(o, m, p) {
 // ===================== Grafik =====================
 const CH = {lvMode: 'auto', modeT: 0, voff: 0, free: !!S.cs.free, vs: 1, spacing: 5, scroll: 0, cross: false, cp: null, cs: null, ruler: false, draw: null, first: null, ptrs: new Map(), pinch: null, drag: null, tfMode: false};
 const cv = $('cv'), cw = $('cwrap');
-const COL = {ma1: '#f2a33a', ma2: '#b07cff', bb: '#4fb6d6', grid: '#373c4c', axis: '#d9d9d9'};
+const COL = {ma1: '#f2a33a', ma2: '#b07cff', bb: '#4fb6d6', grid: '#3c3c40', axis: '#dbdbdb'};
 function renderChartNav() {
   if (CH.tfMode) {
     $('nav').innerHTML = `<div class="tfrow">${TFS.map(t => `<button data-tf="${t}" class="${t === S.tf ? 'on' : ''}">${t}</button>`).join('')}<button id="tfX" aria-label="Tutup">⋯</button></div>`;
@@ -2237,7 +2237,7 @@ function drawChart() {
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.letterSpacing = '0px'; c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   const m = model(); lastModel = m; barValidUI();
   const I = S.ind, last = (M.candles[S.tf] || []).slice(-1)[0];
-  let lab = `<span class="s">${SYM.name} ▾</span> ${S.tf}`;
+  let lab = `<span class="s">${SYM.name}</span><svg class="tri" viewBox="0 0 13 13.2"><path d="M0 0h13L6.5 13.2z"/></svg>${S.tf}`;
   const cpC = CH.cp && m ? m.a[Math.round(m.L.idx(Math.min(CH.cp.x, m.L.cw)))] : null;
   const selLv = barState && barState.type !== 'done';
   if (CH.cross && cpC) lab += `, ${fp(cpC.o)} ${fp(cpC.h)} ${fp(cpC.l)} ${fp(cpC.c)}${CH.tmpX ? '' : '<br>' + (CH.ruler ? 'Penggaris: geser ujungnya untuk mengubah ukuran' : 'Pindahkan penunjuk silang atau ketuk grafik untuk beralih ke penggaris')}`;
@@ -2258,7 +2258,7 @@ function drawChart() {
   const tag = (s, y, bg, fg = '#000') => { c.fillStyle = bg; c.fillRect(L.cw + 1, y - 8.5, L.axisW - 1, 17); txt(s, L.cw + 4, y + .5, fg); };
   // kisi
   // kisi gaya asli: garis harga tiap ~38px (nilai tidak dibulatkan), garis waktu tiap ~45px, label tiap 2 garis
-  c.font = '12px -apple-system,system-ui'; c.letterSpacing = '0px';
+  c.font = '11.3px -apple-system,system-ui'; c.letterSpacing = '.3px';
   for (let y0 = 24; y0 < L.mh - 6; y0 += 40) { const y = Math.round(y0 * dpr) / dpr + .5 / dpr, p = m.hi - y / L.mh * (m.hi - m.lo); line(0, y, L.cw, y, COL.grid, 1 / dpr, [3, 3]); txt(fp(p), L.cw + 5, y, COL.axis); }
   const ge = Math.max(1, Math.round(48 / L.sp));
   for (let i = r0; i <= r1; i++) if (i % ge === 0) { const x = L.x(i); line(Math.round(x * dpr) / dpr + .5 / dpr, 0, Math.round(x * dpr) / dpr + .5 / dpr, totalH, COL.grid, 1 / dpr, [3, 3]); if (i % (2 * ge) === 0 && x > -2 && x < L.cw - 60) txt(tlabel(a[i].t), x + 4, totalH + L.timeH / 2 + 1, COL.axis, 'left'); }
@@ -2347,7 +2347,7 @@ function drawChart() {
     const dg = Math.abs(hi - lo) >= 1000 ? 0 : Math.abs(hi - lo) >= 10 ? 2 : 4;
     pane(iLabel(q.x), lo, hi, lv, yf => { for (const ln of q.r.lines) drawLn(ln, yf); }, () => m.v(q.r.lines[0]?.v, r1), dg);
   }
-  line(L.cw + .5, 0, L.cw + .5, totalH, '#3a3a3c', 1); line(0, totalH + .5, L.W, totalH + .5, '#3a3a3c', 1);
+  line(L.cw - .167, 0, L.cw - .167, totalH, '#333', 1); line(-.167, 0, -.167, totalH, '#333', 1); line(0, .833, L.cw, .833, '#333', 1); line(0, totalH + .5, L.W, totalH + .5, '#333', 1);
   // tanda geser kanan
   c.fillStyle = '#5a5a5e'; const sx = L.cw - L.shift; c.beginPath(); c.moveTo(sx - 5, totalH); c.lineTo(sx + 5, totalH); c.lineTo(sx, totalH - 7); c.fill();
   // crosshair

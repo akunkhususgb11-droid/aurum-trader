@@ -38,12 +38,20 @@ Reference: `replica/screens/ref-01..07.png`. Aurum: `index.html` rendered at 414
 
 ## Putaran rekaman layar
 
-Ukuran dari rekaman layar (1 css px = 2.145 px video). Nilai lengkap ada di `replica/motion.md` dan di tes L12 sampai L22.
+Ukuran dari rekaman layar (1 css px = 2.145 px video). Nilai lengkap ada di `replica/motion.md` dan di tes L12 sampai L24.
 
 - Kartu tekan lama Riwayat: margin 8, radius 9, tinggi 201, header 56 (hijau `#031e01` untuk untung, merah tua untuk rugi), badan `#19181b`, teks nilai `#d1d1d6`, kisi S/L T/P dua kolom 145.4 px dan 190 px. Menu di bawahnya 100 tinggi dengan jarak 8. Layar redup 27 % tanpa blur.
 - Panel hasil order: panel `#19181b` dari y 420.5 sampai bawah, radius atas 20, cakram tutup 24 px (`#353437`), pil Selesai 28 tinggi (`#1c2720`, teks `#4d895c`), teks 22 px dengan tinggi baris 28, biru `#0075ff`, merah `#de2e20`, hijau `#05ae24`.
 - Bar Selesai: pil `#40844c` lebar 107.7, lingkaran centang hanya garis tepi putih 2 px, cakram jurnal 34 px `#272727`.
 - Pengaturan: judul melayang, gradasi hitam 66 % di atas sampai y 51, 15 % di y 88, bening di y 126.
+
+## Putaran screenshot iPhone (bagian atas Grafik, 1242 x 554)
+
+Diukur per piksel dari foto asli (1 css px = 3 px), dites di L24.
+
+- Ikon toolbar abu terang `#e6e6e6` (bukan putih). Silang: empat lengan bulat terpisah tebal 6 px (panjang 21 px) dan titik tengah r 3 px, kotak 60 x 60 px. Huruf ƒ: miring tebal, kait atas, palang tengah bersudut miring, lengkung kiri bawah, 38 x 53 px, bentuknya diambil dari tepi per baris. Bentuk: kurung siku, cincin r 15 tebal 6, segitiga sama sisi, tiap bentuk dipotong halo hitam 4 sampai 6 px. Jam: cincin elips 60 x 47 px dengan lubang bulat r 18,3, kiri `#c95b4b` kanan `#4e84e6`, celah hitam 2,8 px, jarum `#b3bec2`. Kotak: 60 x 42 px radius 6, pil `#b9bbc2` 24 x 12 dengan garis hitam 3 px.
+- Label TF: Avenir Next Condensed, 17,4 px, putih. Bar satu klik mulai y 88 dengan garis 1 px `#333`; blok biru 41 tinggi dari y 89. SELL dan BUY regular (bukan semibold), 6 px dari kiri blok. Chevron tebal 5,95 px, ujung bulat, sudut 45 derajat, kotak 9 x 5,7 css.
+- Kepala grafik: teks 12 px `#dbdbdb`, pitch baris 14,33, XAUUSD tebal, segitiga kecil 4,33 x 4,4 css (bukan glyph), TF reguler. Bingkai plot `#333`: garis kiri satu piksel fisik, garis atas dan garis sumbu setebal 1 css (sumbu di x 353,33). Kisi `#3c3c40` putus-putus 3 / 3. Label sumbu 11,3 px `#dbdbdb` dengan jarak huruf 0,3 px.
 
 ## Not covered here
 
