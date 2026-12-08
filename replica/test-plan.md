@@ -14,6 +14,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | N2 | Each tab shows its own screen | auto | pass |
 | N3 | Account page opens from Pengaturan without errors | auto | pass after fix (B-004) |
 | B1 | Account page to Akun baru page leaves no stale page timer (monkey finding) | auto | pass after fix (B-005) |
+| B2 | Sell, Buy and Close taps while the Trade page slides away do nothing (monkey finding) | auto | pass after fix (B-007) |
 | F01-H1 | Order sheet (Trade tab, "Order baru"): Buy opens one position, sheet closes | auto | pass |
 | F01-E1 | Double tap on Buy opens only one position | auto | pass |
 | F01-E2 | Volume 100 lots shows "Dana tidak cukup", no position | auto | pass |

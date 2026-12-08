@@ -1832,7 +1832,7 @@ function tpWireStops(base) {
 const tpErr = m => { const w = $('tpWarn'); if (!w) return; w.textContent = m; w.classList.add('err'); };
 // Setelah tekan: bar jadi oranye dan muncul "Harap tunggu" sebentar, lalu layar selesai.
 function tpFinish(html, close) {
-  tpS.busy = true; pageTick = null;
+  if (!tpS) return; tpS.busy = true; pageTick = null;
   const c = $('tpClose'); if (c) c.classList.add('org');
   $('tpWarn')?.remove(); $('pB').insertAdjacentHTML('beforeend', '<div class="tpq">Harap tunggu...<br>order sedang dikirim ke server</div>');
   setTimeout(() => {
@@ -1863,16 +1863,17 @@ function tradePage(o = {}) {
   $('tpTy').onclick = () => popMenu($('tpTy'), OTABS.map(([k, l]) => ({label: l, checked: k === 'market', fn: k === 'market' ? null : () => { closePage(); tpS = null; setTimeout(() => orderSheet(k), 320); }})));
   $('tpFl').onclick = () => popMenu($('tpFl'), [{label: 'Fill atau Kill', checked: true}]);
   const go = side => {
-    if (tpS.busy) return; const v = val('tpV'), px = curPrice(side), e = marketOrder(side, v, val('tpSl'), val('tpTp')); if (e) return tpErr(e);
+    if (!tpS || tpS.busy) return; const v = val('tpV'), px = curPrice(side), e = marketOrder(side, v, val('tpSl'), val('tpTp')); if (e) return tpErr(e);
     const np = S.positions[S.positions.length - 1]; tpFinish(tpRes(np.id, side, v, px));
   };
   $('tpSell').onclick = () => go('sell'); $('tpBuy').onclick = () => go('buy');
   const cl = $('tpClose'); if (cl) cl.onclick = () => {
-    if (tpS.busy) return; const q = S.positions.find(x => x.id === tpS.pos); if (!q) return tpErr('Posisi sudah tertutup');
+    if (!tpS || tpS.busy) return; const q = S.positions.find(x => x.id === tpS.pos); if (!q) return tpErr('Posisi sudah tertutup');
     const v = Math.min(val('tpV') ?? q.vol, q.vol), cp = q.side === 'buy' ? M.bid : M.ask, e = closePos(q.id, v); if (e) return tpErr(e);
     tpFinish(tpRes(S.deals[S.deals.length - 1].id, q.side === 'buy' ? 'sell' : 'buy', v, cp));
   };
   function tick() {
+    if (!tpS) return;
     $('tpPx').innerHTML = tpPx(M.bid, M.dir < 0 ? 'pd' : 'pu') + tpPx(M.ask, M.dir < 0 ? 'pd' : 'pu');
     const q = tpS.pos != null ? S.positions.find(x => x.id === tpS.pos) : null, c = $('tpClose'); if (!c) return;
     if (!q) { c.hidden = true; return; }

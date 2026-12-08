@@ -57,3 +57,9 @@ Fix: `openPage` clears `pageTick` first.
 Steps: open the text dialog (Tambahkan Teks) and dismiss it within 50 ms, or leave the Lot field before its deferred select runs.
 Actual: `Cannot read properties of null (reading 'focus')` in the console.
 Fix: `$('txIn')?.focus()` and `$('ocV')?.select()`.
+
+## B-007 (S3, fixed in "Trade page taps after close are ignored"): TypeError when Sell, Buy or Close is tapped while the Trade page slides away
+Steps: open the Trade page, tap Kembali, tap Sell by Market in the next 300 ms (monkey test, seed 23).
+Expected: nothing happens. Actual: `Cannot read properties of null (reading 'busy')` and `(reading 'pos')`, because closing the page sets `tpS = null` while the buttons and the price ticker still ran. No order was placed (the error came first), but the console showed errors.
+Evidence: test B2 fails on the old file and passes after the fix.
+Fix: `tpS` null guards in the Sell/Buy/Close handlers, `tpFinish` and the price ticker.

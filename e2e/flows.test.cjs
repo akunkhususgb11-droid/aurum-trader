@@ -53,6 +53,15 @@ test('B1 moving from the account page to the new-account page leaves no stale pa
   await ctx.clock.runFor(1000);
 }));
 
+test('B2 Sell, Buy and Close taps that land while the Trade page is sliding away do nothing and throw nothing (found by monkey test)', () => withApp(async ({ page, ctx }) => {
+  await tab(page, 'Trade');
+  await page.locator('#nTp').click();
+  await page.locator('#tpSell').waitFor();
+  await page.evaluate(() => { const b = id => document.getElementById(id); b('tpBack').click(); for (const id of ['tpSell', 'tpBuy', 'tpClose', 'tpOk']) b(id)?.click(); });
+  await ctx.clock.runFor(2000);
+  assert.equal((await state(page)).positions.length, 0, 'no order from a closed page');
+}));
+
 // ---------- F02: one-click trading from the chart ----------
 test('F02-H1 one-click BUY opens one buy position at the default volume', () => withApp(async ({ page }) => {
   await tab(page, 'Grafik');
