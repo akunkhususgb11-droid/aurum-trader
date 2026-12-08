@@ -69,6 +69,10 @@ Diukur per piksel dari screenshot penuh 1242 x 2688, dites di L26 sampai L28.
 
 Tidak bisa diuji di sandbox: lebar huruf SF dan Avenir Next Condensed. Selisih lebar teks 3 sampai 5 persen di screenshot sandbox berasal dari huruf cadangan, bukan dari CSS.
 
+## Riwayat (screenshot pengguna, 10.38)
+
+Daftar bergulir di bawah bar atas dan di bawah status bar. Teks di bawahnya meredup: kecerahan 15 persen di 0 sampai 36 css, 70 persen di 85 css, penuh di 105 css. Lingkaran dan kapsul memakai kaca (abu 24 di atas hitam, blur sekitar 8 css). Untung positif biru, negatif merah, nol tidak ditulis. Baris `sell` merah, `buy` biru.
+
 ## Not covered here
 
 - Font face and weight: needs a clone screenshot from the same phone next to the reference. If Aurum already shows Avenir Next Condensed on the phone, the typeface matches and the gap is weight or size.

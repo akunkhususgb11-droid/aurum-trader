@@ -62,6 +62,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L27 | Settings tiles: 87 px at x 120 with the real colours and radius 20, rows exactly 48 / 54 high, tile tops on the measured pixels | auto | pass |
 | L28 | Chart bottom: 8 px per bar, axis line on device rows 2389 to 2391, ticks under the labels, #333 marker triangle, three small dots in the price column | auto | pass |
 | L29 | History rows closed by SL, stop out or TP stay plain rows (relative, no background, no radius) with a 3 px edge mark; no class clash with the order result panel | auto | pass |
+| L30 | History scrolls under a floating nav (dark top fade, glass circles and capsule with blur), controls stay tappable, positive profit blue, zero profit blank | auto | pass |
 | Q1-Q9 | Quotes menus (250 x 166 list menu, shrink-out, 320 px symbol menu), symbol actions, Hapus persistence, table mode, edit mode, tab capsule and page timing (`e2e/quotes.test.cjs`) | auto | pass |
 | C1 | All nine timeframes M1 to MN can be picked, the label follows (`e2e/chart.test.cjs`) | auto | pass |
 | C2 | Wheel zoom stays between 1.5 and 40 px per candle, a drag pans the chart | auto | pass |

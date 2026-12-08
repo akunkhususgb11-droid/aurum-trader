@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L29 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L30 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -150,7 +150,7 @@ test('L9 history nav: pill 262 wide from x 76, 48 high, centred at y 66, capsule
   const seg = await rect(page, '#nav .seg'), cap = await rect(page, '#nav .seg button.on');
   near(seg.x, 76, 0.5, 'pill left'); near(seg.w, 262, 0.5, 'pill width'); near(seg.h, 48, 0.5, 'pill height'); near(seg.y + seg.h / 2, 66, 1, 'pill centre y');
   near(cap.x, 80, 0.5, 'capsule left'); near(cap.w, 79.3, 0.5, 'capsule width'); near(cap.h, 40, 0.5, 'capsule height');
-  assert.equal(await css(page, '#nav .seg', 'backgroundColor'), 'rgb(24, 24, 24)');
+  assert.equal(await css(page, '#nav .seg', 'backgroundColor'), 'rgba(48, 48, 48, 0.5)', 'glass: 24 grey over black');
   assert.equal(await css(page, '#nav .seg button.on', 'backgroundColor'), 'rgb(58, 58, 58)');
   assert.equal(await css(page, '#nav .seg button', 'fontSize'), '15px');
   const l = await rect(page, '#nav > button', 0), r = await rect(page, '#nav > button', 1);
@@ -614,4 +614,27 @@ test('L29 history rows closed by stop loss, stop out or take profit keep the pla
   assert.ok(rows.some(r => /hsl/.test(r.cls) && r.bar === 'rgb(255, 59, 48)'), 'red edge mark for stop loss / stop out');
   assert.ok(rows.some(r => /htp/.test(r.cls) && r.bar === 'rgb(48, 209, 88)'), 'green edge mark for take profit');
   assert.equal(await page.locator('.rsl').count(), 0, 'no result panel');
+}));
+
+test('L30 history is a scroll-under page like the real app: nav floats over the rows with a dark top fade, glass controls, positive profit blue, zero profit blank', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { const now = Date.now(); for (let i = 0; i < 14; i++) AT.S.closed.push({id: 9100 + i, pos: 9100 + i, side: 'buy', vol: 0.02, open: 3750, close: 3750.5, t1: now - 90000 + i, t2: now - 60000 + i * 1000, sl: null, tp: null, profit: i === 3 ? 0 : (i % 2 ? -12.4 : 1.2), reason: ''}); });
+  await tab(page, 'Riwayat'); await page.waitForTimeout(800);
+  assert.equal(await css(page, '#nav', 'position'), 'absolute', 'nav floats over the list');
+  assert.ok((await css(page, '#nav', 'backgroundImage')).includes('linear-gradient'), 'dark top fade');
+  assert.ok((await css(page, '#nav .seg', 'backdropFilter') + await css(page, '#nav .seg', 'webkitBackdropFilter')).includes('blur'), 'glass capsule');
+  assert.ok((await css(page, '#nav > button', 'backdropFilter') + await css(page, '#nav > button', 'webkitBackdropFilter')).includes('blur'), 'glass circles');
+  await page.evaluate(() => { document.getElementById('main').scrollTop = 0; }); await page.waitForTimeout(200);
+  const first = await page.evaluate(() => { const r = document.querySelector('#v-history .prow').getBoundingClientRect(); return r.y; });
+  near(first, 93, 1.5, 'first row starts under the nav, as before');
+  await page.evaluate(() => { document.getElementById('main').scrollTop = 120; }); await page.waitForTimeout(200);
+  const y2 = await page.evaluate(() => document.querySelector('#v-history .prow').getBoundingClientRect().y);
+  assert.ok(y2 < 93 - 100, 'rows slide up under the nav: ' + y2);
+  await page.getByRole('button', { name: 'Order', exact: true }).click(); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => document.querySelector('#nav .seg button.on').dataset.m), 'ord', 'controls stay tappable');
+  await page.getByRole('button', { name: 'Posisi', exact: true }).click(); await page.waitForTimeout(300);
+  const prof = await page.evaluate(() => [...document.querySelectorAll('#v-history .prow .prof')].map(e => [e.textContent.trim(), getComputedStyle(e).color]));
+  assert.ok(prof.some(p => p[0] === '' ), 'zero profit shows nothing');
+  assert.ok(prof.some(p => p[0] === '1.20' && p[1] === 'rgb(59, 130, 246)'), 'positive profit is blue');
+  assert.ok(prof.some(p => p[0] === '-12.40' && p[1] === 'rgb(221, 83, 63)'), 'negative profit is red');
+  await tab(page, 'Quotes'); assert.equal(await css(page, '#nav', 'position') === 'absolute', false, 'other tabs keep their own nav');
 }));

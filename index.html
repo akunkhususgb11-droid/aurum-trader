@@ -44,6 +44,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:none;border
 .nav.ov{background:linear-gradient(#000 55%,rgba(0,0,0,0))}.nav.cn{padding-bottom:1px;min-height:calc(max(6px, calc(env(safe-area-inset-top) + 1px)) + 43px)}main.q{margin-top:-23px}
 /* Pengaturan: judul melayang, isi yang digulir ke atas memudar di bawahnya */
 .nav.st{position:absolute;left:0;right:0;top:0;z-index:6;pointer-events:none;background:linear-gradient(rgba(0,0,0,.66) 0,rgba(0,0,0,.66) 51px,rgba(0,0,0,.15) 88px,rgba(0,0,0,0) 126px)}main.st{padding-top:calc(max(6px, calc(env(safe-area-inset-top) + 1px)) + 48px)}
+.nav.hv{position:absolute;left:0;right:0;top:0;z-index:6;pointer-events:none;background:linear-gradient(rgba(0,0,0,.85) 0,rgba(0,0,0,.84) 36px,rgba(0,0,0,.3) 85px,rgba(0,0,0,0) 128px)}.nav.hv>*{pointer-events:auto}main.hv{padding-top:calc(max(6px, calc(env(safe-area-inset-top) + 1px)) + 48px)}.nav.hv .rb,.nav.hv .seg{background:rgba(48,48,48,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .nav .ttl{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:17px;font-weight:600;white-space:nowrap;top:max(31px, calc(env(safe-area-inset-top) + 23px))}
 .nav .ng{display:flex;gap:12px;align-items:center}
 .rb{flex:none;padding:0;box-sizing:border-box;width:44px;height:44px;margin:-1px 0;border-radius:50%;background:#181818;box-shadow:inset 0 0 0 1px #313131;display:flex;align-items:center;justify-content:center;color:#fff}
@@ -1224,7 +1225,7 @@ function renderHistory() {
   let rows = [], foot = '';
   if (hMode === 'pos') {
     rows = S.closed.filter(c => c.t2 >= from).map(c => ({t: c.t1, t2: c.t2, id: c.id, side: c.side, vol: c.vol, profit: c.profit, html: `
-    <div class="prow ${c.reason === 'sl' || c.reason === 'so' ? 'hsl' : c.reason === 'tp' ? 'htp' : ''}" data-h="${c.id}"><div class="a"><span>${B} ${sd(c.side)}${c.side} ${fv(c.vol)}</span></span><span class="prof num ${pcls(c.profit)}">${money(c.profit)}</span></div>
+    <div class="prow ${c.reason === 'sl' || c.reason === 'so' ? 'hsl' : c.reason === 'tp' ? 'htp' : ''}" data-h="${c.id}"><div class="a"><span>${B} ${sd(c.side)}${c.side} ${fv(c.vol)}</span></span><span class="prof num ${pcls(c.profit)}">${c.profit ? money(c.profit) : ''}</span></div>
     <div class="b num"><span>${fp(c.open)} → ${fp(c.close)}</span><span>${fdate(c.t2)}</span></div></div>`}));
     rows = rows.concat(deals.filter(d => d.type === 'balance').map(balRow));
   }
@@ -2557,7 +2558,7 @@ function go(t) {
   tab = t; closePop();
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + t));
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  $('main').classList.toggle('chart', t === 'chart'); $('main').classList.toggle('q', t === 'quotes'); $('nav').classList.toggle('ov', t === 'quotes'); $('nav').classList.toggle('cn', t === 'chart'); $('nav').classList.toggle('st', t === 'settings'); $('main').classList.toggle('st', t === 'settings'); $('main').classList.toggle('hist', t === 'history'); $('main').scrollTop = 0;
+  $('main').classList.toggle('chart', t === 'chart'); $('main').classList.toggle('q', t === 'quotes'); $('nav').classList.toggle('ov', t === 'quotes'); $('nav').classList.toggle('cn', t === 'chart'); $('nav').classList.toggle('st', t === 'settings'); $('nav').classList.toggle('hv', t === 'history'); $('main').classList.toggle('hv', t === 'history'); $('main').classList.toggle('st', t === 'settings'); $('main').classList.toggle('hist', t === 'history'); $('main').scrollTop = 0;
   { const k = TABS.indexOf(t); $('tabbar').style.setProperty('--cx', k * 68.333 + 'px'); $('tabbar').style.setProperty('--cw', (k === 4 ? 90 : 75.333) + 'px'); }
   if (t !== prev) for (const el of [$('v-' + t), $('nav')]) { el.classList.remove('fin'); void el.offsetWidth; el.classList.add('fin'); }
   render(); if (t === 'history') $('main').scrollTop = $('main').scrollHeight;
