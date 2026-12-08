@@ -15,9 +15,12 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | N3 | Account page opens from Pengaturan without errors | auto | pass after fix (B-004) |
 | B1 | Account page to Akun baru page leaves no stale page timer (monkey finding) | auto | pass after fix (B-005) |
 | B2 | Sell, Buy and Close taps while the Trade page slides away do nothing (monkey finding) | auto | pass after fix (B-007) |
+| F05-H1 | Leverage Unlimited is the default: 100 lots open with no margin held, no message | auto | pass |
+| F05-E1 | Unlimited leverage: no new position when equity is gone, worst position stopped out at zero equity | auto | pass |
+| F05-H2 | Leverage list on the account page ends with Unlimited, and it can be chosen | auto | pass |
 | F01-H1 | Order sheet (Trade tab, "Order baru"): Buy opens one position, sheet closes | auto | pass |
 | F01-E1 | Double tap on Buy opens only one position | auto | pass |
-| F01-E2 | Volume 100 lots shows "Dana tidak cukup", no position | auto | pass |
+| F01-E2 | Volume 100 lots at 1:100: nothing opens, no message, sheet stays open | auto | pass |
 | F01-E3 | Stop loss on the wrong side of a buy is rejected | auto | pass |
 | F01-N1 | Pending order: wrong side rejected, right side stored | auto | pass |
 | F02-H1 | One-click BUY opens one buy position at 0.01 | auto | pass |

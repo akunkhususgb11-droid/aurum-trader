@@ -476,7 +476,7 @@ function aggregate(src, tf) {
 // Warna menurut peran. Nilainya sama dengan token di :root: naik/beli, turun/jual, candle naik/turun, tanda harga.
 const C_UP = '#3b82f6', C_DN = '#dd533f', C_CU = '#51a399', C_CD = '#dd5e56', C_TAG = '#51a399';
 const DEF = () => ({
-  accountName: 'Aurum Demo', login: 100000000 + Math.floor(Math.random() * 899999999), balance: 10000, leverage: 100,
+  accountName: 'Aurum Demo', login: 100000000 + Math.floor(Math.random() * 899999999), balance: 10000, leverage: 0,
   spread: 0.20, delay: 5, stopOut: 50, marginCall: 100, positions: [], orders: [], closed: [], orderHist: [], deals: [],
   ticket: 1000001, apiKey: '', oneClick: true, vol: 0.01, tf: 'M15', style: 'candles', objects: [], showLevels: true, showAsk: true,
   cur: 'USD', rate: 16500, broker: 'Aurum Markets Ltd.', server: 'AurumGlobal-Demo01', ap: 'Access Server WEB 1',
@@ -718,7 +718,10 @@ function applyCandle(k) {
 // ===================== Mesin trading =====================
 const marketOpen = t => { const d = new Date(t), wd = d.getUTCDay(), h = d.getUTCHours(); if (wd === 6) return false; if (wd === 0) return h >= 22; if (wd === 5) return h < 21; return true; };
 const profit = p => { if (!(M.bid > 0)) return 0; const diff = p.side === 'buy' ? M.bid - p.open : p.open - M.ask; return diff * p.vol * SYM.contract; };
-const reqMargin = (vol, price) => vol * SYM.contract * price / S.leverage;
+// Leverage 0 = Unlimited: tidak ada margin yang ditahan, jadi order hanya ditolak kalau ekuitas sudah di bawah nol.
+const levTxt = l => l > 0 ? '1:' + l : 'Unlimited';
+const reqMargin = (vol, price) => S.leverage > 0 ? vol * SYM.contract * price / S.leverage : 0;
+const NOFUNDS = 'Dana tidak cukup'; // ditolak tanpa tulisan apa pun di layar
 const posMargin = p => reqMargin(p.vol, p.open);
 const floating = () => S.positions.reduce((s, p) => s + profit(p), 0);
 const usedMargin = () => S.positions.reduce((s, p) => s + posMargin(p), 0);
@@ -745,7 +748,7 @@ function marketOrder(side, vol, sl, tp) {
   if (!validVol(vol)) return 'Volume tidak valid';
   if (!validStops(side, side === 'buy' ? M.bid : M.ask, sl, tp)) return 'Stop tidak valid (SL/TP)';
   const price = curPrice(side);
-  if (freeMargin() - reqMargin(vol, price) < 0) return 'Dana tidak cukup';
+  if (freeMargin() - reqMargin(vol, price) < 0) return NOFUNDS;
   openPos(side, vol, price, sl, tp, 'market'); buzz(); return null;
 }
 // Stop Limit: saat harga menyentuh "Harga", dipasang order Limit di "Harga Stop Limit" (lim).
@@ -848,9 +851,11 @@ function processTrading() {
     else if (tpHit) { closePos(p.id, null, 'tp'); toast(`#${p.id} ditutup oleh Take Profit`); }
   }
   let g = 0, lvl;
-  while ((lvl = marginLevel()) !== null && lvl < S.stopOut && g++ < 100) {
+  // Dengan leverage Unlimited tidak ada level margin; posisi terburuk ditutup saat ekuitas habis.
+  const broke = () => { lvl = marginLevel(); return S.positions.length > 0 && (lvl !== null ? lvl < S.stopOut : S.leverage === 0 && equity() <= 0); };
+  while (broke() && g++ < 100) {
     const worst = S.positions.reduce((a, b) => profit(a) < profit(b) ? a : b);
-    closePos(worst.id, null, 'so'); toast(`Stop out: #${worst.id} ditutup, level margin ${lvl.toFixed(1)}%`);
+    closePos(worst.id, null, 'so'); toast(`Stop out: #${worst.id} ditutup${lvl !== null ? `, level margin ${lvl.toFixed(1)}%` : ''}`);
   }
 }
 
@@ -1320,7 +1325,7 @@ function renderSettings() {
 // Pengaturan lain: harga & trade
 function morePage() {
   const ch = IC.chev.replace('<svg', '<svg width="16" height="16"'), row = (id, bg, icon, t, sub) => `<button class="srow" id="${id}">${tile(bg, TI[icon])}<span class="tx">${t}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chev">${ch}</span></button>`;
-  openPage('Pengaturan', `<div class="grp">${row('mPrice', '#ff9f0a', 'clock', 'Harga & Jeda', `Tertunda ${S.delay} menit`)}${row('mTrade', '#ff453a', 'trade', 'Trade', `Leverage 1:${S.leverage}`)}</div>`);
+  openPage('Pengaturan', `<div class="grp">${row('mPrice', '#ff9f0a', 'clock', 'Harga & Jeda', `Tertunda ${S.delay} menit`)}${row('mTrade', '#ff453a', 'trade', 'Trade', `Leverage ${levTxt(S.leverage)}`)}</div>`);
   on('mPrice', 'click', pricePage); on('mTrade', 'click', tradeSetPage);
 }
 // Halaman Akun: semua data akun bisa diubah (nama, broker, ID, server, saldo).
@@ -1329,7 +1334,7 @@ function accountPage() {
   openPage('Akun', `
     <div class="acc"><span class="coin">Au</span><div style="flex:1"><b>${esc(S.accountName)}</b><small class="num">${esc(String(S.login))} - ${esc(S.server)}</small><small class="num" id="aBal"></small></div></div>
     <div class="sect">DATA AKUN</div>
-    <div class="grp">${fld('Nama', tin('aN', S.accountName))}${fld('Broker', tin('aBr', S.broker))}${fld('ID akun', tin('aId', S.login, 'numeric'))}${fld('Server', tin('aSv', S.server))}${fld('Access point', tin('aAp', S.ap))}${fld('Leverage', sel('aL', LEVS.map(l => [l, '1:' + l]), S.leverage))}</div>
+    <div class="grp">${fld('Nama', tin('aN', S.accountName))}${fld('Broker', tin('aBr', S.broker))}${fld('ID akun', tin('aId', S.login, 'numeric'))}${fld('Server', tin('aSv', S.server))}${fld('Access point', tin('aAp', S.ap))}${fld('Leverage', sel('aL', LEVS.map(l => [l, levTxt(l)]), S.leverage))}</div>
     <div class="sect">MATA UANG AKUN</div>
     <div class="grp">${fld('Mata uang', sel('aCur', [['USD', 'US Dollar (USD)'], ['IDR', 'Rupiah (IDR)']], S.cur))}${S.cur === 'IDR' ? fld('Kurs 1 USD (Rp)', inp('aRate', S.rate)) : ''}</div>
     <div class="note" style="margin-top:-6px">Semua saldo, profit, dan margin ditampilkan dalam mata uang ini.</div>
@@ -1371,7 +1376,7 @@ const swc = (id, on) => `<label class="sw"><input type="checkbox" id="${id}" ${o
 const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 const fld = (label, ctl) => `<div class="field"><label>${label}</label>${ctl}</div>`;
 const inp = (id, v, ph = '') => `<input id="${id}" inputmode="decimal" value="${v == null ? '' : v}" placeholder="${ph}">`;
-const LEVS = [1, 10, 20, 50, 100, 200, 300, 500, 1000, 2000];
+const LEVS = [1, 10, 20, 50, 100, 200, 300, 500, 1000, 2000, 0];
 const val = id => { const v = $(id).value.trim(); return v === '' ? null : parseNum(v); };
 const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
 
@@ -1390,7 +1395,7 @@ function balancePage() {
 }
 function newAccountPage() {
   openPage('Akun Baru', `
-    <div class="grp">${fld('Nama', `<input id="nN" value="${esc(S.accountName)}" style="text-align:right">`)}${fld('Mata uang', sel('nC', [['USD', 'US Dollar (USD)'], ['IDR', 'Rupiah (IDR)']], S.cur))}${fld(`Deposit awal (${CUR()})`, inp('nB', S.cur === 'IDR' ? '100000000' : '10000.00'))}${fld('Leverage', sel('nL', LEVS.map(l => [l, '1:' + l]), S.leverage))}</div>
+    <div class="grp">${fld('Nama', `<input id="nN" value="${esc(S.accountName)}" style="text-align:right">`)}${fld('Mata uang', sel('nC', [['USD', 'US Dollar (USD)'], ['IDR', 'Rupiah (IDR)']], S.cur))}${fld(`Deposit awal (${CUR()})`, inp('nB', S.cur === 'IDR' ? '100000000' : '10000.00'))}${fld('Leverage', sel('nL', LEVS.map(l => [l, levTxt(l)]), S.leverage))}</div>
     <div class="btnrow"><button class="r" id="nGo">Buat akun baru</button></div>
     <div class="note">Membuat akun baru menghapus semua posisi, order, dan riwayat akun lama.</div>`);
   let armed = false;
@@ -1415,7 +1420,7 @@ function pricePage() {
 }
 function tradeSetPage() {
   openPage('Trade', `
-    <div class="grp">${fld('Leverage', sel('tL', LEVS.map(l => [l, '1:' + l]), S.leverage))}${fld('Volume default', sel('tV', [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].map(v => [v, fv(v)]), S.vol))}</div>
+    <div class="grp">${fld('Leverage', sel('tL', LEVS.map(l => [l, levTxt(l)]), S.leverage))}${fld('Volume default', sel('tV', [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5].map(v => [v, fv(v)]), S.vol))}</div>
     <div class="grp">${fld('Trading Satu Klik', swc('tOne', S.oneClick))}</div>
     <div class="grp">${fld('Margin call', sel('tMc', [50, 60, 70, 80, 90, 100, 120, 150, 200].map(v => [v, v + '%']), S.marginCall))}${fld('Stop out', sel('tSo', [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(v => [v, v + '%']), S.stopOut))}</div>
     <div class="note">Margin call memberi peringatan. Stop out menutup posisi rugi terbesar secara otomatis ketika level margin di bawah batas.</div>`);
@@ -1777,7 +1782,7 @@ function drawOrder() {
   });
   if ($('oExp')) $('oExp').onclick = () => { d.exp = d.exp === 'gtc' ? 'today' : 'gtc'; drawOrder(); };
   if ($('oFill')) $('oFill').onclick = () => popMenu($('oFill'), [{label: 'Fill atau Kill', checked: true, fn: () => {}}]);
-  const err = m => { $('oErr').hidden = !m; $('oErr').textContent = m || ''; };
+  const err = m => { if (m === NOFUNDS) m = ''; $('oErr').hidden = !m; $('oErr').textContent = m || ''; };
   const done = m => { closeSheet(); toast(m); };
   if (pend) $('oGo').onclick = () => { calc(); const e = pendingOrder(d.kind, d.vol, d.price, d.sl, d.tp, d.exp, d.lim); if (e) return err(e); placeDone(); };
   else for (const side of ['sell', 'buy']) $(side === 'sell' ? 'oSell' : 'oBuy').onclick = () => { calc(); const p = curPrice(side); const e = marketOrder(side, d.vol, d.sl, d.tp); if (e) return err(e); const np = S.positions[S.positions.length - 1], top = sheetTop(); closeSheet(); doneBox(resMkt(np.id, side, np.vol, np.open, np.sl, np.tp), top); if (tab === 'chart') drawChart(); };
@@ -1807,7 +1812,7 @@ function posSheet(id) {
     const cur = val(id2) ?? (id2 === 'pV' ? p.vol : (p.side === 'buy' ? M.bid : M.ask));
     $(id2).value = id2 === 'pV' ? fv(Math.max(0.01, round2(cur + dir * st))) : fp(Math.round((cur + dir * st) * 100) / 100);
   });
-  const err = m => { $('pErr').hidden = !m; $('pErr').textContent = m || ''; };
+  const err = m => { if (m === NOFUNDS) m = ''; $('pErr').hidden = !m; $('pErr').textContent = m || ''; };
   $('pMod').onclick = () => { const e = modifyPos(id, val('pSl'), val('pTp')); e ? err(e) : (closeSheet(), toast(`Posisi #${id} diubah`)); };
   $('pCl').onclick = () => { const q = S.positions.find(x => x.id === id); const cp = q && (q.side === 'buy' ? M.bid : M.ask), v = val('pV'); const e = closePos(id, v); if (e) return err(e); closeSheet(); doneMarket(tk(), q.side === 'buy' ? 'sell' : 'buy', v ?? q.vol, cp); };
 }
@@ -1831,7 +1836,7 @@ function tpWireStops(base) {
     $(id).value = fp(Math.max(0, Math.round((cur + (+d) * 0.1) * 100) / 100));
   });
 }
-const tpErr = m => { const w = $('tpWarn'); if (!w) return; w.textContent = m; w.classList.add('err'); };
+const tpErr = m => { const w = $('tpWarn'); if (!w || m === NOFUNDS) return; w.textContent = m; w.classList.add('err'); };
 // Setelah tekan: bar jadi oranye dan muncul "Harap tunggu" sebentar, lalu layar selesai.
 function tpFinish(html, close) {
   if (!tpS) return; tpS.busy = true; pageTick = null;

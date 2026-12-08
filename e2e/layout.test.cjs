@@ -620,7 +620,7 @@ test('L29 history rows closed by stop loss, stop out or take profit keep the pla
 
 test('L31 no popup notification is shown: an order refused for lack of funds leaves the toast hidden (user request)', () => withApp(async ({ page }) => {
   await tab(page, 'Grafik'); await page.waitForTimeout(300);
-  await page.evaluate(() => { AT.S.balance = 5; });
+  await page.evaluate(() => { AT.S.leverage = 100; AT.S.balance = 5; });
   await page.locator('#ocB').click(); await page.waitForTimeout(500);
   assert.match(await page.locator('#toast').textContent(), /Dana tidak cukup/, 'the message is still written for screen readers');
   assert.equal(await css(page, '#toast', 'opacity'), '0', 'but it is not visible');

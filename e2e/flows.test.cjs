@@ -89,7 +89,8 @@ test('F02-E1 volume below the minimum is clamped to 0.01', () => withApp(async (
   assert.equal((await state(page)).vol, 0.01);
 }));
 
-test('F02-E2 volume above the maximum is clamped, and BUY says funds are short', () => withApp(async ({ page }) => {
+test('F02-E2 volume above the maximum is clamped, and with 1:100 leverage BUY opens nothing and shows no message', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { AT.S.leverage = 100; });
   await tab(page, 'Grafik');
   const vol = page.getByRole('textbox', { name: 'Volume' });
   await vol.fill('500');
@@ -97,7 +98,7 @@ test('F02-E2 volume above the maximum is clamped, and BUY says funds are short',
   assert.equal((await state(page)).vol, 100);
   await page.getByRole('button', { name: /^BUY/ }).click();
   assert.equal((await state(page)).positions.length, 0);
-  assert.match(await toast(page), /Dana tidak cukup/);
+  assert.equal(await page.locator('#toast.on').count(), 0, 'no popup');
 }));
 
 test('F02-E3 BUY while the market is closed opens nothing', () => withApp({ time: CLOSED_TIME, waitPrice: false }, async ({ page }) => {
@@ -148,13 +149,44 @@ test('F01-E1 double tap on Buy in the order sheet opens only one position', () =
   assert.equal((await state(page)).positions.length, 1);
 }));
 
-test('F01-E2 volume 100 lots: order sheet says funds are short', () => withApp(async ({ page }) => {
+test('F01-E2 volume 100 lots with 1:100 leverage: order sheet opens nothing and shows no message', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { AT.S.leverage = 100; });
   await openSheet(page);
   await page.locator('#oV').fill('100');
   await page.getByRole('button', { name: 'Buy', exact: true }).click();
-  await page.locator('#oErr').waitFor({ state: 'visible' });
-  assert.match(await page.locator('#oErr').textContent(), /Dana tidak cukup/);
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('#oErr').isVisible(), false, 'no error text');
+  assert.equal(await page.locator('#sheet.on').count(), 1, 'sheet stays open');
   assert.equal((await state(page)).positions.length, 0);
+}));
+
+test('F05-H1 leverage Unlimited is the default: 100 lots open with no margin held, nothing is said', () => withApp(async ({ page }) => {
+  assert.equal((await state(page)).leverage, 0);
+  await tab(page, 'Grafik');
+  const vol = page.getByRole('textbox', { name: 'Volume' });
+  await vol.fill('100'); await vol.press('Enter');
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  const r = await page.evaluate(() => ({n: AT.S.positions.length, bal: AT.S.balance}));
+  assert.equal(r.n, 1); assert.equal(r.bal, 10000);
+  assert.equal(await page.locator('#toast.on').count(), 0);
+}));
+
+test('F05-E1 Unlimited leverage: when equity is gone no new position opens and the worst one is stopped out', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { AT.marketOrder('buy', 1, null, null); AT.S.balance = -50; });
+  await tab(page, 'Grafik');
+  const s = await waitClosed(page);
+  assert.equal(s.positions.length, 0); assert.equal(s.closed[0].reason, 'so');
+  const e = await page.evaluate(() => { AT.S.balance = -5; return AT.marketOrder('sell', 0.01, null, null); });
+  assert.ok(e, 'refused'); assert.equal((await state(page)).positions.length, 0);
+}));
+
+test('F05-H2 the leverage list on the account page ends with Unlimited and it can be chosen', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { AT.S.leverage = 100; });
+  await tab(page, 'Pengaturan'); await page.locator('#sAcc').click();
+  const opts = await page.locator('#aL option').allTextContents();
+  assert.equal(opts[opts.length - 1], 'Unlimited');
+  await page.locator('#aL').selectOption({ label: 'Unlimited' });
+  assert.equal((await state(page)).leverage, 0);
 }));
 
 test('F01-E3 stop loss on the wrong side of a buy is rejected', () => withApp(async ({ page }) => {
