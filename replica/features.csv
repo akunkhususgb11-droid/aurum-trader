@@ -56,3 +56,6 @@ Panel hasil setelah order dikirim,trading,should,yes,yes,"Harap tunggu lalu hasi
 Papan ketik angka iOS di bawah lembar order,trading,could,yes,skip,pengganti: papan ketik bawaan telepon
 Geser kiri baris objek dengan tombol Hapus,chart,could,yes,yes,63 x 45 px merah (L23)
 Gelembung Lot (roda volume),Order,should,yes,yes,"ketuk ikon volume di lembar order. Ukuran 319.3x325, kaca blur, pegas buka 0.34 s. Tes L25"
+Tab bar dan ikon sama dengan iPhone asli,shell,must,yes,yes,"lebar item, kapsul, ikon di-trace. Tes L26"
+Ubin dan baris Pengaturan sama dengan asli,settings,should,yes,yes,"warna, radius, ikon, tinggi baris. Tes L27"
+"Sumbu bawah grafik (tick, segitiga, titik, zoom awal)",chart,should,yes,yes,tes L28

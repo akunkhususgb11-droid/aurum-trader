@@ -53,7 +53,7 @@ main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;p
 main.chart{overflow:hidden;padding-bottom:0}
 .view{display:none}.view.on{display:block}
 .view.fin,#nav.fin{animation:fd .22s ease-out}
-#v-chart.on{display:flex;flex-direction:column;position:absolute;inset:0 0 calc(var(--tbb) + var(--tbh) + 4px) 0}
+#v-chart.on{display:flex;flex-direction:column;position:absolute;inset:0 0 calc(var(--tbb) + var(--tbh) - 3.66px) 0}
 /* tab bar melayang */
 .tabbar{position:fixed;left:21px;right:21px;bottom:var(--tbb);height:var(--tbh);border-radius:31px;background:#181818;border:1px solid #313131;display:flex;gap:5px;padding:3px 0 3px 9.333px;z-index:10}
 .tabbar .cap{position:absolute;left:3.333px;top:3px;bottom:3px;width:var(--cw,75.333px);border-radius:999px;background:#3a3a3a;transform:translateX(var(--cx,0px));pointer-events:none}
@@ -156,7 +156,7 @@ main.chart{overflow:hidden;padding-bottom:0}
 .clab .s{font-weight:700;display:inline-block;width:52.77px}.clab.live .s,.clab.live .tri{color:#3b82f6}.clab .tri{display:inline-block;width:4.33px;height:4.4px;margin:0 4.9px 0 1.4px;vertical-align:1.45px;fill:currentColor}
 .cbtn{position:absolute;z-index:3;width:42px;height:42px;border-radius:50%;background:rgba(44,44,46,.85);display:flex;align-items:center;justify-content:center}
 .cbtn svg{width:20px;height:20px}
-.cmore{position:absolute;z-index:3;right:28px;bottom:16px;width:36px;height:28px;display:flex;align-items:center;justify-content:center}
+.cmore{position:absolute;z-index:3;right:12.33px;bottom:21.83px;width:36px;height:28px;display:flex;align-items:center;justify-content:center}
 .hint{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:rgba(44,44,46,.92);padding:8px 14px;border-radius:16px;font-size:13px;white-space:nowrap;z-index:3}
 .pendbar{position:absolute;left:14px;right:14px;bottom:10px;z-index:4;display:flex;align-items:center;gap:10px}
 /* daftar & teks */
@@ -408,7 +408,7 @@ body.barmode .tabbar{display:none}
         <div class="clab" id="clab"></div>
         <button class="cbtn" id="cMode" style="right:72px;top:8px;display:none" aria-label="Mode skala"></button>
         <button class="cbtn" id="toLast" style="right:118px;top:8px;display:none" aria-label="Ke harga terakhir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 5h12M12 9v11M8 13l4-4 4 4"/></svg></button>
-        <button class="cmore" id="cMore" aria-label="Menu grafik"><svg viewBox="0 0 24 6" width="20" height="6" fill="#fff"><circle cx="3" cy="3" r="2.2"/><circle cx="12" cy="3" r="2.2"/><circle cx="21" cy="3" r="2.2"/></svg></button>
+        <button class="cmore" id="cMore" aria-label="Menu grafik"><svg viewBox="0 0 50 10" width="16.667" height="3.333" fill="#fff"><circle cx="4.75" cy="5" r="4.75"/><circle cx="25" cy="5" r="4.75"/><circle cx="45.25" cy="5" r="4.75"/></svg></button>
         <div class="hint" id="hint" hidden></div>
       </div>
     </section>
@@ -2205,7 +2205,7 @@ function objDist(o, m, p) {
 }
 
 // ===================== Grafik =====================
-const CH = {lvMode: 'auto', modeT: 0, voff: 0, free: !!S.cs.free, vs: 1, spacing: 5, scroll: 0, cross: false, cp: null, cs: null, ruler: false, draw: null, first: null, ptrs: new Map(), pinch: null, drag: null, tfMode: false};
+const CH = {lvMode: 'auto', modeT: 0, voff: 0, free: !!S.cs.free, vs: 1, spacing: 8, scroll: 0, cross: false, cp: null, cs: null, ruler: false, draw: null, first: null, ptrs: new Map(), pinch: null, drag: null, tfMode: false};
 const cv = $('cv'), cw = $('cwrap');
 const COL = {ma1: '#f2a33a', ma2: '#b07cff', bb: '#4fb6d6', grid: '#3c3c40', axis: '#dbdbdb'};
 function renderChartNav() {
@@ -2227,9 +2227,9 @@ function renderChartNav() {
 function layout() {
   const W = cw.clientWidth, H = cw.clientHeight;
   const panes = ILIST().filter(x => IDEF[x.t].win === 'sub').length;
-  const axisW = 60, timeH = 20, paneH = panes ? Math.max(56, Math.min((H - timeH) * 0.2, (H - timeH) * 0.5 / panes)) : 0;
+  const axisW = 60, timeH = 20.67, paneH = panes ? Math.max(56, Math.min((H - timeH) * 0.2, (H - timeH) * 0.5 / panes)) : 0;
   const a = M.candles[S.tf] || [];
-  const L = {W, H, axisW, timeH, panes, paneH, cw: Math.max(10, W - axisW), mh: Math.max(40, H - timeH - panes * paneH), sp: CH.spacing, n: a.length, lastF: a.length - 1 - CH.scroll, shift: CH.spacing * 3};
+  const L = {W, H, axisW, timeH, panes, paneH, cw: Math.max(10, W - axisW), mh: Math.max(40, H - timeH - panes * paneH), sp: CH.spacing, n: a.length, lastF: a.length - 1 - CH.scroll, shift: 18.17};
   L.x = i => L.cw - L.shift - (L.lastF - i) * L.sp;
   L.idx = x => L.lastF - (L.cw - L.shift - x) / L.sp;
   const lo = Math.max(0, Math.floor(L.idx(0))), hi = Math.min(a.length - 1, Math.ceil(L.idx(L.cw)));
@@ -2300,7 +2300,7 @@ function drawChart() {
   c.font = '11.3px -apple-system,system-ui'; c.letterSpacing = '.3px';
   for (let y0 = 24; y0 < L.mh - 6; y0 += 40) { const y = Math.round(y0 * dpr) / dpr + .5 / dpr, p = m.hi - y / L.mh * (m.hi - m.lo); line(0, y, L.cw, y, COL.grid, 1 / dpr, [3, 3]); txt(fp(p), L.cw + 5, y, COL.axis); }
   const ge = Math.max(1, Math.round(48 / L.sp));
-  for (let i = r0; i <= r1; i++) if (i % ge === 0) { const x = L.x(i); line(Math.round(x * dpr) / dpr + .5 / dpr, 0, Math.round(x * dpr) / dpr + .5 / dpr, totalH, COL.grid, 1 / dpr, [3, 3]); if (i % (2 * ge) === 0 && x > -2 && x < L.cw - 60) txt(tlabel(a[i].t), x + 4, totalH + L.timeH / 2 + 1, COL.axis, 'left'); }
+  for (let i = r0; i <= r1; i++) if (i % ge === 0) { const x = L.x(i); line(Math.round(x * dpr) / dpr + .5 / dpr, 0, Math.round(x * dpr) / dpr + .5 / dpr, totalH, COL.grid, 1 / dpr, [3, 3]); if (i % (2 * ge) === 0 && x > -2 && x < L.cw - 60) { line(Math.round(x * dpr) / dpr - .5 / dpr, totalH + 1, Math.round(x * dpr) / dpr - .5 / dpr, totalH + 3.67, '#333', 1); txt(tlabel(a[i].t), x + 4, totalH + 9.33, COL.axis, 'left'); } }
   c.letterSpacing = '0px'; c.font = '11.5px -apple-system,system-ui';
   // candle
   c.save(); c.beginPath(); c.rect(0, 0, L.cw, L.mh); c.clip();
@@ -2388,7 +2388,7 @@ function drawChart() {
   }
   line(L.cw - .167, 0, L.cw - .167, totalH, '#333', 1); line(-.167, 0, -.167, totalH, '#333', 1); line(0, .833, L.cw, .833, '#333', 1); line(0, totalH + .5, L.W, totalH + .5, '#333', 1);
   // tanda geser kanan
-  c.fillStyle = '#5a5a5e'; const sx = L.cw - L.shift; c.beginPath(); c.moveTo(sx - 5, totalH); c.lineTo(sx + 5, totalH); c.lineTo(sx, totalH - 7); c.fill();
+  c.fillStyle = '#333'; const sx = L.cw - L.shift; c.beginPath(); c.moveTo(sx - 4.67, totalH); c.lineTo(sx + 4.67, totalH); c.lineTo(sx, totalH - 7.67); c.fill();
   // crosshair
   if (CH.cross && CH.cp) {
     const x = Math.min(Math.max(0, CH.cp.x), L.cw), y = Math.min(Math.max(0, CH.cp.y), L.mh);

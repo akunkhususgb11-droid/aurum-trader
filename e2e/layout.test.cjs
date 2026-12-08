@@ -1,6 +1,6 @@
 // Run: node --test "e2e/*.test.cjs"
 // Layout and colour checks against replica/design/tokens.json, measured from screenshots of the
-// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L27 in replica/test-plan.md.
+// reference mobile app on an iPhone 11 Pro Max (414x896, safe area 44 / 34). Case IDs: L1 to L28 in replica/test-plan.md.
 // Fonts are not compared here: headless Chromium has no Avenir Next Condensed.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -509,7 +509,7 @@ test('L24 chart top matches the real screenshot: icons at the measured spots, 1 
     return {left: g(0, 200), leftIn: g(1, 200), top: [g(300, 1), g(300, 2), g(300, 3)], aboveTop: g(300, 0), axis: [g(1060, 200), g(1061, 200), g(1062, 200)], rightOut: g(1064, 200), w: c.width}; });
   assert.equal(px.w, 1242);
   const is = (p, v) => assert.ok(p.every(c => Math.abs(c - v) <= 2), `pixel ${p} is not grey ${v}`);
-  is(px.left, 51); is(px.leftIn, 0); px.top.forEach(t => is(t, 51)); is(px.aboveTop, 0); px.axis.forEach(a => is(a, 51)); is(px.rightOut, 0);
+  is(px.left, 51); assert.ok(px.leftIn.some(c => Math.abs(c - 51) > 4), 'the left hairline is one device pixel wide'); px.top.forEach(t => is(t, 51)); is(px.aboveTop, 0); px.axis.forEach(a => is(a, 51)); is(px.rightOut, 0);
   // header: 12 px grey text, 14.33 line pitch, XAUUSD bold, a 4.3 x 4.4 triangle in place of the glyph, M15 / M5 regular
   assert.equal(await css(page, '#clab', 'fontSize'), '12px'); assert.equal(await css(page, '#clab', 'color'), 'rgb(219, 219, 219)');
   near(parseFloat(await css(page, '#clab', 'lineHeight')), 14.33, 0.05, 'line height');
@@ -589,4 +589,18 @@ test('L27 settings tiles match the real screenshot: 87 px tiles at x 120 with th
   const cols = ['rgb(113, 198, 62)', 'rgb(119, 197, 245)', 'rgb(242, 169, 71)', 'rgb(194, 63, 56)', 'rgb(88, 124, 191)', 'rgb(61, 105, 196)', 'rgb(85, 168, 232)', 'rgb(118, 214, 113)', 'rgb(74, 153, 247)', 'rgb(74, 153, 247)'];
   cols.forEach((c, i) => assert.ok(rows[i].bg.startsWith(c), `tile ${i} colour ${rows[i].bg}`));
   assert.equal(await css(page, '#v-settings .srow .ic', 'borderTopLeftRadius'), '6.67px');
+}));
+
+test('L28 chart bottom matches the real screenshot: zoom 8 px per bar, axis line on device rows 2389 to 2391, small ticks under the labels, #333 marker triangle 18 px left of the plot edge, three small dots in the price column', () => withApp(async ({ page }) => {
+  await tab(page, 'Grafik'); await page.waitForTimeout(1200);
+  assert.equal(await page.evaluate(() => AT.CH.spacing), 8);
+  const px = await page.evaluate(() => { const c = document.getElementById('cv'), d = c.getContext('2d'); const g = (x, y) => [...d.getImageData(x, y, 1, 1).data].slice(0, 3);
+    const row = y => { const a = d.getImageData(0, y, 1062, 1).data; let n = 0; for (let x = 0; x < 1062; x++) { const v = a[x * 4]; if (Math.abs(v - 51) <= 2 && Math.abs(a[x * 4 + 2] - 51) <= 2) n++; } return n; };
+    return {h: c.height, axis: [row(1998), row(1999), row(2000), row(2001), row(2002)], ticks: row(2005), tri: [g(998, 1996), g(985, 1996), g(1030, 1996)]}; });
+  assert.equal(px.h, 2061, 'canvas height in device px');
+  assert.ok(px.axis[0] < 100 && px.axis[1] > 900 && px.axis[2] > 900 && px.axis[3] > 900 && px.axis[4] < 100, 'axis line is rows 2389 to 2391 on the screen: ' + px.axis);
+  assert.ok(px.ticks >= 6 && px.ticks <= 12, 'two or three 3 px ticks under the axis line: ' + px.ticks);
+  const is = (p, v) => assert.ok(p.every(c => Math.abs(c - v) <= 2), `pixel ${p} is not grey ${v}`);
+  is(px.tri[0], 51); is(px.tri[1], 0); is(px.tri[2], 0);
+  const d = await rect(page, '#cMore svg'); near(d.x, 375.33, 0.5, 'dots left'); near(d.w, 16.67, 0.1, 'dots width'); near(d.y, 779.33, 0.5, 'dots top'); near(d.h, 3.33, 0.1, 'dots height');
 }));

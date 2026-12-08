@@ -43,7 +43,7 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L8 | Saved chart colours: old defaults move to the new ones, own colours stay | auto | pass |
 | L9 | History nav: pill 262 wide from x 76, 48 high, centre y 66, capsules 79 x 40, labels 15 px, 12 px from the circles | auto | pass |
 | L10 | History summary: rows 23.3 apart, inset 20, last row 96 above the bottom edge when scrolled down | auto | pass |
-| L11 | Trade empty state: icon art 122 x 115, centred at x 207, y 448 | auto | pass |
+| L11 | Trade empty state: icon traced from the real screenshot, 124 x 116 css, top left at 436 / 1171 device px, colour #eff0f0 | auto | pass |
 | L12 | Order sheet, market: glass panel from y 508.6, field y 612.5, Add-SL 42 high, Sell / Buy 43 high at y 803, tick strip to the bottom edge | auto | pass |
 | L13 | Order sheet, Buy Limit with T/P and S/L: Harga field, 32 px capsule control, 37 px T/P row, info line, 43 px blue button | auto | pass |
 | L14 | Collapsed draft bar: glass panel from y 811.5, 36 px pill at x 16, 35.5 px SL / TP circles, 21 px expand circle | auto | pass |
@@ -58,6 +58,9 @@ Setup used by every automated case: iPhone 11 Pro Max (414x896 pt, 3x, safe area
 | L23 | Objek page: buttons 48 high at y 110, card 95.5 high, tool icons 60.6 apart at y 294.6, object card at y 361.9, swipe shows Hapus (63 x 45) and deletes | auto | pass |
 | L24 | Chart top matches the iPhone screenshot: 5 toolbar icons at the measured spots, #333 frame (left hairline, top line, axis line), grey header with bold XAUUSD and 4.3 px triangle, 9 x 5.7 chevrons, regular SELL and BUY | auto | pass |
 | L25 | Lot popover (tap the volume icon in the order sheet): glass bubble 319.3 x 325, bottom 23.5 above the row centre, wheel rows 0.01 / 0.02 / 0.03 at 29.8 pitch, four blue buttons (-0.1, -0.01, +0.01, +0.1), button changes the volume, wheel drag, tap outside closes only the popover, icon toggles it | auto | pass |
+| L26 | Tab bar matches the real screenshots: items 63.33 wide (Pengaturan 78) with 5 gaps, capsule sticks out 6 each side and grows to 90 on Pengaturan, Grafik icon ink box 373 / 2484 to 414 / 2537, capsule edges 281 and 506 | auto | pass |
+| L27 | Settings tiles: 87 px at x 120 with the real colours and radius 20, rows exactly 48 / 54 high, tile tops on the measured pixels | auto | pass |
+| L28 | Chart bottom: 8 px per bar, axis line on device rows 2389 to 2391, ticks under the labels, #333 marker triangle, three small dots in the price column | auto | pass |
 | Q1-Q9 | Quotes menus (250 x 166 list menu, shrink-out, 320 px symbol menu), symbol actions, Hapus persistence, table mode, edit mode, tab capsule and page timing (`e2e/quotes.test.cjs`) | auto | pass |
 | C1 | All nine timeframes M1 to MN can be picked, the label follows (`e2e/chart.test.cjs`) | auto | pass |
 | C2 | Wheel zoom stays between 1.5 and 40 px per candle, a drag pans the chart | auto | pass |

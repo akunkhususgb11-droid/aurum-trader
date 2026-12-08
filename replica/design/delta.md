@@ -57,6 +57,18 @@ Diukur per piksel dari foto asli (1 css px = 3 px), dites di L24.
 
 Dari rekaman 105,7 s sampai 106,9 s, dites di L25. Muncul dari ikon volume di lembar order: kaca `rgba(26,26,26,.6)` blur 30 px, radius 28, 319,3 x 325, ujung bawah 23,5 css di atas tengah baris volume, titik tumpu di ikon. Buka 0,34 s dengan pegas (overshoot 4,5 persen), tutup 0,13 s. Roda: radius 86,3, 20,2 derajat per baris, jarak 29,8, baris tengah 0.02. Tombol biru `#0a84ff` -0.1 -0.01 +0.01 +0.1.
 
+## Putaran semua layar (13 screenshot penuh)
+
+Diukur per piksel dari screenshot penuh 1242 x 2688, dites di L26 sampai L28.
+
+- Tab bar: wadah 21 dari tepi, item berurutan mulai 31,33 dengan lebar 63,33 (Pengaturan 78) dan jarak 5. Kapsul pilihan = item + 6 di kiri dan kanan, tinggi 53,3. Tab tidak sama lebar. Ikon: Quotes 60 x 54 piksel (panah turun dan naik berbeda tinggi), Grafik 42 x 54 (dua candle persegi), Trade 60 x 60, Riwayat 65 x 60, Pengaturan 58 x 60. Semua di-trace dengan marching squares dari piksel asli.
+- Ikon kosong Trade: 370 x 346 piksel, warna `#eff0f0`.
+- Pengaturan: ubin 87 piksel di x 120, radius 20 piksel. Warna: hijau `#71c63e`, biru muda `#77c5f5`, oranye `#f2a947`, merah bata `#c23f38`, biru kelabu `#587cbf`, biru `#3d69c4`, biru langit `#55a8e8`, hijau muda `#76d671`, biru `#4a99f7`, abu bergradien. Baris satu teks 48 tinggi, dua teks 54.
+- Bendera Quotes: dua lingkaran 58 piksel, offset 31,7 piksel. Mata uang dasar di depan dengan cincin hitam, mata uang kedua di belakang.
+- Grafik: zoom awal 8 css per bar (grid tiap 48 css, label tiap dua grid). Garis sumbu 1 css di baris 2389 sampai 2391, tick `#333` 1 x 2,67 css di bawahnya, segitiga penanda `#333` (alas 9,33, tinggi 7,67) 18,17 dari tepi plot, tiga titik 3,33 css di tengah kolom harga. Label simbol `XAUUSD` biru `#3b82f6` selama harga hidup.
+
+Tidak bisa diuji di sandbox: lebar huruf SF dan Avenir Next Condensed. Selisih lebar teks 3 sampai 5 persen di screenshot sandbox berasal dari huruf cadangan, bukan dari CSS.
+
 ## Not covered here
 
 - Font face and weight: needs a clone screenshot from the same phone next to the reference. If Aurum already shows Avenir Next Condensed on the phone, the typeface matches and the gap is weight or size.
