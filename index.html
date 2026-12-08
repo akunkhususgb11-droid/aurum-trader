@@ -1045,6 +1045,8 @@ let qMode = localStorage.getItem('aurum.qmode') || 'std', qLogo = localStorage.g
 const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (_) { return d; } };
 // Simbol yang disembunyikan, urutan baris, dan kolom mode Tabel. Disimpan di perangkat ini.
 let qHide = lsGet('aurum.qhide', []), qOrder = lsGet('aurum.qorder', []), qCols = lsGet('aurum.qcols', ['bid', 'ask', 'pct']), qEdit = false; const qSel = new Set();
+// XAUUSD selalu dimunculkan lagi sekali (permintaan user), walau dulu pernah dihapus dari Quotes.
+if (!localStorage.getItem('aurum.xaushow1')) { qHide = qHide.filter(n => n !== 'XAUUSD'); localStorage.setItem('aurum.qhide', JSON.stringify(qHide)); localStorage.setItem('aurum.xaushow1', '1'); }
 const saveQ = () => { localStorage.setItem('aurum.qhide', JSON.stringify(qHide)); localStorage.setItem('aurum.qorder', JSON.stringify(qOrder)); localStorage.setItem('aurum.qcols', JSON.stringify(qCols)); };
 const qAll = () => [...FX.map(f => f.n), SYM.name];
 const qNames = () => { const all = qAll(), o = qOrder.filter(n => all.includes(n)); all.forEach(n => { if (!o.includes(n)) o.push(n); }); return o; };
