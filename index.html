@@ -780,7 +780,7 @@ const validVol = v => v != null && v >= SYM.minVol - 1e-9 && v <= SYM.maxVol + 1
 
 function openPos(side, vol, price, sl, tp, kind, orderId) {
   const id = orderId || tk(), now = Date.now();
-  S.positions.push({id, side, vol, open: price, t: now, sl, tp}); sfx();
+  S.positions.push({id, side, vol, open: price, t: now, sl, tp}); sfx(); haptic();
   S.deals.push({id: tk(), t: now, type: side, entry: 'in', vol, price, profit: 0, comment: ''});
   if (!orderId) S.orderHist.push({id, kind, side, vol, price, sl, tp, t: now, done: now, state: 'filled'});
   save();
@@ -972,8 +972,21 @@ function sfx() {
     const src = actx.createBufferSource(); src.buffer = sndBuf; src.connect(actx.destination); src.start(0);
   } catch (e) {}
 }
+// Getar: Android pakai navigator.vibrate. iPhone (iOS 18+) tidak punya API getar untuk web,
+// jadi memakai sakelar tersembunyi: mengetuk sakelar iOS memicu getar haptic bawaan.
+let hapEl = null;
+function haptic(ms = 30) {
+  try { if (navigator.vibrate && navigator.vibrate(ms)) return; } catch (e) {}
+  try {
+    if (!hapEl) { hapEl = document.createElement('label'); hapEl.setAttribute('aria-hidden', 'true');
+      hapEl.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; hapEl.appendChild(i); document.body.appendChild(hapEl); }
+    hapEl.click();
+  } catch (e) {}
+}
 // Suara ditolak: BUY/SELL tidak jalan (market tutup, dana tidak cukup, lot kebesaran, dst).
 function sfxErr() {
+  haptic(60);
   try { if (!actx || !sndErr) return; if (actx.state === 'suspended') actx.resume();
     const src = actx.createBufferSource(); src.buffer = sndErr; src.connect(actx.destination); src.start(0); } catch (e) {}
 }
