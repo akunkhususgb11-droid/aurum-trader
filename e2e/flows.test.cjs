@@ -180,6 +180,19 @@ test('F05-E1 Unlimited leverage: when equity is gone no new position opens and t
   assert.ok(e, 'refused'); assert.equal((await state(page)).positions.length, 0);
 }));
 
+test('F05-E2 a stop out never leaves the balance or equity below 0: the extra loss is written off as a balance deal', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { AT.marketOrder('buy', 1, null, null); AT.S.balance = -50; });
+  await tab(page, 'Grafik');
+  const s = await waitClosed(page);
+  assert.equal(s.closed[0].reason, 'so');
+  assert.equal(s.balance, 0, 'balance floors at 0');
+  const fix = s.deals.filter(d => d.type === 'balance' && d.comment === 'Saldo negatif dinolkan');
+  assert.equal(fix.length, 1); assert.ok(fix[0].profit > 0);
+  await tab(page, 'Trade');
+  const txt = await page.locator('#v-trade .kvs').innerText();
+  assert.match(txt, /Saldo:\s*0\.00/); assert.match(txt, /Ekuitas:\s*0\.00/); assert.ok(!/-\d/.test(txt), 'no negative values: ' + txt);
+}));
+
 test('F06-H1 floating profit shows two decimals like the balance and keeps moving (Trade rows and the header total)', () => withApp(async ({ page, ctx }) => {
   await page.evaluate(() => { AT.marketOrder('buy', 0.01, null, null); });
   await tab(page, 'Trade');

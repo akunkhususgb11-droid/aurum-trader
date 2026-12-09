@@ -738,6 +738,8 @@ const posMargin = p => reqMargin(p.vol, p.open);
 const floating = () => S.positions.reduce((s, p) => s + profit(p), 0);
 const usedMargin = () => S.positions.reduce((s, p) => s + posMargin(p), 0);
 const equity = () => S.balance + floating();
+// Yang ditampilkan ke user tidak pernah minus.
+const eqShow = () => Math.max(0, equity());
 const freeMargin = () => equity() - usedMargin();
 const marginLevel = () => { const m = usedMargin(); return m > 0 ? equity() / m * 100 : null; };
 const curPrice = side => side === 'buy' ? M.ask : M.bid;
@@ -802,6 +804,8 @@ function closePos(id, vol, reason = '', price) {
   S.deals.push({id: tk(), t: now, type: p.side === 'buy' ? 'sell' : 'buy', entry: 'out', vol: v, price: cp, profit: pl, comment: reason ? `[${reason}]` : ''});
   S.orderHist.push({id: tk(), kind: 'market', side: p.side === 'buy' ? 'sell' : 'buy', vol: v, price: cp, t: now, done: now, state: 'filled'});
   if (partial) p.vol = round2(p.vol - v); else S.positions.splice(i, 1);
+  // Saldo tidak boleh minus: kerugian yang melebihi saldo dihapus, saldo berhenti di 0.
+  if (S.balance < 0) { const fix = round2(-S.balance); S.balance = 0; S.deals.push({id: tk(), t: now, type: 'balance', entry: '', vol: 0, price: 0, profit: fix, comment: 'Saldo negatif dinolkan'}); }
   save(); buzz(); return null;
 }
 function closeAll(f) { for (const p of [...S.positions]) { const pl = profit(p); if (f === 'all' || (f === 'profit' && pl > 0) || (f === 'loss' && pl < 0) || f === p.side) closePos(p.id); } }
@@ -1178,7 +1182,7 @@ function renderTrade() {
   const fl = floating(), has = S.positions.length > 0;
   nav($('nav'), '', has ? `<span class="cond num ${pcls(fl)}" style="font-size:22px;font-weight:700">${plm(fl)} ${CUR()}</span>` : `<span class="cond" style="font-size:22px;font-weight:700">${CUR()}</span>`, rb('nTp', 'plus', 'Order baru'));
   const ml = marginLevel(), kv = (k, v, c = '') => `<div class="kv"><span>${k}</span><span class="num ${c}">${v}</span></div>`;
-  let h = `<div class="kvs">${kv('Saldo:', money(S.balance))}${kv('Ekuitas:', money(equity()))}${usedMargin() > 0 ? kv('Margin:', money(usedMargin())) : ''}${kv('Margin Bebas:', money(freeMargin()))}${ml !== null ? kv('Level Margin (%):', money(ml / RATE()), ml < S.marginCall ? 'dn' : '') : ''}</div>`;
+  let h = `<div class="kvs">${kv('Saldo:', money(S.balance))}${kv('Ekuitas:', money(eqShow()))}${usedMargin() > 0 ? kv('Margin:', money(usedMargin())) : ''}${kv('Margin Bebas:', money(Math.max(0, freeMargin())))}${ml !== null ? kv('Level Margin (%):', money(ml / RATE()), ml < S.marginCall ? 'dn' : '') : ''}</div>`;
   if (has) h += `<div class="sect" style="padding-left:16px;display:flex;justify-content:space-between;align-items:center;padding-right:13px">Posisi<button id="tMass" aria-label="Operasi massal" style="width:36px;height:26px"><i class="tdots"><b></b><b></b><b></b></i></button></div>` + S.positions.map(p => {
     const pl = profit(p), o = opened.has(p.id);
     return `<div class="prow" data-p="${p.id}"><div class="a"><span><b class="cond" style="font-size:18px">${SYM.name}</b> <span class="${p.side === 'buy' ? 'up' : 'dn'}">${p.side} ${fv(p.vol)}</span></span><span class="prof num ${pcls(pl)}">${plm(pl)}</span></div>
@@ -1301,7 +1305,7 @@ function reportPage() {
   const k = (a, b, c = '') => fld(a, `<span class="num ${c}" style="color:${c ? '' : 'var(--sub)'}">${b}</span>`);
   openPage('Laporan trading', `<div class="sect">${PERIOD[hPeriod]}</div><div class="grp">${k('Total trade', cl.length)}${k('Trade untung', win.length)}${k('Trade rugi', loss.length)}${k('Win rate', cl.length ? (win.length / cl.length * 100).toFixed(1) + '%' : '-')}</div>
     <div class="grp">${k('Laba kotor', money(gp), 'up')}${k('Rugi kotor', money(gl), 'dn')}${k('Laba bersih', money(gp + gl), pcls(gp + gl))}${k('Profit factor', gl ? (gp / -gl).toFixed(2) : '-')}</div>
-    <div class="grp">${k('Saldo', money(S.balance))}${k('Ekuitas', money(equity()))}</div>`, periodPage);
+    <div class="grp">${k('Saldo', money(S.balance))}${k('Ekuitas', money(eqShow()))}</div>`, periodPage);
 }
 
 // ===================== Pengaturan =====================
@@ -1356,7 +1360,7 @@ function accountPage() {
     <div class="grp">${fld('Saldo', '<span class="num" id="bB"></span>')}${fld('Ekuitas', '<span class="num" id="bE"></span>')}${fld('Margin Bebas', '<span class="num" id="bF"></span>')}${fld(`Jumlah (${CUR()})`, inp('bA', '1000.00'))}</div>
     <div class="btnrow"><button class="p" id="bDep">Deposit</button><button id="bWd">Tarik</button><button id="bSet">Set saldo</button></div>
     <div class="note" id="bMsg">Perubahan saldo tercatat di Riwayat, tab Persetujuan.</div>`, null, rb('aNew', 'plus', 'Akun baru'));
-  pageTick = () => { $('bB').textContent = money(S.balance); $('bE').textContent = money(equity()); $('bF').textContent = money(freeMargin()); $('aBal').textContent = `${money(S.balance)} ${CUR()}, Hedge`; }; pageTick();
+  pageTick = () => { $('bB').textContent = money(S.balance); $('bE').textContent = money(eqShow()); $('bF').textContent = money(Math.max(0, freeMargin())); $('aBal').textContent = `${money(S.balance)} ${CUR()}, Hedge`; }; pageTick();
   const msg = m => { $('bMsg').textContent = m; pageTick(); };
   const txt = (id, key, max = 40) => on(id, 'change', e => { const v = e.target.value.trim().slice(0, max); if (v) { S[key] = key === 'login' ? v.replace(/\D/g, '') || S.login : v; save(); } });
   txt('aN', 'accountName'); txt('aBr', 'broker'); txt('aId', 'login', 12); txt('aSv', 'server'); txt('aAp', 'ap');
@@ -1401,7 +1405,7 @@ function balancePage() {
     <div class="grp">${fld(`Jumlah (${CUR()})`, inp('bA', '1000.00'))}</div>
     <div class="btnrow"><button class="p" id="bDep">Deposit</button><button id="bWd">Tarik</button><button id="bSet">Set saldo</button></div>
     <div class="note" id="bMsg">Semua perubahan saldo tercatat di Riwayat, tab Persetujuan.</div>`);
-  pageTick = () => { $('bB').textContent = money(S.balance); $('bE').textContent = money(equity()); $('bF').textContent = money(freeMargin()); }; pageTick();
+  pageTick = () => { $('bB').textContent = money(S.balance); $('bE').textContent = money(eqShow()); $('bF').textContent = money(Math.max(0, freeMargin())); }; pageTick();
   const msg = m => { $('bMsg').textContent = m; pageTick(); };
   on('bDep', 'click', () => { const a = val('bA'); msg(deposit(a) || `Deposit ${money(a)} berhasil`); });
   on('bWd', 'click', () => { const a = val('bA'); msg(withdraw(a) || `Penarikan ${money(a)} berhasil`); });
@@ -1775,7 +1779,7 @@ function drawOrder() {
     if (pend && $('oGo')) $('oGo').classList.toggle('off', !pendOk(d.kind, d.price, d.lim));
     lvRead();
     const ref = pend ? (d.price ?? M.bid) : M.ask;
-    $('oMg').textContent = money(reqMargin(d.vol, ref)); $('oFr').textContent = money(freeMargin());
+    $('oMg').textContent = money(reqMargin(d.vol, ref)); $('oFr').textContent = money(Math.max(0, freeMargin()));
     const side = pend ? kindSide(d.kind) : null;
     for (const k of ['Sl', 'Tp']) { const e = $('o' + k + 'E'); if (!e) continue; const lv = d[k.toLowerCase()]; if (lv == null) { e.textContent = ''; continue; }
       const r = side || 'buy', pl = (r === 'buy' ? lv - ref : ref - lv) * d.vol * SYM.contract;
