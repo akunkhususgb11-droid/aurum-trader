@@ -808,6 +808,19 @@ function closePos(id, vol, reason = '', price) {
   if (S.balance < 0) { const fix = round2(-S.balance); S.balance = 0; S.deals.push({id: tk(), t: now, type: 'balance', entry: '', vol: 0, price: 0, profit: fix, comment: 'Saldo negatif dinolkan'}); }
   save(); buzz(); return null;
 }
+// Tutup massal satu per satu dari baris paling bawah, cepat tapi kelihatan berurutan.
+let closingSeq = false;
+function closeAllSeq(f, gap = 160) {
+  if (closingSeq) return; closingSeq = true;
+  const ids = S.positions.filter(p => { const pl = profit(p); return f === 'all' || (f === 'profit' && pl > 0) || (f === 'loss' && pl < 0) || f === p.side; }).map(p => p.id).reverse();
+  const step = () => {
+    const id = ids.shift(); if (id == null) { closingSeq = false; render(); return; }
+    const row = document.querySelector(`#v-trade [data-p="${id}"]`);
+    if (row) { row.style.transition = 'opacity .1s'; row.style.opacity = '0'; }
+    setTimeout(() => { closePos(id); render(); setTimeout(step, gap - 100); }, row ? 100 : 0);
+  };
+  step();
+}
 function closeAll(f) { for (const p of [...S.positions]) { const pl = profit(p); if (f === 'all' || (f === 'profit' && pl > 0) || (f === 'loss' && pl < 0) || f === p.side) closePos(p.id); } }
 
 // Cek order dan SL/TP terhadap high/low candle yang baru tampil (seperti di market asli).
@@ -1166,9 +1179,9 @@ function posMenu(el, id) {
 }
 function massItems() {
   const win = S.positions.some(q => profit(q) > 0), los = S.positions.some(q => profit(q) < 0);
-  return [{label: 'Tutup Semua Posisi', red: true, fn: () => { closeAll('all'); render(); }},
-    ...(win ? [{label: 'Tutup Posisi Menguntungkan', red: true, fn: () => { closeAll('profit'); render(); }}] : []),
-    ...(los ? [{label: 'Tutup Posisi Rugi', red: true, fn: () => { closeAll('loss'); render(); }}] : [])];
+  return [{label: 'Tutup Semua Posisi', red: true, fn: () => { closeAllSeq('all'); }},
+    ...(win ? [{label: 'Tutup Posisi Menguntungkan', red: true, fn: () => { closeAllSeq('profit'); }}] : []),
+    ...(los ? [{label: 'Tutup Posisi Rugi', red: true, fn: () => { closeAllSeq('loss'); }}] : [])];
 }
 const massMenuC = () => centerMenu('Operasi massal', massItems());
 // Tutup langsung di harga pasar, tanpa membuka halaman.

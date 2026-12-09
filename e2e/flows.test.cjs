@@ -193,6 +193,23 @@ test('F05-E2 a stop out never leaves the balance or equity below 0: the extra lo
   assert.match(txt, /Saldo:\s*0\.00/); assert.match(txt, /Ekuitas:\s*0\.00/); assert.ok(!/-\d/.test(txt), 'no negative values: ' + txt);
 }));
 
+test('F03-H3 bulk close shuts positions one by one from the bottom row up, not all at once', () => withApp(async ({ page }) => {
+  await page.evaluate(() => { for (let i = 0; i < 5; i++) AT.marketOrder('buy', 0.01, null, null); });
+  const ids = await page.evaluate(() => AT.S.positions.map(p => p.id));
+  await tab(page, 'Trade');
+  await page.evaluate(() => closeAllSeq('all'));
+  const seen = [];
+  for (let i = 0; i < 40 && seen.length < 5; i++) {
+    const n = await page.evaluate(() => AT.S.positions.length);
+    if (!seen.length || seen[seen.length - 1] !== n) seen.push(n);
+    await page.waitForTimeout(40);
+  }
+  assert.ok(seen.includes(3) && seen.includes(2), 'counts pass through 3 and 2: ' + seen);
+  await page.waitForFunction(() => AT.S.positions.length === 0, null, {timeout: 5000});
+  const order = await page.evaluate(() => AT.S.closed.map(c => c.pos));
+  assert.deepEqual(order, [...ids].reverse());
+}));
+
 test('F06-H1 floating profit shows two decimals like the balance and keeps moving (Trade rows and the header total)', () => withApp(async ({ page, ctx }) => {
   await page.evaluate(() => { AT.marketOrder('buy', 0.01, null, null); });
   await tab(page, 'Trade');

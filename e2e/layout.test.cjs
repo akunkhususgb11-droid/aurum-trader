@@ -421,8 +421,8 @@ test('L19 bulk popover from the three dots: 378.5 px glass panel 24 px under the
   assert.equal(await page.locator('.mpo h3').innerText(), 'Operasi massal');
   const n = await page.locator('.mpo button').count(); assert.ok(n >= 2 && n <= 3);
   for (let i = 0; i < n; i++) { const r = await rect(page, '.mpo button', i); near(r.h, 48, 0.2, 'pill height'); near(r.x, 41, 0.5, 'pill left'); assert.equal(await css(page, '.mpo button', 'color', i), 'rgb(245, 58, 66)'); }
-  await page.click('.mpo button:has-text("Tutup Semua Posisi")'); await page.waitForTimeout(300);
-  assert.equal(await page.evaluate(() => AT.S.positions.length), 0);
+  await page.click('.mpo button:has-text("Tutup Semua Posisi")');
+  await page.waitForFunction(() => AT.S.positions.length === 0, null, {timeout: 5000});
 }));
 
 test('L20 history preview: 8 px side margins, 201 px card + 8 px gap + 100 px menu, top 4 above the pressed row but at most 552, dim scrim 27 %, no blur, springs up', () => withApp(async ({ page }) => {

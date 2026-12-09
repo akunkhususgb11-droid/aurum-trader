@@ -68,4 +68,5 @@ Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diu
 | Getaran harga dikunci di dalam High dan Low asli candle yang sedang jalan, dan menit yang selesai di M1 ditulis persis sama dengan data asli | selesai | F07-H2. Versi pertama getaran sempat melebarkan sumbu sampai 14 sen di luar data asli (B-008) |
 | Profit mengambang kembali 2 angka di belakang titik (baris Trade, total di atas, tombol tutup), sama seperti Saldo dan Ekuitas, atas permintaan user | selesai | F06-H1 dan L17 sekarang mengharapkan 2 desimal |
 | Saldo tidak pernah minus: kalau stop out bikin rugi lebih besar dari saldo, sisa rugi dihapus lewat deal balance "Saldo negatif dinolkan" dan saldo jadi 0. Ekuitas dan Margin Bebas yang ditampilkan juga tidak pernah di bawah 0 | selesai | F05-E2 |
+| Tutup massal (semua, menguntungkan, rugi) menutup posisi satu per satu dari baris paling bawah, jeda sekitar 0,16 detik per posisi, baris memudar dulu sebelum hilang | selesai | F03-H3, L19 menunggu sampai semua tertutup |
 | Belum dibandingkan | tersisa | popover Lot, animasi rilis swipe, kilatan harga, halaman Indikator |
