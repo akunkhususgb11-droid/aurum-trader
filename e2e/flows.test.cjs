@@ -206,10 +206,10 @@ test('F03-H3 bulk close shuts positions one by one from the bottom row up, not a
   await tab(page, 'Trade');
   await page.evaluate(() => closeAllSeq('all'));
   const seen = [];
-  for (let i = 0; i < 40 && seen.length < 5; i++) {
+  for (let i = 0; i < 200 && seen.length < 5; i++) {
     const n = await page.evaluate(() => AT.S.positions.length);
     if (!seen.length || seen[seen.length - 1] !== n) seen.push(n);
-    await page.waitForTimeout(40);
+    await page.waitForTimeout(5);
   }
   assert.ok(seen.includes(3) && seen.includes(2), 'counts pass through 3 and 2: ' + seen);
   await page.waitForFunction(() => AT.S.positions.length === 0, null, {timeout: 5000});
