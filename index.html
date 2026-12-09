@@ -525,6 +525,10 @@ async function paxg() {
 async function spot() { return (await goldSpot()) ?? ((await paxg()) ?? null); }
 // Feed per menit: candle M1 asli (PAXG Binance, disejajarkan ke harga spot emas),
 // ditampilkan utuh setelah jeda. Contoh jeda 5 menit: jam 18:15 tampil candle 18:09-18:10.
+// Harga emas utama dicek tiap 10 detik. Kalau tidak bergerak lebih dari 90 detik, market dianggap tutup: harga Aurum ikut diam.
+let lastSpotVal = 0, lastSpotMove = 0;
+const spotFrozen = () => !simMode && hasReal && lastSpotMove > 0 && Date.now() - lastSpotMove > 90000;
+const liveOpen = () => marketOpen(M.t) && !spotFrozen();
 let lastSpotCheck = 0, offReady = false, lastRealAt = 0, lastShown = 0;
 const feed = new Map();
 let liveNow = null, lastLiveP = 0; // candle M1 yang sedang berjalan (khusus tanpa jeda)
@@ -532,6 +536,7 @@ async function refreshOffset() {
   if (offReady && Date.now() - lastSpotCheck < 10000) return; // cek harga emas utama tiap 10 detik
   lastSpotCheck = Date.now();
   const [g, px] = await Promise.all([goldSpot(), paxg()]);
+  if (g) { if (g !== lastSpotVal) { lastSpotVal = g; lastSpotMove = Date.now(); } }
   if (g && px) { const o = g - px; paxgOff = offReady ? paxgOff * 0.7 + o * 0.3 : o; offReady = true; }
 }
 const adj = c => ({t: c.t, o: c.o + paxgOff, h: c.h + paxgOff, l: c.l + paxgOff, c: c.c + paxgOff});
@@ -608,7 +613,7 @@ async function reload() {
   if (reloading) return; reloading = true;
   try {
     feed.clear(); paths.clear(); liveNow = null; lastLiveP = 0; lastShown = 0; lastRealAt = 0;
-    simMode = false; hasReal = false; offReady = false; lastSpotCheck = 0;
+    simMode = false; hasReal = false; offReady = false; lastSpotCheck = 0; lastSpotVal = 0; lastSpotMove = 0;
     M.candles = {}; M.bid = 0; M.ask = 0; M.dir = 0; M.ticks = [];
     await loadMarket();
   } finally { reloading = false; }
@@ -707,6 +712,7 @@ function putLive(c, target, raw) {
 
 function pump() {
   const target = Date.now() - S.delay * 60000;
+  if (spotFrozen()) { M.next = 10; processTrading(); return; } // market asli diam: harga Aurum ikut diam
   const ready = [...feed.keys()].filter(t => t + 60000 <= target && t > lastShown).sort((a, b) => a - b);
   for (const t of ready) { const c = feed.get(t); feed.delete(t); applyCandle(c); }
   for (const t of [...feed.keys()]) if (t <= lastShown) feed.delete(t);
@@ -781,7 +787,7 @@ function openPos(side, vol, price, sl, tp, kind, orderId) {
 }
 function marketOrder(side, vol, sl, tp) {
   if (!(M.bid > 0)) return 'Belum ada harga';
-  if (!marketOpen(M.t)) return 'Market tutup';
+  if (!liveOpen()) return 'Market tutup';
   if (!validVol(vol)) return 'Volume tidak valid';
   if (!validStops(side, side === 'buy' ? M.bid : M.ask, sl, tp)) return 'Stop tidak valid (SL/TP)';
   const price = curPrice(side);
@@ -817,7 +823,7 @@ function modifyPos(id, sl, tp) {
 }
 function closePos(id, vol, reason = '', price) {
   const i = S.positions.findIndex(p => p.id === id); if (i < 0) return 'Posisi tidak ditemukan';
-  if (!reason && !marketOpen(M.t)) return 'Market tutup';
+  if (!reason && !liveOpen()) return 'Market tutup';
   const p = S.positions[i]; const v = Math.min(vol || p.vol, p.vol);
   const cp = price || (p.side === 'buy' ? M.bid : M.ask);
   const pl = round2((p.side === 'buy' ? cp - p.open : p.open - cp) * v * SYM.contract);
@@ -1133,7 +1139,7 @@ function renderQuotes() {
   else h = names.map(n => n === SYM.name ? goldRow() : fxRow(FX.find(f => f.n === n))).join('');
   if (!qEdit) {
     const st = STATUS();
-    h += `<div class="qfoot"><span style="color:${st[0]}">●</span> ${st[1]}. Candle terakhir: <b class="num">${lastShown ? ftime(lastShown).slice(0, 5) + '-' + ftime(lastShown + 60000).slice(0, 5) : '-'}</b>, update berikut <b class="num">${Math.floor((M.next || 0) / 60)}:${pad2((M.next || 0) % 60)}</b>.<br>Harga tertunda ${S.delay} menit dari market asli.${!marketOpen(M.t) ? ' <b style="color:#ff9f0a">Market emas sedang tutup.</b>' : ''}</div>`;
+    h += `<div class="qfoot"><span style="color:${st[0]}">●</span> ${st[1]}. Candle terakhir: <b class="num">${lastShown ? ftime(lastShown).slice(0, 5) + '-' + ftime(lastShown + 60000).slice(0, 5) : '-'}</b>, update berikut <b class="num">${Math.floor((M.next || 0) / 60)}:${pad2((M.next || 0) % 60)}</b>.<br>Harga tertunda ${S.delay} menit dari market asli.${!liveOpen() ? ' <b style="color:#ff9f0a">Market emas sedang tutup.</b>' : ''}</div>`;
   }
   const q = $('v-quotes'); q.innerHTML = h;
   q.querySelectorAll('[data-sym]').forEach(el => el.onclick = () => { const n = el.dataset.sym; if (!qEdit) return symMenu(n); qSel.has(n) ? qSel.delete(n) : qSel.add(n); render(); });
@@ -2348,7 +2354,7 @@ function drawChart() {
   const inds = (m ? m.inds : []).filter(q => q.d.win === 'main').map(q => `<span style="color:${q.r.lines[0]?.col || '#fff'}">${iLabel(q.x)}</span>`);
   if (inds.length) lab += `<br>${inds.join(' ')}`;
   $('clab').innerHTML = lab;
-  $('clab').classList.toggle('live', marketOpen(M.t) && M.status !== 'stale');
+  $('clab').classList.toggle('live', liveOpen() && M.status !== 'stale');
   $('toLast').style.display = CH.scroll > 2 ? 'flex' : 'none';
   $('cMode').style.display = selLv ? 'flex' : 'none'; if (selLv && $('cMode').dataset.m !== CH.lvMode) { $('cMode').dataset.m = CH.lvMode; $('cMode').innerHTML = MODES[CH.lvMode][1]; }
   $('hint').hidden = !CH.draw; if (CH.draw) { const k = ODEF[CH.draw]?.k || 2, n = (CH.pts || []).length; $('hint').textContent = k === 1 ? 'Ketuk grafik untuk menaruh objek' : `${ODEF[CH.draw].n}: ketuk titik ${n + 1} dari ${k}`; }
