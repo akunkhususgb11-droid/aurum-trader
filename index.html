@@ -525,9 +525,9 @@ async function paxg() {
 async function spot() { return (await goldSpot()) ?? ((await paxg()) ?? null); }
 // Feed per menit: candle M1 asli (PAXG Binance, disejajarkan ke harga spot emas),
 // ditampilkan utuh setelah jeda. Contoh jeda 5 menit: jam 18:15 tampil candle 18:09-18:10.
-// Harga emas utama dicek tiap 10 detik. Kalau tidak bergerak lebih dari 90 detik, market dianggap tutup: harga Aurum ikut diam.
+// Harga emas utama dicek tiap 10 detik.
 let lastSpotVal = 0, lastSpotMove = 0;
-const spotFrozen = () => !simMode && hasReal && lastSpotMove > 0 && Date.now() - lastSpotMove > 90000;
+const spotFrozen = () => false;
 const liveOpen = () => marketOpen(M.t) && !spotFrozen();
 let lastSpotCheck = 0, offReady = false, lastRealAt = 0, lastShown = 0;
 const feed = new Map();
@@ -712,7 +712,6 @@ function putLive(c, target, raw) {
 
 function pump() {
   const target = Date.now() - S.delay * 60000;
-  if (spotFrozen()) { M.next = 10; processTrading(); return; } // market asli diam: harga Aurum ikut diam
   const ready = [...feed.keys()].filter(t => t + 60000 <= target && t > lastShown).sort((a, b) => a - b);
   for (const t of ready) { const c = feed.get(t); feed.delete(t); applyCandle(c); }
   for (const t of [...feed.keys()]) if (t <= lastShown) feed.delete(t);
@@ -751,13 +750,8 @@ function applyCandle(k) {
 }
 
 // ===================== Mesin trading =====================
-// Jam buka emas mengikuti market asli, dihitung dalam waktu server (UTC+2, atau UTC+3 saat musim panas AS):
-// Sabtu dan Minggu tutup, jeda harian 00:00-01:00 (sama dengan jeda harian bursa emas AS), Jumat tutup 23:57,
-// 25 Desember dan 1 Januari tutup.
-const marketOpen = t => { const d = SD(t), wd = d.getUTCDay(), h = d.getUTCHours(), mi = d.getUTCMinutes(), md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
-  if (wd === 0 || wd === 6 || md === 1225 || md === 101 || h === 0) return false;
-  if (wd === 5 && h === 23 && mi >= 57) return false;
-  return true; };
+// Tidak ada market tutup (permintaan user): harga selalu mengikuti candle data yang masuk.
+const marketOpen = t => true;
 const profit = p => { if (!(M.bid > 0)) return 0; const diff = p.side === 'buy' ? (M.bidX ?? M.bid) - p.open : p.open - (M.askX ?? M.ask); return diff * p.vol * SYM.contract; };
 // Leverage 0 = Unlimited: tidak ada margin yang ditahan, jadi order hanya ditolak kalau ekuitas sudah di bawah nol.
 const levTxt = l => l > 0 ? '1:' + l : 'Unlimited';
