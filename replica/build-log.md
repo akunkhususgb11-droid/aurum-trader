@@ -69,4 +69,5 @@ Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diu
 | Profit mengambang kembali 2 angka di belakang titik (baris Trade, total di atas, tombol tutup), sama seperti Saldo dan Ekuitas, atas permintaan user | selesai | F06-H1 dan L17 sekarang mengharapkan 2 desimal |
 | Saldo tidak pernah minus: kalau stop out bikin rugi lebih besar dari saldo, sisa rugi dihapus lewat deal balance "Saldo negatif dinolkan" dan saldo jadi 0. Ekuitas dan Margin Bebas yang ditampilkan juga tidak pernah di bawah 0 | selesai | F05-E2 |
 | Tutup massal (semua, menguntungkan, rugi) menutup posisi satu per satu dari baris paling bawah, jeda sekitar 0,16 detik per posisi, baris memudar dulu sebelum hilang | selesai | F03-H3, L19 menunggu sampai semua tertutup |
+| Update tiap 10 detik: harga emas utama dicek tiap 10 detik (sebelumnya 30), hitungan "update berikut" di Quotes jalan 10 detik, dan candle berjalan dengan jeda mengikuti harga asli per detik (PAXGUSDT 1s) kalau tersedia, selain itu jalur acak seperti sebelumnya | selesai | dicek dengan fetch tiruan |
 | Belum dibandingkan | tersisa | popover Lot, animasi rilis swipe, kilatan harga, halaman Indikator |

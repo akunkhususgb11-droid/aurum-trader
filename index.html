@@ -529,7 +529,7 @@ let lastSpotCheck = 0, offReady = false, lastRealAt = 0, lastShown = 0;
 const feed = new Map();
 let liveNow = null, lastLiveP = 0; // candle M1 yang sedang berjalan (khusus tanpa jeda)
 async function refreshOffset() {
-  if (offReady && Date.now() - lastSpotCheck < 30000) return;
+  if (offReady && Date.now() - lastSpotCheck < 10000) return; // cek harga emas utama tiap 10 detik
   lastSpotCheck = Date.now();
   const [g, px] = await Promise.all([goldSpot(), paxg()]);
   if (g && px) { const o = g - px; paxgOff = offReady ? paxgOff * 0.7 + o * 0.3 : o; offReady = true; }
@@ -655,8 +655,25 @@ function makePath(k) {
   out[0] = k.o; out[STEPS] = k.c;
   return out;
 }
+// Data asli per detik untuk menit yang sedang diputar (pakai jeda). Diambil sekali per menit, lalu jalur harga ikut data asli.
+const secs = new Map();
+async function loadSecs(t) {
+  if (secs.has(t) || simMode) return; secs.set(t, null); if (secs.size > 6) secs.delete(secs.keys().next().value);
+  for (const host of ['https://data-api.binance.vision', 'https://api.binance.com']) {
+    try { const j = await getJSON(`${host}/api/v3/klines?symbol=PAXGUSDT&interval=1s&startTime=${t}&endTime=${t + 59999}&limit=60`);
+      if (Array.isArray(j) && j.length) { secs.set(t, j.map(k => ({t: k[0], c: +k[4] + paxgOff}))); paths.delete(t); return; } } catch (e) {}
+  }
+}
+// Jalur 0,5 detik dari harga asli per detik; awal dan akhir disetel tepat ke Open dan Close candle asli.
+function realPath(k, ss) {
+  const out = []; let j = 0, v = k.o;
+  for (let i = 0; i <= STEPS; i++) { const tt = k.t + i * 500; while (j < ss.length && ss[j].t <= tt) v = ss[j++].c; out.push(v); }
+  const d0 = k.o - out[0], d1 = k.c - out[STEPS];
+  return out.map((x, i) => Math.min(k.h, Math.max(k.l, x + d0 + (d1 - d0) * i / STEPS)));
+}
 function liveCandle(k, target) {
-  let p = paths.get(k.t); if (!p) { p = makePath(k); paths.set(k.t, p); if (paths.size > 5) paths.delete(paths.keys().next().value); }
+  if (!secs.has(k.t)) loadSecs(k.t);
+  let p = paths.get(k.t); if (!p) { const ss = secs.get(k.t); p = ss && ss.length ? realPath(k, ss) : makePath(k); paths.set(k.t, p); if (paths.size > 5) paths.delete(paths.keys().next().value); }
   const x = Math.min(STEPS, Math.max(0, (target - k.t) / 60000 * STEPS)), n = Math.floor(x);
   let h = k.o, l = k.o; for (let i = 0; i <= n; i++) { h = Math.max(h, p[i]); l = Math.min(l, p[i]); }
   const r = v => +(Math.round(v / SYM.point) * SYM.point).toFixed(2);
@@ -697,7 +714,7 @@ function pump() {
   if (k && cur > lastShown && marketOpen(cur)) liveCandle(k, target);
   else if (!k && S.delay === 0 && liveNow && liveNow.k.t === cur && cur > lastShown) nowCandle(target);
   if (M.status !== 'sim' && M.status !== 'loading') M.status = hasReal && Date.now() - lastRealAt > 60000 && marketOpen(target) ? 'stale' : 'live';
-  M.next = Math.max(0, Math.round((bucket('M1', target) + 60000 - target) / 1000));
+  M.next = Math.max(0, Math.ceil((Math.floor(target / 10000) * 10000 + 10000 - target) / 1000)); // update tiap 10 detik
   processTrading();
 }
 
