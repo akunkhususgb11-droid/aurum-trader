@@ -101,6 +101,13 @@ test('F02-E2 volume above the maximum is clamped, and with 1:100 leverage BUY op
   assert.equal(await page.locator('#toast.on').count(), 0, 'no popup');
 }));
 
+test('F02-E4 the daily gold break (22:00-23:00 UTC in winter) closes the market too: BUY opens nothing', () => withApp({ time: '2026-12-09T22:30:00Z', waitPrice: false }, async ({ page }) => {
+  await tab(page, 'Grafik');
+  await page.waitForTimeout(1500);
+  await page.getByRole('button', { name: /^BUY/ }).click();
+  assert.equal((await state(page)).positions.length, 0);
+}));
+
 test('F02-E3 BUY while the market is closed opens nothing', () => withApp({ time: CLOSED_TIME, waitPrice: false }, async ({ page }) => {
   await tab(page, 'Grafik');
   await page.waitForTimeout(1500);

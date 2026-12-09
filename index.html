@@ -615,7 +615,7 @@ async function reload() {
 }
 function simCandle() {
   const tb = bucket('M1', Date.now() - S.delay * 60000);
-  if (feed.has(tb) || tb <= lastShown) return;
+  if (feed.has(tb) || tb <= lastShown || !marketOpen(tb)) return;
   const p = M.bid || 2650, v = 0.0011, o = p, c = p * (1 + (Math.random() * 2 - 1) * v);
   feed.set(tb, {t: tb, o, h: Math.max(o, c) * (1 + Math.random() * v / 2), l: Math.min(o, c) * (1 - Math.random() * v / 2), c});
 }
@@ -745,7 +745,13 @@ function applyCandle(k) {
 }
 
 // ===================== Mesin trading =====================
-const marketOpen = t => { const d = new Date(t), wd = d.getUTCDay(), h = d.getUTCHours(); if (wd === 6) return false; if (wd === 0) return h >= 22; if (wd === 5) return h < 21; return true; };
+// Jam buka emas mengikuti market asli, dihitung dalam waktu server (UTC+2, atau UTC+3 saat musim panas AS):
+// Sabtu dan Minggu tutup, jeda harian 00:00-01:00 (sama dengan jeda harian bursa emas AS), Jumat tutup 23:57,
+// 25 Desember dan 1 Januari tutup.
+const marketOpen = t => { const d = SD(t), wd = d.getUTCDay(), h = d.getUTCHours(), mi = d.getUTCMinutes(), md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+  if (wd === 0 || wd === 6 || md === 1225 || md === 101 || h === 0) return false;
+  if (wd === 5 && h === 23 && mi >= 57) return false;
+  return true; };
 const profit = p => { if (!(M.bid > 0)) return 0; const diff = p.side === 'buy' ? (M.bidX ?? M.bid) - p.open : p.open - (M.askX ?? M.ask); return diff * p.vol * SYM.contract; };
 // Leverage 0 = Unlimited: tidak ada margin yang ditahan, jadi order hanya ditolak kalau ekuitas sudah di bawah nol.
 const levTxt = l => l > 0 ? '1:' + l : 'Unlimited';
