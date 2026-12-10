@@ -479,7 +479,7 @@ function aggregate(src, tf) {
 const C_UP = '#3b82f6', C_DN = '#dd533f', C_CU = '#51a399', C_CD = '#dd5e56', C_TAG = '#51a399';
 const DEF = () => ({
   accountName: 'Aurum Demo', login: 100000000 + Math.floor(Math.random() * 899999999), balance: 10000, leverage: 0,
-  spread: 0.20, delay: 5, stopOut: 50, marginCall: 100, positions: [], orders: [], closed: [], orderHist: [], deals: [],
+  spread: 0.20, delay: 5, sync: '10', stopOut: 50, marginCall: 100, positions: [], orders: [], closed: [], orderHist: [], deals: [],
   ticket: 1000001, apiKey: '', oneClick: true, vol: 0.01, tf: 'M15', style: 'candles', objects: [], showLevels: true, showAsk: true,
   cur: 'USD', rate: 16500, broker: 'Aurum Markets Ltd.', server: 'AurumGlobal-Demo01', ap: 'Access Server WEB 1',
   cs: {vol: false, tick: false, sep: false, cd: false, ohlc: false, dw: false, ord: true, pos: true, sltp: true, pl: true, hist: true, panel: false, pre: true, up: C_CU, dn: C_CD, bg: '#000000', grid: true},
@@ -533,7 +533,7 @@ let lastSpotCheck = 0, offReady = false, lastRealAt = 0, lastShown = 0;
 const feed = new Map();
 let liveNow = null, lastLiveP = 0; // candle M1 yang sedang berjalan (khusus tanpa jeda)
 async function refreshOffset() {
-  if (offReady && Date.now() - lastSpotCheck < 10000) return; // cek harga emas utama tiap 10 detik
+  if (offReady && Date.now() - lastSpotCheck < (SYNC() === '10' ? 10000 : 2000)) return; // cek harga emas utama sesuai pengaturan Sinkronisasi
   lastSpotCheck = Date.now();
   const [g, px] = await Promise.all([goldSpot(), paxg()]);
   if (g) { if (g !== lastSpotVal) { lastSpotVal = g; lastSpotMove = Date.now(); } }
@@ -625,10 +625,30 @@ function simCandle() {
   feed.set(tb, {t: tb, o, h: Math.max(o, c) * (1 + Math.random() * v / 2), l: Math.min(o, c) * (1 - Math.random() * v / 2), c});
 }
 
+// Sinkronisasi harga asli: '10' = tiap 10 detik, '0.5' = tiap 0,5 detik, 'rt' = realtime (aliran langsung Binance, tiap ada perubahan).
+const SYNC = () => (typeof S !== 'undefined' && S.sync) || '10';
+const pollMs = () => SYNC() === '0.5' ? 500 : SYNC() === 'rt' ? 2000 : (simMode || S.delay <= 1 ? 2000 : 10000);
+let ws = null, wsOn = false, polling = false;
+function wsStart() {
+  if (ws || simMode || SYNC() !== 'rt' || !('WebSocket' in window)) return;
+  try { ws = new WebSocket('wss://data-stream.binance.vision/ws/paxgusdt@kline_1m'); } catch (e) { ws = null; return; }
+  ws.onopen = () => { wsOn = true; };
+  ws.onmessage = ev => { try { const m = JSON.parse(ev.data), k = m.k; if (!k) return;
+    const c = adj({t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c}); hasReal = true; lastRealAt = Date.now();
+    if (k.x) { if (k.t > lastShown && !feed.has(k.t)) feed.set(k.t, c); } else liveNow = {k: c, at: Date.now()}; } catch (e) {} };
+  ws.onclose = () => { ws = null; wsOn = false; if (SYNC() === 'rt') setTimeout(wsStart, 3000); };
+  ws.onerror = () => { try { ws.close(); } catch (e) {} };
+}
+function wsStop() { if (ws) { const w = ws; ws = null; wsOn = false; w.onclose = null; try { w.close(); } catch (e) {} } }
 async function poll() {
   if (simMode) return simCandle();
+  if (SYNC() === 'rt') wsStart(); else wsStop();
+  if (polling) return; polling = true;
+  try { await poll0(); } finally { polling = false; }
+}
+async function poll0() {
   await refreshOffset();
-  const ks = await binance('1m', 20);
+  const ks = await binance('1m', SYNC() === '10' ? 20 : 3);
   if (ks.length) {
     hasReal = true; lastRealAt = Date.now();
     const nowB = bucket('M1', Date.now());
@@ -694,7 +714,7 @@ function liveCandle(k, target) {
 // Tanpa jeda: candle yang sedang berjalan dari data asli, harga bergerak halus ke harga terbaru.
 function nowCandle(target) {
   const k = liveNow.k, r = x => +(Math.round(x / SYM.point) * SYM.point).toFixed(2);
-  const from = M.bid > 0 && Math.abs(M.bid - k.c) < 20 ? (lastLiveP || M.bid) : k.c, f = Math.min(1, (Date.now() - liveNow.at) / 1500);
+  const from = M.bid > 0 && Math.abs(M.bid - k.c) < 20 ? (lastLiveP || M.bid) : k.c, f = Math.min(1, (Date.now() - liveNow.at) / (SYNC() === '10' ? 1500 : 300));
   let p = from + (k.c - from) * f;
   if (f >= 1 && Math.random() < .75) p += (Math.random() < .5 ? -1 : 1) * SYM.point * (3 + Math.floor(Math.random() * 14));
   p = Math.min(k.h, Math.max(k.l, p)); // tetap di dalam High dan Low asli
@@ -922,7 +942,7 @@ function deposit(x) { if (!(x > 0)) return 'Jumlah tidak valid'; S.balance = rou
 function withdraw(x) { if (!(x > 0)) return 'Jumlah tidak valid'; if (x > freeMargin()) return 'Melebihi margin bebas'; S.balance = round2(S.balance - x); balanceDeal(-x, 'Penarikan'); return null; }
 function setBalance(x) { if (x == null || x < 0) return 'Jumlah tidak valid'; const d = round2(x - S.balance); if (d) { S.balance = x; balanceDeal(d, 'Koreksi saldo'); } return null; }
 function resetAccount(bal, lev) {
-  const keep = {spread: S.spread, delay: S.delay, apiKey: S.apiKey, tf: S.tf, ind: S.ind, style: S.style, accountName: S.accountName, broker: S.broker, server: S.server, ap: S.ap, login: S.login, cs: S.cs, cur: S.cur, rate: S.rate, objects: S.objects};
+  const keep = {spread: S.spread, delay: S.delay, sync: S.sync, apiKey: S.apiKey, tf: S.tf, ind: S.ind, style: S.style, accountName: S.accountName, broker: S.broker, server: S.server, ap: S.ap, login: S.login, cs: S.cs, cur: S.cur, rate: S.rate, objects: S.objects};
   S = Object.assign(DEF(), keep, {balance: bal, leverage: lev});
   S.deals.push({id: S.ticket++, t: Date.now(), type: 'balance', entry: '', vol: 0, price: 0, profit: bal, comment: 'Deposit awal'});
   save();
@@ -1510,6 +1530,7 @@ function newAccountPage() {
 function pricePage() {
   openPage('Harga & Jeda', `
     <div class="grp">${fld('Jeda harga', sel('pDel', [0, 1, 2, 3, 5, 10, 15, 30].map(m => [m, m ? m + ' menit' : 'Tanpa jeda']), S.delay))}${fld('Spread (point)', inp('pSp', Math.round(S.spread / SYM.point)))}</div>
+    <div class="grp">${fld('Sinkronisasi', sel('pSync', [['10', 'Tiap 10 detik'], ['0.5', 'Tiap 0,5 detik'], ['rt', 'Realtime (0,00000 detik)']], SYNC()))}</div>
     <div class="grp">${fld('Status', `<span id="pSt" style="color:var(--sub)"></span>`)}${fld('Sumber', `<span style="color:var(--sub);text-align:right;font-size:14px;max-width:60%">${esc(M.source || '-')}</span>`)}</div>
     <div class="sect">KUNCI API TWELVE DATA (OPSIONAL)</div>
     <div class="grp">${fld('API key', `<input id="pKey" type="password" value="${esc(S.apiKey)}" autocapitalize="off" autocomplete="off" style="text-align:right">`)}</div>
@@ -1517,6 +1538,7 @@ function pricePage() {
     <div class="note">Setiap 1 menit aplikasi menampilkan candle 1 menit asli dari market (open, high, low, close sama persis), tertunda sesuai jeda. Data: Binance PAXG yang disejajarkan ke harga spot emas gold-api.com setiap 30 detik.</div>`);
   pageTick = () => { $('pSt').textContent = STATUS()[1]; }; pageTick();
   on('pDel', 'change', e => { S.delay = +e.target.value; save(); reload(); toast(S.delay ? `Jeda harga ${S.delay} menit` : 'Tanpa jeda'); });
+  on('pSync', 'change', e => { S.sync = e.target.value; save(); if (S.sync !== 'rt') wsStop(); lastPoll = 0; toast({'10': 'Sinkronisasi tiap 10 detik', '0.5': 'Sinkronisasi tiap 0,5 detik', rt: 'Sinkronisasi realtime'}[S.sync]); });
   on('pSp', 'change', e => { const v = parseNum(e.target.value); if (v != null) { S.spread = Math.min(300, Math.max(0, Math.round(v))) * SYM.point; save(); } });
   on('pRe', 'click', () => { S.apiKey = $('pKey').value.trim(); save(); reload(); toast('Memuat ulang data...'); });
 }
@@ -2688,7 +2710,7 @@ let lastPoll = 0, lastSlow = 0, touchHold = 0;
 document.addEventListener('pointerdown', () => { touchHold = Date.now(); }, true);
 setInterval(() => {
   const now = Date.now();
-  if (now - lastPoll >= (simMode || S.delay <= 1 ? 2000 : 10000)) { lastPoll = now; poll(); }
+  if (now - lastPoll >= pollMs() - 20) { lastPoll = now; poll(); }
   pump();
   if (sheetTick) sheetTick(); if (pageTick) pageTick();
   if (tab === 'chart') { if (!CH.drag && !CH.pinch) drawChart(); return; }
