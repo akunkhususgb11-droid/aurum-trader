@@ -78,4 +78,5 @@ Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diu
 | Getar lebih kuat: Android 150 ms (ditolak 300 ms), iPhone 5 ketukan haptic berurutan (ditolak 8) | selesai | |
 | Pengaturan Sinkronisasi di halaman Harga & Jeda: tiap 10 detik (bawaan, seperti sebelumnya), tiap 0,5 detik (ambil candle asli tiap 0,5 detik), realtime (aliran WebSocket Binance PAXGUSDT kline_1m, tiap ada perubahan, dengan cadangan polling 2 detik). Cek harga emas utama 10 detik untuk mode 10 detik, 2 detik untuk mode lain | selesai | dicek dengan jumlah ambil data di jam Playwright |
 | Trade: baris Margin, Margin Bebas dan Level Margin (tulisan dan angka) merah hanya saat level margin di bawah 50%; di 50% ke atas tidak ada yang merah | selesai | dicek di Chromium |
+| Margin Bebas boleh minus lagi (Ekuitas - Margin), sama seperti rekaman aplikasi asli user (misal -863.78 di level margin 99%). Saldo dan Ekuitas tetap tidak pernah minus | selesai | |
 | Belum dibandingkan | tersisa | popover Lot, animasi rilis swipe, kilatan harga, halaman Indikator |
