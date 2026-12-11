@@ -1285,8 +1285,9 @@ function closeNow(id) {
 function renderTrade() {
   const fl = floating(), has = S.positions.length > 0;
   nav($('nav'), '', has ? `<span class="cond num ${pcls(fl)}" style="font-size:22px;font-weight:700">${plm(fl)} ${CUR()}</span>` : `<span class="cond" style="font-size:22px;font-weight:700">${CUR()}</span>`, rb('nTp', 'plus', 'Order baru'));
-  const ml = marginLevel(), kv = (k, v, c = '') => `<div class="kv"><span>${k}</span><span class="num ${c}">${v}</span></div>`;
-  let h = `<div class="kvs">${kv('Saldo:', money(S.balance))}${kv('Ekuitas:', money(eqShow()))}${usedMargin() > 0 ? kv('Margin:', money(usedMargin())) : ''}${kv('Margin Bebas:', money(Math.max(0, freeMargin())))}${ml !== null ? kv('Level Margin (%):', money(ml / RATE()), ml < S.marginCall ? 'dn' : '') : ''}</div>`;
+  // Margin, Margin Bebas dan Level Margin merah (tulisan dan angka) hanya saat level margin di bawah 50%.
+  const ml = marginLevel(), low = ml !== null && ml < 50 ? 'dn' : '', kv = (k, v, c = '') => `<div class="kv"><span class="${c}">${k}</span><span class="num ${c}">${v}</span></div>`;
+  let h = `<div class="kvs">${kv('Saldo:', money(S.balance))}${kv('Ekuitas:', money(eqShow()))}${usedMargin() > 0 ? kv('Margin:', money(usedMargin()), low) : ''}${kv('Margin Bebas:', money(Math.max(0, freeMargin())), low)}${ml !== null ? kv('Level Margin (%):', money(ml / RATE()), low) : ''}</div>`;
   if (has) h += `<div class="sect" style="padding-left:16px;display:flex;justify-content:space-between;align-items:center;padding-right:13px">Posisi<button id="tMass" aria-label="Operasi massal" style="width:36px;height:26px"><i class="tdots"><b></b><b></b><b></b></i></button></div>` + S.positions.map(p => {
     const pl = profit(p), o = opened.has(p.id);
     return `<div class="prow" data-p="${p.id}"><div class="a"><span><b class="cond" style="font-size:18px">${SYM.name}</b> <span class="${p.side === 'buy' ? 'up' : 'dn'}">${p.side} ${fv(p.vol)}</span></span><span class="prof num ${pcls(pl)}">${plm(pl)}</span></div>

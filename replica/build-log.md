@@ -77,4 +77,5 @@ Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diu
 | Market tutup dihapus atas permintaan user: tidak ada jadwal tutup, tidak ada deteksi harga diam, order tidak pernah ditolak karena market tutup. Harga selalu mengikuti candle yang masuk. Cek harga emas utama tetap tiap 10 detik | selesai | F02-E3 diganti; F02-E4 jeda harian dihapus |
 | Getar lebih kuat: Android 150 ms (ditolak 300 ms), iPhone 5 ketukan haptic berurutan (ditolak 8) | selesai | |
 | Pengaturan Sinkronisasi di halaman Harga & Jeda: tiap 10 detik (bawaan, seperti sebelumnya), tiap 0,5 detik (ambil candle asli tiap 0,5 detik), realtime (aliran WebSocket Binance PAXGUSDT kline_1m, tiap ada perubahan, dengan cadangan polling 2 detik). Cek harga emas utama 10 detik untuk mode 10 detik, 2 detik untuk mode lain | selesai | dicek dengan jumlah ambil data di jam Playwright |
+| Trade: baris Margin, Margin Bebas dan Level Margin (tulisan dan angka) merah hanya saat level margin di bawah 50%; di 50% ke atas tidak ada yang merah | selesai | dicek di Chromium |
 | Belum dibandingkan | tersisa | popover Lot, animasi rilis swipe, kilatan harga, halaman Indikator |
