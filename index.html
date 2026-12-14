@@ -722,6 +722,15 @@ function realPath(k, ss) {
   const d0 = k.o - out[0], d1 = k.c - out[STEPS];
   return out.map((x, i) => Math.min(k.h, Math.max(k.l, x + d0 + (d1 - d0) * i / STEPS)));
 }
+// Getaran acak yang menarik kembali ke harga asli: 8 sampai 25 sen, dan selalu berubah minimal 2 sen tiap detak.
+function twitch(range) {
+  const amp = Math.max(0.08, Math.min(0.25, range * 0.15)), old = M.jit || 0;
+  let j = Math.max(-amp, Math.min(amp, old * 0.6 + (Math.random() - 0.5) * amp * 1.4));
+  if (Math.abs(j - old) < 0.02) j = Math.max(-amp, Math.min(amp, j + (j > 0 ? -0.03 : 0.03)));
+  M.jit = j; return amp;
+}
+// Kalau sesaat belum ada data menit berjalan, harga tetap bergetar di sekitar harga terakhir (candle tidak diubah).
+function idleTwitch(target) { if (!(M.base > 0)) M.base = M.bidX || M.bid; if (!(M.base > 0)) return; twitch(0); setPrice(M.base + M.jit, M.t || target, M.base + M.jit); }
 function liveCandle(k, target) {
   if (!secs.has(k.t)) loadSecs(k.t);
   let p = paths.get(k.t); if (!p) { const ss = secs.get(k.t); p = ss && ss.length ? realPath(k, ss) : makePath(k); paths.set(k.t, p); if (paths.size > 5) paths.delete(paths.keys().next().value); }
@@ -730,11 +739,9 @@ function liveCandle(k, target) {
   const r = v => +(Math.round(v / SYM.point) * SYM.point).toFixed(2);
   // Antara dua langkah jalur, harga halus berjalan lurus, jadi untung/rugi bergerak tiap detak.
   const base = n < STEPS ? p[n] + (p[n + 1] - p[n]) * (x - n) : p[n];
-  // Getaran tipis: beberapa sen tiap detak (±6 sampai 14 sen, menarik kembali ke jalur), supaya candle terakhir tidak diam.
-  const amp = Math.min(0.14, Math.max(0.06, (k.h - k.l) * 0.1));
-  M.jit = Math.max(-amp, Math.min(amp, (M.jit || 0) * 0.7 + (Math.random() - 0.5) * amp * 0.9));
-  // Tidak pernah keluar dari High dan Low asli candle ini, jadi sumbu dan candle asli tidak berubah.
-  const raw = Math.min(k.h, Math.max(k.l, base + M.jit));
+  // Getaran tiap detak supaya harga tidak pernah diam, juga saat data asli datar (PAXG sering tanpa transaksi beberapa detik).
+  // Boleh lewat sedikit dari High/Low asli; menit yang selesai tetap ditulis persis sama dengan data asli.
+  const amp = twitch(k.h - k.l), raw = Math.min(k.h + amp, Math.max(k.l - amp, base + M.jit)); M.base = base;
   putLive({t: k.t, o: r(k.o), h: r(Math.max(h, raw)), l: r(Math.min(l, raw)), c: r(raw)}, target, raw);
 }
 // Tanpa jeda: candle yang sedang berjalan dari data asli, harga bergerak halus ke harga terbaru.
@@ -742,9 +749,8 @@ function nowCandle(target) {
   const k = liveNow.k, r = x => +(Math.round(x / SYM.point) * SYM.point).toFixed(2);
   const from = M.bid > 0 && Math.abs(M.bid - k.c) < 20 ? (lastLiveP || M.bid) : k.c, f = Math.min(1, (Date.now() - liveNow.at) / (SYNC() === '10' ? 1500 : 300));
   let p = from + (k.c - from) * f;
-  if (f >= 1 && Math.random() < .75) p += (Math.random() < .5 ? -1 : 1) * SYM.point * (3 + Math.floor(Math.random() * 14));
-  p = Math.min(k.h, Math.max(k.l, p)); // tetap di dalam High dan Low asli
-  lastLiveP = p;
+  lastLiveP = p; M.base = p;
+  const amp = twitch(k.h - k.l); p = Math.min(k.h + amp, Math.max(k.l - amp, p + M.jit)); // getar tiap detak, tidak pernah diam
   putLive({t: k.t, o: r(k.o), h: r(Math.max(k.h, p)), l: r(Math.min(k.l, p)), c: r(p)}, target, p);
 }
 function putLive(c, target, raw) {
@@ -764,6 +770,7 @@ function pump() {
   const cur = bucket('M1', target), k = feed.get(cur);
   if (k && cur > lastShown && marketOpen(cur)) liveCandle(k, target);
   else if (!k && S.delay === 0 && liveNow && liveNow.k.t === cur && cur > lastShown) nowCandle(target);
+  else if (M.bid > 0) idleTwitch(target);
   if (M.status !== 'sim' && M.status !== 'loading') M.status = hasReal && Date.now() - lastRealAt > 60000 && marketOpen(target) ? 'stale' : 'live';
   M.next = Math.max(0, Math.ceil((Math.floor(target / 10000) * 10000 + 10000 - target) / 1000)); // update tiap 10 detik
   processTrading();
@@ -792,7 +799,7 @@ function applyCandle(k) {
   lastShown = c.t;
   M.t = c.t + 60000;
   candleTrading(c);
-  setPrice(c.c, c.t + 60000);
+  M.base = c.c; setPrice(c.c, c.t + 60000);
 }
 
 // ===================== Mesin trading =====================

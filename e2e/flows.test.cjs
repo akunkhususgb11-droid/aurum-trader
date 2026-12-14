@@ -248,11 +248,11 @@ test('F07-H1 the live price keeps twitching by a few cents on most 0.5 s beats, 
     if (last !== null && b !== last) { changes++; if (Math.abs(b - last) > 1) big++; }
     last = b;
   }
-  assert.ok(changes >= 25, 'price changed on ' + changes + ' of 39 beats');
+  assert.ok(changes >= 36, 'price changed on ' + changes + ' of 39 beats');
   assert.equal(big, 0, 'no jump above 1.00');
 }));
 
-test('F07-H2 the twitch never changes the data: running candle stays inside the real high and low, and a finished minute equals the real candle exactly', () => withApp(async ({ page, ctx }) => {
+test('F07-H2 the twitch barely touches the data: running candle stays within 25 cents of the real high and low, and a finished minute equals the real candle exactly', () => withApp(async ({ page, ctx }) => {
   const real = new Map(); let leaks = [];
   for (let i = 0; i < 480; i++) {
     await ctx.clock.runFor(500);
@@ -264,7 +264,7 @@ test('F07-H2 the twitch never changes the data: running candle stays inside the 
     });
     for (const k of r.f) real.set(k.t, k);
     const k = r.last && real.get(r.last.t);
-    if (k && (r.last.h > k.h + 1e-9 || r.last.l < k.l - 1e-9)) leaks.push(`live ${r.last.t}: ${r.last.l}-${r.last.h} real ${k.l}-${k.h}`);
+    if (k && (r.last.h > k.h + 0.25 + 1e-9 || r.last.l < k.l - 0.25 - 1e-9)) leaks.push(`live ${r.last.t}: ${r.last.l}-${r.last.h} real ${k.l}-${k.h}`);
     for (const d of r.done.slice(0, -1)) { const q = real.get(d.t); if (q && (Math.abs(d.o - q.o) > 1e-9 || Math.abs(d.h - q.h) > 1e-9 || Math.abs(d.l - q.l) > 1e-9 || Math.abs(d.c - q.c) > 1e-9)) leaks.push(`done ${d.t}: ${JSON.stringify(d)} real ${JSON.stringify(q)}`); }
   }
   assert.deepEqual([...new Set(leaks)].slice(0, 3), []);
