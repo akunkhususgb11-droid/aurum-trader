@@ -50,6 +50,8 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:none;border
 .rb{flex:none;padding:0;box-sizing:border-box;width:44px;height:44px;margin:-1px 0;border-radius:50%;background:#181818;box-shadow:inset 0 0 0 1px #313131;display:flex;align-items:center;justify-content:center;color:#fff}
 .rb svg{width:22px;height:22px}
 .rb:active,.tb button:active{opacity:.6}
+/* daftar akun */
+.accs .accrow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:.5px solid #2c2c2e}.accs .accrow:last-child{border-bottom:0}.accs .accrow b{display:block;font-size:17px}.accs .accrow small{display:block;color:var(--sub);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.accs .accrow.on b{color:#0a84ff}.accs .aok{color:#0a84ff;font-size:14px}.accs .adel{color:#ff453a;font-size:14px;padding:6px 10px;border-radius:14px;background:#2c2c2e}.accs .coin{flex:none}
 main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative;padding-bottom:110px}
 main.chart{overflow:hidden;padding-bottom:0}
 .view{display:none}.view.on{display:block}
@@ -495,7 +497,31 @@ try {
 } catch (e) {}
 if (!S.deals.length) S.deals.push({id: S.ticket++, t: Date.now(), type: 'balance', entry: '', vol: 0, price: 0, profit: S.balance, comment: 'Deposit awal'});
 let saveT = 0;
-function flush() { clearTimeout(saveT); try { localStorage.setItem('aurum.v1', JSON.stringify(S)); } catch (e) {} }
+function flush() { clearTimeout(saveT); try { localStorage.setItem('aurum.v1', JSON.stringify(S)); accStore(); } catch (e) {} }
+// ===================== Banyak akun =====================
+// Akun aktif tetap di 'aurum.v1'. Tiap akun juga disimpan sendiri di 'aurum.acc.<login>' (saldo, posisi, order, riwayat).
+// Pengaturan harga, grafik dan indikator dipakai bersama semua akun.
+const ACC_KEYS = ['accountName', 'login', 'balance', 'leverage', 'positions', 'orders', 'closed', 'orderHist', 'deals', 'ticket', 'cur', 'rate', 'broker', 'server', 'ap', 'vol', 'stopOut', 'marginCall'];
+const accKey = l => 'aurum.acc.' + l;
+const accList = () => { let a = []; try { a = JSON.parse(localStorage.getItem('aurum.accList')) || []; } catch (e) {} a = a.map(String); if (!a.includes(String(S.login))) a.unshift(String(S.login)); return a; };
+const accGet = l => { if (String(l) === String(S.login)) return S; try { return JSON.parse(localStorage.getItem(accKey(l))); } catch (e) { return null; } };
+function accStore() {
+  const o = {}; ACC_KEYS.forEach(k => { o[k] = S[k]; });
+  localStorage.setItem(accKey(S.login), JSON.stringify(o)); localStorage.setItem('aurum.accList', JSON.stringify(accList()));
+}
+function accLoad(o) { const d = DEF(); ACC_KEYS.forEach(k => { S[k] = o[k] !== undefined ? o[k] : d[k]; }); }
+function switchAcc(l) {
+  if (String(l) === String(S.login)) return; flush(); const o = accGet(l); if (!o) return toast('Akun tidak ditemukan');
+  if (typeof hideBar === 'function') hideBar(); accLoad(o); flush(); toast(`Pindah ke ${S.accountName} #${S.login}`);
+}
+function createAcc(name, cur, bal, lev) {
+  flush(); const d = DEF(); let login; do { login = d.login; d.login = 100000000 + Math.floor(Math.random() * 899999999); } while (accList().includes(String(login)));
+  accLoad(Object.assign(d, {login, accountName: name, cur, balance: bal, leverage: lev}));
+  S.deals = [{id: S.ticket++, t: Date.now(), type: 'balance', entry: '', vol: 0, price: 0, profit: bal, comment: 'Deposit awal'}];
+  if (typeof hideBar === 'function') hideBar(); flush();
+}
+function deleteAcc(l) { if (String(l) === String(S.login)) return; localStorage.removeItem(accKey(l)); localStorage.setItem('aurum.accList', JSON.stringify(accList().filter(x => x !== String(l)))); }
+function renameLogin(old, nw) { localStorage.removeItem(accKey(old)); localStorage.setItem('aurum.accList', JSON.stringify(accList().map(x => x === String(old) ? String(nw) : x).filter((x, i, a) => a.indexOf(x) === i))); flush(); }
 function save() { clearTimeout(saveT); saveT = setTimeout(flush, 400); }
 // Tulis langsung saat halaman ditutup atau app pindah ke latar, supaya order terakhir tidak hilang.
 window.addEventListener('pagehide', flush);
@@ -1439,10 +1465,10 @@ function renderSettings() {
   nav($('nav'), '', 'Pengaturan', '');
   const row = (id, bg, icon, t, sub) => `<button class="srow" id="${id}">${tile(bg, TI[icon])}<span class="tx">${t}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chev">${IC.chev.replace('<svg', '<svg width="16" height="16"')}</span></button>`;
   $('v-settings').innerHTML = `
-    <div class="acard"><button class="top" id="sAcc"><b>${esc(S.accountName)}</b><div>${esc(S.broker)}</div><div class="num s2">${esc(String(S.login))} - ${esc(S.server)}</div><div>${esc(S.ap)}</div><span class="chev">${IC.chev.replace('<svg', '<svg width="16" height="16"')}</span></button>${row('sNew', '#71c63e', 'user', 'Akun Baru')}${row('sMail', '#77c5f5', 'mail', 'Kotak surat', `Anda telah mendaftarkan akun baru - ${S.accountName}`)}${row('sNews', '#f2a947', 'news', 'Berita', 'Kabar pasar terbaru')}${row('sCal', '#c23f38', 'cal', 'Kalender', 'Kalender Ekonomi')}</div>
+    <div class="acard"><button class="top" id="sAcc"><b>${esc(S.accountName)}</b><div>${esc(S.broker)}</div><div class="num s2">${esc(String(S.login))} - ${esc(S.server)}</div><div>${esc(S.ap)}</div><span class="chev">${IC.chev.replace('<svg', '<svg width="16" height="16"')}</span></button>${row('sNew', '#71c63e', 'user', 'Akun Baru')}${row('sSw', '#4a99f7', 'ppl', 'Ganti Akun', accList().length + ' akun tersimpan')}${row('sMail', '#77c5f5', 'mail', 'Kotak surat', `Anda telah mendaftarkan akun baru - ${S.accountName}`)}${row('sNews', '#f2a947', 'news', 'Berita', 'Kabar pasar terbaru')}${row('sCal', '#c23f38', 'cal', 'Kalender', 'Kalender Ekonomi')}</div>
     <div class="grp">${row('sMsg', '#587cbf', 'chat', 'Pesan dan Perbincangan', 'Masuk ke komunitas')}${row('sCom', '#3d69c4', 'ppl', 'Komunitas Trader')}${row('sAlgo', '#55a8e8', 'send', 'Algo Trading')}</div>
     <div class="grp">${row('sOtp', '#76d671', 'otp', 'OTP', 'Generator kata kunci sekali-ada')}${row('sLang', '#4a99f7', 'lang', 'Antar Muka', 'Indonesia')}${row('sChart', '#4a99f7', 'chart', 'Grafik')}${row('sJur', 'linear-gradient(#bec3ce,#b5bac5)', 'doc', 'Jurnal')}${row('sSet', '#8e8e93', 'gear', 'Pengaturan')}${row('sAbout', '#5e5ce6', 'info', 'Tentang')}</div>`;
-  $('sAcc').onclick = accountPage; $('sNew').onclick = newAccountPage;
+  $('sAcc').onclick = accountPage; $('sNew').onclick = newAccountPage; $('sSw').onclick = accountsPage;
   $('sChart').onclick = chartSetPage; $('sJur').onclick = journalPage; $('sAbout').onclick = aboutPage; $('sSet').onclick = morePage;
 }
 // Pengaturan lain: harga & trade
@@ -1467,7 +1493,7 @@ function accountPage() {
     <div class="note" id="bMsg">Perubahan saldo tercatat di Riwayat, tab Persetujuan.</div>`, null, rb('aNew', 'plus', 'Akun baru'));
   pageTick = () => { $('bB').textContent = money(S.balance); $('bE').textContent = money(eqShow()); $('bF').textContent = money(freeMargin()); $('aBal').textContent = `${money(S.balance)} ${CUR()}, Hedge`; }; pageTick();
   const msg = m => { $('bMsg').textContent = m; pageTick(); };
-  const txt = (id, key, max = 40) => on(id, 'change', e => { const v = e.target.value.trim().slice(0, max); if (v) { S[key] = key === 'login' ? v.replace(/\D/g, '') || S.login : v; save(); } });
+  const txt = (id, key, max = 40) => on(id, 'change', e => { const v = e.target.value.trim().slice(0, max); if (!v) return; if (key === 'login') { const nw = v.replace(/\D/g, ''); if (!nw || nw === String(S.login)) return; if (accList().includes(nw)) { e.target.value = S.login; return toast('ID akun sudah dipakai akun lain'); } const old = S.login; S.login = nw; renameLogin(old, nw); } else { S[key] = v; save(); } });
   txt('aN', 'accountName'); txt('aBr', 'broker'); txt('aId', 'login', 12); txt('aSv', 'server'); txt('aAp', 'ap');
   on('aL', 'change', e => { S.leverage = +e.target.value; save(); });
   on('aNew', 'click', newAccountPage);
@@ -1519,14 +1545,26 @@ function balancePage() {
 function newAccountPage() {
   openPage('Akun Baru', `
     <div class="grp">${fld('Nama', `<input id="nN" value="${esc(S.accountName)}" style="text-align:right">`)}${fld('Mata uang', sel('nC', [['USD', 'US Dollar (USD)'], ['IDR', 'Rupiah (IDR)']], S.cur))}${fld(`Deposit awal (${CUR()})`, inp('nB', S.cur === 'IDR' ? '100000000' : '10000.00'))}${fld('Leverage', sel('nL', LEVS.map(l => [l, levTxt(l)]), S.leverage))}</div>
-    <div class="btnrow"><button class="r" id="nGo">Buat akun baru</button></div>
-    <div class="note">Membuat akun baru menghapus semua posisi, order, dan riwayat akun lama.</div>`);
-  let armed = false;
+    <div class="btnrow"><button class="p" id="nGo">Buat akun baru</button></div>
+    <div class="note">Akun lama tetap tersimpan dengan saldo, posisi, dan riwayatnya. Pindah akun lewat Pengaturan &gt; Ganti Akun.</div>`);
   on('nGo', 'click', () => {
-    if (!armed) { armed = true; $('nGo').textContent = 'Tekan sekali lagi untuk konfirmasi'; return; }
-    S.accountName = $('nN').value.slice(0, 40) || 'Aurum Demo';
-    const nc = $('nC').value, raw = val('nB'); S.cur = nc; resetAccount(raw ? round2(raw / RATE()) : 10000, +$('nL').value); toast('Akun baru dibuat'); closePage();
+    const name = $('nN').value.slice(0, 40) || 'Aurum Demo', nc = $('nC').value, raw = val('nB'), rate = nc === 'IDR' ? (S.rate || 16500) : 1;
+    createAcc(name, nc, raw ? round2(raw / rate) : 10000, +$('nL').value); toast(`Akun baru dibuat: ${S.accountName} #${S.login}`); closePage();
   });
+}
+// Daftar semua akun: ketuk untuk pindah, tombol Hapus (ketuk dua kali) untuk akun yang tidak aktif.
+function accountsPage() {
+  const rows = accList().map(l => { const o = accGet(l); if (!o) return ''; const cur = o.cur === 'IDR' ? 'IDR' : 'USD', act = String(l) === String(S.login);
+    const bal = (o.balance || 0) * (cur === 'IDR' ? (o.rate || 16500) : 1), n = Math.abs(bal).toFixed(2).split('.'); n[0] = n[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `<div class="accrow${act ? ' on' : ''}" data-l="${esc(String(l))}"><span class="coin">Au</span><div style="flex:1;min-width:0"><b>${esc(o.accountName || 'Akun')}</b><small class="num">${esc(String(l))} - ${esc(o.server || '')}</small><small class="num">${bal < 0 ? '-' : ''}${n.join('.')} ${cur}${(o.positions || []).length ? `, ${(o.positions || []).length} posisi` : ''}</small></div>${act ? '<span class="aok">Aktif</span>' : `<button class="adel" data-del="${esc(String(l))}">Hapus</button>`}</div>`; }).join('');
+  openPage('Ganti Akun', `<div class="grp accs">${rows}</div><div class="btnrow"><button class="p" id="acNew">Buat akun baru</button></div><div class="note">Ketuk akun untuk pindah. Saldo, posisi, order, dan riwayat tiap akun tersimpan sendiri-sendiri di iPhone ini.</div>`, null, rb('acPlus', 'plus', 'Akun baru'));
+  const armed = new Set();
+  $('pB').querySelectorAll('.accrow').forEach(el => el.onclick = e => {
+    const d = e.target.closest('[data-del]');
+    if (d) { e.stopPropagation(); const l = d.dataset.del; if (!armed.has(l)) { armed.add(l); d.textContent = 'Yakin?'; return; } deleteAcc(l); toast('Akun dihapus'); return accountsPage(); }
+    if (el.classList.contains('on')) return; switchAcc(el.dataset.l); closePage();
+  });
+  on('acNew', 'click', newAccountPage); on('acPlus', 'click', newAccountPage);
 }
 function pricePage() {
   openPage('Harga & Jeda', `

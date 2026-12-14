@@ -209,6 +209,22 @@ test('F03-H3 bulk close shuts positions one by one from the bottom row up, not a
   assert.deepEqual(order, [...ids].reverse());
 }));
 
+test('F08-H1 accounts: a new account keeps the old one, switching brings back its own balance and positions, also after a reload', () => withApp(async ({ page }) => {
+  const st = () => page.evaluate(() => ({login: String(AT.S.login), bal: AT.S.balance, pos: AT.S.positions.length}));
+  await page.evaluate(() => { AT.marketOrder('buy', 0.05, null, null); });
+  const a = await st();
+  await page.evaluate(() => { newAccountPage(); document.getElementById('nN').value = 'Akun Dua'; document.getElementById('nB').value = '500'; document.getElementById('nGo').click(); });
+  const b = await st();
+  assert.notEqual(b.login, a.login); assert.equal(b.bal, 500); assert.equal(b.pos, 0);
+  await page.evaluate(() => accountsPage());
+  await page.click(`.accrow[data-l="${a.login}"]`);
+  assert.deepEqual(await st(), a);
+  await page.reload(); await page.waitForFunction(() => window.AT && AT.S);
+  assert.deepEqual(await st(), a);
+  await page.evaluate(l => switchAcc(l), b.login);
+  assert.deepEqual(await st(), b);
+}));
+
 test('F06-H1 floating profit shows two decimals like the balance and keeps moving (Trade rows and the header total)', () => withApp(async ({ page, ctx }) => {
   await page.evaluate(() => { AT.marketOrder('buy', 0.01, null, null); });
   await tab(page, 'Trade');
