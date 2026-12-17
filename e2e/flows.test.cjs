@@ -274,9 +274,9 @@ test('F07-H2 the twitch barely touches the data: running candle stays within 25 
 test('F05-H2 the leverage list on the account page ends with Unlimited and it can be chosen', () => withApp(async ({ page }) => {
   await page.evaluate(() => { AT.S.leverage = 100; });
   await tab(page, 'Pengaturan'); await page.locator('#sAcc').click();
-  const opts = await page.locator('#aL option').allTextContents();
+  const opts = (await page.locator('#aL option').allTextContents()).map(t => t.replace(/\u200e/g, ''));
   assert.equal(opts[opts.length - 1], 'Unlimited');
-  await page.locator('#aL').selectOption({ label: 'Unlimited' });
+  await page.locator('#aL').selectOption({ value: '0' }); // label holds invisible LRM marks for right-aligned display
   assert.equal((await state(page)).leverage, 0);
 }));
 

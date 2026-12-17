@@ -1474,9 +1474,10 @@ function renderSettings() {
   nav($('nav'), '', 'Pengaturan', '');
   const row = (id, bg, icon, t, sub) => `<button class="srow" id="${id}">${tile(bg, TI[icon])}<span class="tx">${t}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chev">${IC.chev.replace('<svg', '<svg width="16" height="16"')}</span></button>`;
   $('v-settings').innerHTML = `
-    <div class="acard"><button class="top" id="sAcc"><b>${esc(S.accountName)}</b><div>${esc(S.broker)}</div><div class="num s2">${esc(String(S.login))} - ${esc(S.server)}</div><div>${esc(S.ap)}</div><span class="chev">${IC.chev.replace('<svg', '<svg width="16" height="16"')}</span></button>${row('sNew', '#71c63e', 'user', 'Akun Baru')}${row('sSw', '#4a99f7', 'ppl', 'Ganti Akun', accList().length + ' akun tersimpan')}${row('sMail', '#77c5f5', 'mail', 'Kotak surat', `Anda telah mendaftarkan akun baru - ${S.accountName}`)}${row('sNews', '#f2a947', 'news', 'Berita', 'Kabar pasar terbaru')}${row('sCal', '#c23f38', 'cal', 'Kalender', 'Kalender Ekonomi')}</div>
+    <div class="acard"><button class="top" id="sAcc"><b>${esc(S.accountName)}</b><div>${esc(S.broker)}</div><div class="num s2">${esc(String(S.login))} - ${esc(S.server)}</div><div>${esc(S.ap)}</div><span class="chev">${IC.chev.replace('<svg', '<svg width="16" height="16"')}</span></button>${row('sNew', '#71c63e', 'user', 'Akun Baru')}${row('sMail', '#77c5f5', 'mail', 'Kotak surat', `Anda telah mendaftarkan akun baru - ${S.accountName}`)}${row('sNews', '#f2a947', 'news', 'Berita', 'Kabar pasar terbaru')}${row('sCal', '#c23f38', 'cal', 'Kalender', 'Kalender Ekonomi')}</div>
     <div class="grp">${row('sMsg', '#587cbf', 'chat', 'Pesan dan Perbincangan', 'Masuk ke komunitas')}${row('sCom', '#3d69c4', 'ppl', 'Komunitas Trader')}${row('sAlgo', '#55a8e8', 'send', 'Algo Trading')}</div>
-    <div class="grp">${row('sOtp', '#76d671', 'otp', 'OTP', 'Generator kata kunci sekali-ada')}${row('sLang', '#4a99f7', 'lang', 'Antar Muka', 'Indonesia')}${row('sChart', '#4a99f7', 'chart', 'Grafik')}${row('sJur', 'linear-gradient(#bec3ce,#b5bac5)', 'doc', 'Jurnal')}${row('sSet', '#8e8e93', 'gear', 'Pengaturan')}${row('sAbout', '#5e5ce6', 'info', 'Tentang')}</div>`;
+    <div class="grp">${row('sOtp', '#76d671', 'otp', 'OTP', 'Generator kata kunci sekali-ada')}${row('sLang', '#4a99f7', 'lang', 'Antar Muka', 'Indonesia')}${row('sChart', '#4a99f7', 'chart', 'Grafik')}${row('sJur', 'linear-gradient(#bec3ce,#b5bac5)', 'doc', 'Jurnal')}${row('sSet', '#8e8e93', 'gear', 'Pengaturan')}${row('sAbout', '#5e5ce6', 'info', 'Tentang')}</div>
+    <div class="grp">${row('sSw', '#4a99f7', 'ppl', 'Ganti Akun', accList().length + ' akun tersimpan')}</div>`;
   $('sAcc').onclick = accountPage; $('sNew').onclick = newAccountPage; $('sSw').onclick = accountsPage;
   $('sChart').onclick = chartSetPage; $('sJur').onclick = journalPage; $('sAbout').onclick = aboutPage; $('sSet').onclick = morePage;
 }
@@ -1531,7 +1532,8 @@ function openPage(title, body, onBack, right = '') {
 }
 function closePage() { $('page').classList.remove('on'); pageTick = null; render(); }
 const swc = (id, on) => `<label class="sw"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><i></i></label>`;
-const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+// Tanda LRM di awal dan akhir: pilihan rata kanan (direction rtl) tetap terbaca '1 menit', bukan 'menit 1'.
+const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>&lrm;${l}&lrm;</option>`).join('')}</select>`;
 const fld = (label, ctl) => `<div class="field"><label>${label}</label>${ctl}</div>`;
 const inp = (id, v, ph = '') => `<input id="${id}" inputmode="decimal" value="${v == null ? '' : v}" placeholder="${ph}">`;
 const LEVS = [1, 10, 20, 50, 100, 200, 300, 500, 1000, 2000, 0];
@@ -1583,7 +1585,7 @@ function pricePage() {
     <div class="sect">KUNCI API TWELVE DATA (OPSIONAL)</div>
     <div class="grp">${fld('API key', `<input id="pKey" type="password" value="${esc(S.apiKey)}" autocapitalize="off" autocomplete="off" style="text-align:right">`)}</div>
     <div class="btnrow"><button class="p" id="pRe">Simpan dan muat ulang data</button></div>
-    <div class="note">Setiap 1 menit aplikasi menampilkan candle 1 menit asli dari market (open, high, low, close sama persis), tertunda sesuai jeda. Data: Binance PAXG yang disejajarkan ke harga spot emas gold-api.com setiap 30 detik.</div>`);
+    <div class="note">Setiap 1 menit aplikasi menampilkan candle 1 menit asli dari market (open, high, low, close sama persis), tertunda sesuai jeda. Data: Binance PAXG yang disejajarkan ke harga spot emas gold-api.com sesuai pengaturan Sinkronisasi.</div>`);
   pageTick = () => { $('pSt').textContent = STATUS()[1]; }; pageTick();
   on('pDel', 'change', e => { S.delay = +e.target.value; save(); reload(); toast(S.delay ? `Jeda harga ${delayTxt(S.delay)}` : 'Tanpa jeda'); });
   on('pSync', 'change', e => { S.sync = e.target.value; save(); if (S.sync !== 'rt') wsStop(); lastPoll = 0; toast({'10': 'Sinkronisasi tiap 10 detik', '0.5': 'Sinkronisasi tiap 0,5 detik', rt: 'Sinkronisasi realtime'}[S.sync]); });
