@@ -2768,7 +2768,8 @@ setInterval(() => {
   if (tab === 'quotes' || tab === 'trade' || (tab === 'history' && now - lastSlow > 3000)) { lastSlow = now; render(); }
 }, 500);
 // ===================== Robot Dual Direction Grid (akun demo simulator) =====================
-// Buka 1 BUY + 1 SELL. Tiap ada posisi kena TP, buka satu pasang baru. Tanpa SL, tanpa martingale.
+// Buka 1 BUY + 1 SELL. Pasangan baru tiap ada posisi kena TP, atau harga bergerak sejauh jarak TP
+// (naik atau turun) dari pasangan terakhir. Tanpa SL, tanpa martingale.
 // Saldo 10.000 dan lot 0,01 di sini angkanya sama dengan akun cent 10.000 USC.
 const GRID = {lot: 0.01, leverage: 500, presets: [1, 2, 3, 4, 5, 10]}; // 1 pip = $0,10 harga emas
 
@@ -2802,7 +2803,7 @@ function openPair() {
     if (err) { botNote = err; return; }
     g.ids.push(S.positions[S.positions.length - 1].id);
   }
-  botNote = ''; save();
+  g.last = M.bid; botNote = ''; save();
 }
 function botStep() {
   const g = gridState(), open = new Set(S.positions.map(p => p.id));
@@ -2814,7 +2815,8 @@ function botStep() {
     if (botNote) return botPaint(); // TP yang belum ditanggapi tetap tersimpan sampai harga kembali
   }
   if (gone.length) { g.ids = g.ids.filter(id => open.has(id)); save(); }
-  if (botOn && (startPair || hitTp || !g.ids.length)) { startPair = false; openPair(); }
+  const moved = g.last != null && Math.abs(M.bid - g.last) >= g.tp - 1e-9;
+  if (botOn && (startPair || hitTp || moved || !g.ids.length)) { startPair = false; openPair(); }
   botPaint();
 }
 setInterval(botStep, 1000);
