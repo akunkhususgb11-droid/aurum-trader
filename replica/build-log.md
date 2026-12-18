@@ -84,5 +84,5 @@ Sumber: rekaman layar 121 s dari pengguna (888x1920, 24 fps). Tiap perubahan diu
 | Jeda harga bertambah 1 jam dan 4 jam (teks jam di pengaturan, toast dan Quotes) | selesai | dicek dengan fetch tiruan |
 | Teks pilihan di daftar pilih (rata kanan) tidak terbalik lagi di iPhone: "1 menit", bukan "menit 1" (tanda LRM). Baris Ganti Akun dipindah ke grup paling bawah Pengaturan supaya susunan baris atas tetap sama dengan aslinya | selesai | F05-H2 pilih lewat value, L27 lulus |
 | Bot zone recovery (Pengaturan > Pengaturan > Bot), mengikuti gambar diam dari video contoh user: posisi awal searah candle M1 terakhir, stop order lawan arah sejauh zona dengan lot x pengali, bolak-balik; tutup semua saat total untung >= target. Saklar ON/OFF, lot awal, zona, target, pengali, maks langkah. Tidak dijamin selalu untung | selesai | dicek dengan jam Playwright |
-| Ikon dompet (kartu) di kiri atas tab Trade, ketuk untuk buka Kelola Saldo (deposit, tarik, set saldo). Ikon digambar sendiri | selesai | |
+| Ikon dompet (kartu) di kiri atas tab Trade: garis abu-abu polos tanpa latar bulat, strip tebal di atas dan 4 titik, seperti screenshot user. Ketuk untuk buka Kelola Saldo. Ikon digambar sendiri | selesai | |
 | Belum dibandingkan | tersisa | popover Lot, animasi rilis swipe, kilatan harga, halaman Indikator |
