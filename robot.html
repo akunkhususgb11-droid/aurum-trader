@@ -2768,8 +2768,8 @@ setInterval(() => {
   if (tab === 'quotes' || tab === 'trade' || (tab === 'history' && now - lastSlow > 3000)) { lastSlow = now; render(); }
 }, 500);
 // ===================== Robot Dual Direction Grid (akun demo simulator) =====================
-// Buka 1 BUY + 1 SELL. Pasangan baru tiap ada posisi kena TP, atau harga bergerak sejauh jarak TP
-// (naik atau turun) dari pasangan terakhir. Tanpa SL, tanpa martingale.
+// Mulai dengan 1 BUY + 1 SELL. Harga turun sejauh jarak TP: BUY. Harga naik sejauh jarak TP: SELL.
+// Tiap posisi punya TP sejauh jarak itu. Tanpa SL, tanpa martingale.
 // Saldo 10.000 dan lot 0,01 di sini angkanya sama dengan akun cent 10.000 USC.
 const GRID = {lot: 0.01, leverage: 500, presets: [1, 2, 3, 4, 5, 10]}; // 1 pip = $0,10 harga emas
 
@@ -2796,27 +2796,23 @@ function botPaint() {
   const info = mine.length ? ` · ${mine.length} posisi · float ${mine.reduce((s, p) => s + profit(p), 0).toFixed(2)}` : '';
   botBtn.textContent = (botOn ? 'Grid ON' : 'Grid OFF') + ` · TP ${pips} pips` + info + (botOn && botNote ? ' · ' + botNote : '');
 }
-function openPair() {
-  const g = gridState();
-  for (const side of ['buy', 'sell']) {
-    const price = curPrice(side), err = marketOrder(side, GRID.lot, null, round2(price + (side === 'buy' ? g.tp : -g.tp)));
-    if (err) { botNote = err; return; }
-    g.ids.push(S.positions[S.positions.length - 1].id);
-  }
-  g.last = M.bid; botNote = ''; save();
+function openSide(side) {
+  const g = gridState(), price = curPrice(side);
+  const err = marketOrder(side, GRID.lot, null, round2(price + (side === 'buy' ? g.tp : -g.tp)));
+  if (err) { botNote = err; return false; }
+  g.ids.push(S.positions[S.positions.length - 1].id); g.last = M.bid; botNote = ''; save(); return true;
 }
 function botStep() {
   const g = gridState(), open = new Set(S.positions.map(p => p.id));
-  // Posisi grid yang sudah tertutup dikeluarkan dari daftar. Kalau ada yang tertutup karena TP, satu pasang baru.
-  const gone = g.ids.filter(id => !open.has(id));
-  const hitTp = gone.length && S.closed.some(c => gone.includes(c.pos) && c.reason === 'tp');
+  if (g.ids.some(id => !open.has(id))) { g.ids = g.ids.filter(id => open.has(id)); save(); }
   if (botOn) {
     botNote = M.status !== 'live' ? 'harga tidak asli/putus' : !liveOpen() ? 'market tutup' : '';
-    if (botNote) return botPaint(); // TP yang belum ditanggapi tetap tersimpan sampai harga kembali
+    if (!botNote) {
+      if (startPair || g.last == null) { startPair = false; if (openSide('buy')) openSide('sell'); }
+      else if (M.bid <= g.last - g.tp + 1e-9) openSide('buy');
+      else if (M.bid >= g.last + g.tp - 1e-9) openSide('sell');
+    }
   }
-  if (gone.length) { g.ids = g.ids.filter(id => open.has(id)); save(); }
-  const moved = g.last != null && Math.abs(M.bid - g.last) >= g.tp - 1e-9;
-  if (botOn && (startPair || hitTp || moved || !g.ids.length)) { startPair = false; openPair(); }
   botPaint();
 }
 setInterval(botStep, 1000);
