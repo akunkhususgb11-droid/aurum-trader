@@ -481,7 +481,7 @@ function aggregate(src, tf) {
 const C_UP = '#3b82f6', C_DN = '#dd533f', C_CU = '#51a399', C_CD = '#dd5e56', C_TAG = '#51a399';
 const DEF = () => ({
   accountName: 'Aurum Demo', login: 100000000 + Math.floor(Math.random() * 899999999), balance: 10000, leverage: 0,
-  spread: 0.20, delay: 5, sync: '10', stopOut: 50, marginCall: 100, positions: [], orders: [], closed: [], orderHist: [], deals: [],
+  spread: 0.20, delay: 5, sync: '10', bot: {on: false, lot: 0.01, zone: 100, target: 1, mult: 2, steps: 6}, botCyc: null, stopOut: 50, marginCall: 100, positions: [], orders: [], closed: [], orderHist: [], deals: [],
   ticket: 1000001, apiKey: '', oneClick: true, vol: 0.01, tf: 'M15', style: 'candles', objects: [], showLevels: true, showAsk: true,
   cur: 'USD', rate: 16500, broker: 'Aurum Markets Ltd.', server: 'AurumGlobal-Demo01', ap: 'Access Server WEB 1',
   cs: {vol: false, tick: false, sep: false, cd: false, ohlc: false, dw: false, ord: true, pos: true, sltp: true, pl: true, hist: true, panel: false, pre: true, up: C_CU, dn: C_CD, bg: '#000000', grid: true},
@@ -490,7 +490,7 @@ const DEF = () => ({
 let S = DEF();
 try {
   const raw = localStorage.getItem('aurum.v1');
-  if (raw) { const o = JSON.parse(raw); S = Object.assign(DEF(), o); S.ind = Object.assign(DEF().ind, o.ind || {}); S.cs = Object.assign(DEF().cs, o.cs || {});
+  if (raw) { const o = JSON.parse(raw); S = Object.assign(DEF(), o); S.ind = Object.assign(DEF().ind, o.ind || {}); S.cs = Object.assign(DEF().cs, o.cs || {}); S.bot = Object.assign(DEF().bot, o.bot || {}); delete S.bot.sl; delete S.bot.tp; delete S.bot.max;
     // Warna candle bawaan lama diganti ke yang baru. Warna pilihan sendiri tidak disentuh.
     if (S.cs.up === '#26a69a') S.cs.up = C_CU;
     if (S.cs.dn === '#ef5350') S.cs.dn = C_CD; }
@@ -501,7 +501,7 @@ function flush() { clearTimeout(saveT); try { localStorage.setItem('aurum.v1', J
 // ===================== Banyak akun =====================
 // Akun aktif tetap di 'aurum.v1'. Tiap akun juga disimpan sendiri di 'aurum.acc.<login>' (saldo, posisi, order, riwayat).
 // Pengaturan harga, grafik dan indikator dipakai bersama semua akun.
-const ACC_KEYS = ['accountName', 'login', 'balance', 'leverage', 'positions', 'orders', 'closed', 'orderHist', 'deals', 'ticket', 'cur', 'rate', 'broker', 'server', 'ap', 'vol', 'stopOut', 'marginCall'];
+const ACC_KEYS = ['botCyc', 'accountName', 'login', 'balance', 'leverage', 'positions', 'orders', 'closed', 'orderHist', 'deals', 'ticket', 'cur', 'rate', 'broker', 'server', 'ap', 'vol', 'stopOut', 'marginCall'];
 const accKey = l => 'aurum.acc.' + l;
 const accList = () => { let a = []; try { a = JSON.parse(localStorage.getItem('aurum.accList')) || []; } catch (e) {} a = a.map(String); if (!a.includes(String(S.login))) a.unshift(String(S.login)); return a; };
 const accGet = l => { if (String(l) === String(S.login)) return S; try { return JSON.parse(localStorage.getItem(accKey(l))); } catch (e) { return null; } };
@@ -775,7 +775,7 @@ function pump() {
   else if (M.bid > 0) idleTwitch(target);
   if (M.status !== 'sim' && M.status !== 'loading') M.status = hasReal && Date.now() - lastRealAt > 60000 && marketOpen(target) ? 'stale' : 'live';
   M.next = Math.max(0, Math.ceil((Math.floor(target / 10000) * 10000 + 10000 - target) / 1000)); // update tiap 10 detik
-  processTrading();
+  processTrading(); botTick();
 }
 
 // raw = harga halus (di bawah 1 poin) khusus untuk untung/rugi mengambang, supaya angka ke-3 ikut bergerak. Kutipan tetap 2 desimal.
@@ -827,6 +827,50 @@ const KSHORT = {market: 'market', buyLimit: 'buy limit', sellLimit: 'sell limit'
 const validStops = (side, ref, sl, tp) => side === 'buy' ? !((sl != null && sl >= ref) || (tp != null && tp <= ref)) : !((sl != null && sl <= ref) || (tp != null && tp >= ref));
 const validVol = v => v != null && v >= SYM.minVol - 1e-9 && v <= SYM.maxVol + 1e-9;
 
+// Bot zone recovery (saldo simulasi), seperti video contoh user:
+// 1. Buka posisi awal searah candle 1 menit terakhir (lot awal).
+// 2. Pasang stop order lawan arah di jarak "zona" (BUY STOP di atas / SELL STOP di bawah) dengan lot x pengali.
+// 3. Kalau stop order kena, pasang lagi stop order lawan di level satunya dengan lot x pengali lagi, bolak-balik.
+// 4. Begitu total untung semua posisi bot >= target, semua posisi bot ditutup dan order bot dibatalkan, lalu mulai siklus baru.
+// Batas langkah mencegah lot membengkak tanpa batas. Tidak dijamin selalu untung: kalau harga bolak-balik terus sampai batas langkah, rugi bisa besar.
+function botCancelOrders(c) { for (const o of [...S.orders]) if (c.ids.includes(o.id)) cancelOrder(o.id); }
+function botTick() {
+  const b = S.bot, c = S.botCyc;
+  if (!b || !(M.bid > 0)) return;
+  if (c) {
+    const pos = S.positions.filter(p => c.ids.includes(p.id)), ord = S.orders.filter(o => c.ids.includes(o.id));
+    if (!pos.length) { botCancelOrders(c); S.botCyc = null; save(); return; }
+    const pl = pos.reduce((a, p) => a + profit(p), 0);
+    if (pl >= b.target) { botCancelOrders(c); S.botCyc = null; for (const p of [...pos].reverse()) closePos(p.id, null, 'bot'); toast(`Bot: siklus selesai, untung ${money(pl)} ${CUR()}`); save(); return; }
+    if (!ord.length && pos.length < b.steps) {
+      const last = pos[pos.length - 1], vol = round2(Math.min(SYM.maxVol, last.vol * b.mult));
+      const kind = last.side === 'buy' ? 'sellStop' : 'buyStop', px = last.side === 'buy' ? c.lo : c.hi;
+      const before = S.ticket; const e = pendingOrder0(kind, vol, px, null, null, 'gtc');
+      if (!e) c.ids.push(S.orders[S.orders.length - 1].id);
+      else if (S.ticket === before) { const e2 = marketOrder0(kind === 'buyStop' ? 'buy' : 'sell', vol, null, null); if (!e2) c.ids.push(S.positions[S.positions.length - 1].id); }
+      save();
+    }
+    return;
+  }
+  if (!b.on) return;
+  const m1 = M.candles.M1 || [], k = m1[m1.length - 2] || m1[m1.length - 1]; if (!k) return;
+  const side = k.c >= k.o ? 'buy' : 'sell';
+  if (marketOrder0(side, b.lot, null, null)) return;
+  const p = S.positions[S.positions.length - 1], z = b.zone * SYM.point;
+  S.botCyc = {ids: [p.id], hi: side === 'buy' ? M.ask : round2(p.open + z), lo: side === 'buy' ? round2(p.open - z) : M.bid};
+  if (side === 'buy') S.botCyc.hi = round2(p.open); else S.botCyc.lo = round2(p.open);
+  save();
+}
+function botPage() {
+  const b = S.bot || (S.bot = DEF().bot);
+  openPage('Bot', `<div class="grp">${fld('Bot auto trading', swc('btOn', b.on))}</div>
+    <div class="grp">${fld('Lot awal', inp('btLot', b.lot))}${fld('Zona (point)', inp('btZone', b.zone))}${fld(`Target untung (${CUR()})`, inp('btTg', round2(b.target * RATE())))}${fld('Pengali lot', inp('btMul', b.mult))}${fld('Maks langkah', inp('btSt', b.steps))}</div>
+    <div class="note">Cara kerja (zone recovery): bot buka posisi searah candle terakhir, lalu pasang stop order lawan arah sejauh zona dengan lot dikali pengali. Kalau kena, pasang lagi lawan arahnya, bolak-balik. Begitu total untung semua posisi bot mencapai target, semua ditutup dan mulai lagi. OFF menghentikan siklus baru; siklus yang sedang jalan diselesaikan dulu. Tidak dijamin selalu untung: kalau harga bolak-balik sampai maks langkah, rugi bisa besar.</div>`);
+  on('btOn', 'change', e => { b.on = e.target.checked; save(); toast(b.on ? 'Bot ON' : 'Bot OFF'); });
+  const num = (id, k, f, m = 1) => on(id, 'change', e => { const v = parseNum(e.target.value); if (v != null && v > 0) { b[k] = f(v / m); save(); } e.target.value = k === 'target' ? round2(b[k] * RATE()) : b[k]; });
+  num('btLot', 'lot', v => Math.max(0.01, round2(v))); num('btZone', 'zone', v => Math.max(10, Math.round(v))); num('btTg', 'target', v => round2(v), RATE());
+  num('btMul', 'mult', v => Math.max(1, Math.round(v * 10) / 10)); num('btSt', 'steps', v => Math.max(2, Math.min(12, Math.round(v))));
+}
 function openPos(side, vol, price, sl, tp, kind, orderId) {
   const id = orderId || tk(), now = Date.now();
   S.positions.push({id, side, vol, open: price, t: now, sl, tp}); sfx(); haptic();
@@ -1484,8 +1528,8 @@ function renderSettings() {
 // Pengaturan lain: harga & trade
 function morePage() {
   const ch = IC.chev.replace('<svg', '<svg width="16" height="16"'), row = (id, bg, icon, t, sub) => `<button class="srow" id="${id}">${tile(bg, TI[icon])}<span class="tx">${t}${sub ? `<small>${esc(sub)}</small>` : ''}</span><span class="chev">${ch}</span></button>`;
-  openPage('Pengaturan', `<div class="grp">${row('mPrice', '#ff9f0a', 'clock', 'Harga & Jeda', S.delay ? `Tertunda ${delayTxt(S.delay)}` : 'Tanpa jeda')}${row('mTrade', '#ff453a', 'trade', 'Trade', `Leverage ${levTxt(S.leverage)}`)}</div>`);
-  on('mPrice', 'click', pricePage); on('mTrade', 'click', tradeSetPage);
+  openPage('Pengaturan', `<div class="grp">${row('mPrice', '#ff9f0a', 'clock', 'Harga & Jeda', S.delay ? `Tertunda ${delayTxt(S.delay)}` : 'Tanpa jeda')}${row('mTrade', '#ff453a', 'trade', 'Trade', `Leverage ${levTxt(S.leverage)}`)}${row('mBot', '#30d158', 'send', 'Bot', S.bot && S.bot.on ? 'ON' : 'OFF')}</div>`);
+  on('mPrice', 'click', pricePage); on('mTrade', 'click', tradeSetPage); on('mBot', 'click', botPage);
 }
 // Halaman Akun: semua data akun bisa diubah (nama, broker, ID, server, saldo).
 function accountPage() {
