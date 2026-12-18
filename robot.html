@@ -2767,66 +2767,59 @@ setInterval(() => {
   if (busy() || now - touchHold < 900) return;
   if (tab === 'quotes' || tab === 'trade' || (tab === 'history' && now - lastSlow > 3000)) { lastSlow = now; render(); }
 }, 500);
-// ===================== Robot skenario XAUUSD 18 Des 2026 (akun demo simulator) =====================
-// Hanya mengeksekusi dua skenario di CATATAN.md, masing-masing sekali. Disisipkan ke skrip utama Aurum.
-const PLAN = {
-  from: Date.UTC(2026, 11, 18, 0, 45), until: Date.UTC(2026, 11, 18, 17, 0), // sampai 00.00 WIB
-  risk: 0.0015,
-  buy: {zoneTop: 3685, zoneLow: 3682, maxPrice: 3688, sl: 3677, tp: [3700, 3714]},
-  sell: {below: 3677, minPrice: 3673, sl: 3686, tp: [3662, 3657]},
-};
-// m15: candle 15 menit yang sudah selesai sejak rencana dibuat. Hasil: 'buy', 'sell', atau null.
-function botSignal(m15) {
-  const k = m15[m15.length - 1];
-  if (!k) return null;
-  if (k.c < PLAN.sell.below) return 'sell';
-  const broken = m15.some(c => c.c < PLAN.sell.below); // skenario BUY batal kalau level sudah jebol
-  return !broken && k.l <= PLAN.buy.zoneTop && k.c >= PLAN.buy.zoneLow && k.c > k.o ? 'buy' : null;
-}
+// ===================== Robot Dual Direction Grid (akun demo simulator) =====================
+// Buka 1 BUY + 1 SELL. Tiap ada posisi kena TP, buka satu pasang baru. Tanpa SL, tanpa martingale.
+// Saldo 10.000 dan lot 0,01 di sini angkanya sama dengan akun cent 10.000 USC.
+const GRID = {lot: 0.01, leverage: 500, presets: [1, 2, 3, 4, 5, 10]}; // 1 pip = $0,10 harga emas
 
-let botOn = false, botNote = '';
-const botBtn = document.createElement('button');
-botBtn.id = 'botBtn';
-botBtn.style.cssText = 'position:fixed;right:12px;bottom:calc(var(--tbb) + var(--tbh) + 8px);z-index:5;padding:9px 14px;border-radius:999px;border:1px solid #313131;color:#fff;font-size:13px;font-weight:600';
-document.body.appendChild(botBtn);
-botBtn.onclick = () => { botOn = !botOn; botNote = ''; botPaint(); };
-const planState = () => (S.plan18 || (S.plan18 = {ids: [], buy: false, sell: false}));
+let botOn = false, botNote = '', startPair = false; // tiap dinyalakan, buka satu pasang
+const gridState = () => { const g = S.grid || (S.grid = {ids: []}); if (g.v !== 2) { g.v = 2; g.tp = 0.5; } return g; };
+const box = document.createElement('div');
+box.style.cssText = 'position:fixed;right:12px;left:12px;bottom:calc(var(--tbb) + var(--tbh) + 8px);z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px';
+const css = 'padding:8px 12px;border-radius:999px;border:1px solid #313131;color:#fff;background:#181818;font-size:13px;font-weight:600';
+const setPips = n => { if (n > 0 && n <= 1000) { gridState().tp = round2(n * 0.1); save(); botPaint(); } };
+const chips = GRID.presets.map(n => { const b = document.createElement('button'); b.textContent = n; b.style.cssText = css; b.onclick = () => setPips(n); box.appendChild(b); return b; });
+const pipsIn = document.createElement('input'), botBtn = document.createElement('button');
+pipsIn.id = 'pipsIn'; pipsIn.type = 'number'; pipsIn.min = '1'; pipsIn.placeholder = 'pips'; pipsIn.style.cssText = css + ';width:72px';
+pipsIn.onchange = () => setPips(+pipsIn.value);
+botBtn.id = 'botBtn'; botBtn.style.cssText = css;
+box.appendChild(pipsIn); box.appendChild(botBtn); document.body.appendChild(box);
+botBtn.onclick = () => { botOn = !botOn; startPair = botOn; botNote = ''; if (botOn) { S.leverage = GRID.leverage; save(); } botStep(); botPaint(); };
+
 function botPaint() {
+  const g = gridState(), mine = S.positions.filter(p => g.ids.includes(p.id));
+  const pips = round2(g.tp * 10);
+  chips.forEach((b, i) => { b.style.background = GRID.presets[i] === pips ? '#1d4ed8' : '#181818'; });
+  if (document.activeElement !== pipsIn) pipsIn.value = pips;
   botBtn.style.background = botOn ? '#1d6f42' : '#181818';
-  botBtn.textContent = botOn ? 'Robot ON' + (botNote ? ' · ' + botNote : '') : 'Robot OFF';
+  const info = mine.length ? ` · ${mine.length} posisi · float ${mine.reduce((s, p) => s + profit(p), 0).toFixed(2)}` : '';
+  botBtn.textContent = (botOn ? 'Grid ON' : 'Grid OFF') + ` · TP ${pips} pips` + info + (botOn && botNote ? ' · ' + botNote : '');
+}
+function openPair() {
+  const g = gridState();
+  for (const side of ['buy', 'sell']) {
+    const price = curPrice(side), err = marketOrder(side, GRID.lot, null, round2(price + (side === 'buy' ? g.tp : -g.tp)));
+    if (err) { botNote = err; return; }
+    g.ids.push(S.positions[S.positions.length - 1].id);
+  }
+  botNote = ''; save();
 }
 function botStep() {
-  if (!botOn) return;
-  const st = planState(), mine = S.positions.filter(p => st.ids.includes(p.id)), now = Date.now();
-  if (now >= PLAN.until) {
-    if (liveOpen()) for (const p of mine) closePos(p.id, null, 'robot kedaluwarsa', p.side === 'buy' ? M.bid : M.ask);
-    botNote = 'rencana kedaluwarsa'; return botPaint();
+  const g = gridState(), open = new Set(S.positions.map(p => p.id));
+  // Posisi grid yang sudah tertutup dikeluarkan dari daftar. Kalau ada yang tertutup karena TP, satu pasang baru.
+  const gone = g.ids.filter(id => !open.has(id));
+  const hitTp = gone.length && S.closed.some(c => gone.includes(c.pos) && c.reason === 'tp');
+  if (botOn) {
+    botNote = M.status !== 'live' ? 'harga tidak asli/putus' : !liveOpen() ? 'market tutup' : '';
+    if (botNote) return botPaint(); // TP yang belum ditanggapi tetap tersimpan sampai harga kembali
   }
-  botNote = M.status !== 'live' ? 'harga tidak asli/putus' : !liveOpen() ? 'market tutup' : mine.length ? 'ada posisi' : '';
-  if (!botNote) {
-    const side = botSignal((M.candles.M15 || []).filter(c => c.t >= PLAN.from && c.t + 900e3 <= lastShown + 60e3));
-    botNote = 'menunggu level';
-    if (side && !st[side]) {
-      const r = PLAN[side], price = curPrice(side), d = side === 'buy' ? 1 : -1;
-      // Jangan mengejar harga yang sudah jauh dari rencana, atau sudah melewati SL.
-      if ((side === 'buy' ? price > r.maxPrice : price < r.minPrice) || (price - r.sl) * d <= 0) botNote = 'harga sudah jauh';
-      else {
-        const total = Math.floor(S.balance * PLAN.risk / (Math.abs(price - r.sl) * SYM.contract) * 100 + 1e-9) / 100;
-        const parts = total >= 0.02 ? [[round2(Math.floor(total * 50) / 100), r.tp[0]], [round2(total - Math.floor(total * 50) / 100), r.tp[1]]] : [[total, r.tp[0]]];
-        if (total < SYM.minVol) botNote = 'saldo terlalu kecil';
-        else for (const [vol, tp] of parts) {
-          const err = marketOrder(side, vol, r.sl, tp);
-          if (err) { botNote = err; break; }
-          st.ids.push(S.positions[S.positions.length - 1].id); st[side] = true; botNote = 'entry ' + side; save();
-        }
-      }
-    }
-  }
+  if (gone.length) { g.ids = g.ids.filter(id => open.has(id)); save(); }
+  if (botOn && (startPair || hitTp || !g.ids.length)) { startPair = false; openPair(); }
   botPaint();
 }
 setInterval(botStep, 1000);
 botPaint();
-window.__bot = {signal: botSignal, step: botStep, plan: PLAN};
+window.__bot = {step: botStep};
 go('quotes'); loadMarket();
 }
 </script>
